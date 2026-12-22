@@ -1,0 +1,112 @@
+<?php
+$migalhas = array('Compras' => 'portal/listar', $migalhaTipo[$tipo] . ': ' . $label => '#');
+require_once 'view/components/migalhas.phtml';
+
+$lista      = Cupcake::get('lista');
+$CupcakeTab = isset($_GET["CupcakeTab"]) ? $_GET["CupcakeTab"] : false;
+
+$ComprasController = Cupcake::usesController("Compras"); ?>
+
+<script>var CupcakeTab = '<?php echo $CupcakeTab; ?>';</script>
+<span style="float: right;" class="right">
+    <a class="btn btn-small btn-info btn-print no-print" href="#"><i class="icon icon-white icon-print"></i> <span class="hidden-phone">Imprimir</span></a>
+</span>
+<?php
+if(!count($_GET) && !count(Cupcake::$params)) { ?>
+<div class="row-fluid">
+    <div class="span12">
+        <div class="well center">
+            <span class="icon32 icon-blue icon-search"></span>
+            <h2 class="blue">Faça uma busca no formulário acima,</h2><h3 class="blue">para facilitar o seu trabalho :)</h3>
+        </div>
+    </div>
+</div>
+<?php } else { ?>
+
+<div class="row-fluid sortable">
+    <div class="box span12" <?php if(@$print) echo 'style="border:none;-webkit-border-radius: 0px;-webkit-box-shadow: 0 0 0px;margin:0px"'; ?>>
+        <div class="box-header well no-print" data-original-title><h2><i class="icon-<?php echo $icones[$tipo]; ?>"></i> <?php echo $label; ?></h2></div>
+        <div class="box-content">
+
+            <table class="table table-bordered table-striped table-condensed">
+            <thead>
+				<tr>
+					<th>
+						<div class="left" style="padding-left: 5px; font-weight: normal;">
+							<b>Pedidos: </b><?php echo $View->LabelDistinct($CompraGrupos->groupConcat('ped_id', ',', $lista), ",", "info"); ?><br/>
+							<b>Entregas em: </b><?php echo $View->labelDistinct($CompraGrupos->groupConcat('ped_data_entregas', ',', $lista), ",", "info"); ?><br/>
+							<?php if($CompraGrupos->groupConcat('ped_pagamentos', ',', $lista)) { ?><b>Pagamentos: </b><?php echo $View->labelDistinct($CompraGrupos->groupConcat('ped_pagamentos', ',', $lista), ",", "info"); ?><?php } ?> dias
+						</div>
+						<div class="right" style="padding-right: 5px; font-weight: normal;">
+							<b>Compradores: </b><?php echo $View->labelDistinct($CompraGrupos->groupConcat('usr_id', ',', $lista, $compradores), ",", "info"); ?><br/>
+							<b>Compras em: </b><?php echo $View->labelDistinct($CompraGrupos->groupConcat('ped_data_compras', ',', $lista), ",", "info"); ?><br/>
+    							<?php if($CompraGrupos->groupConcat('ped_taloes', ',', $lista)) { ?><b>Talões: </b><?php echo $View->labelDistinct($CompraGrupos->groupConcat('ped_taloes', ',', $lista), ",", "info"); ?><?php } ?>
+						</div>
+					</th>
+				</tr>
+			</thead>
+            <thead>
+                <tr>
+                    <th>
+                        <?php if($labelFiltros = $ComprasController->getLabelFiltros($fornecedores, $compradores, $lojas, $departamentos)) { ?><div class="left" style="margin-top: 17px; margin-left:5px;font-weight: normal;"><b>Filtros: </b><?php echo $labelFiltros; ?></div><?php } ?>
+                        <div class="right">
+                            <div style="padding-right: 5px; font-weight: normal;">
+                                Página <b><?php echo number_format($lista->getPage(), "0", "", "."); ?></b> de <b><?php echo number_format($lista->getPages(), "0", "", "."); ?></b><br/>
+                                <span class="hidden-phone hidden-tablet">Mostrando </span><b><?php echo number_format($lista->getPageSize(), "0", "", "."); ?></b> registro(s) de <b><?php echo number_format($lista->getTotal(), "0", "", "."); ?></b><br/>
+                                Listando do <b><?php echo number_format($lista->getFirstRow(), "0", "", "."); ?>º</b> ao <b><?php echo number_format($lista->getLastRow(), "0", "", "."); ?>º</b>
+                            </div>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+<?php   if(count($lista->result)) {
+            $custoTotal = 0;
+            $todasLojas = array();
+            $totalUnidades = 0;
+            $vendaTotal = 0;
+            foreach($lista->result as $k => $grupo) {
+                $todasLojas = array_merge($todasLojas, explode(",", $grupo["emp_ids"]));
+                $grupo["emp_ids"] = $View->CompraGrupos->identificaLojasPorCidade($grupo["emp_ids"], $lojasPorCidade);
+				$custoTotal += $View->CompraGrupos->custoTotal($grupo);
+				$vendaTotal += $View->CompraGrupos->vendaTotal($grupo);
+				$totalUnidades += $grupo["qtd_total"]; ?>
+                <tr>
+                    <td style="line-height: 19px;">
+                        <div class="row-fluid">
+                            <div class="left"><img src="<?php echo ($fotos[$grupo['grupo_id']]) ? $fotos[$grupo['grupo_id']] : Cupcake::url() . 'assets/images/noPicture.png'; ?>" style="width: 100px; margin-bottom: 0px !important; margin: 4px;" class="thumbnail img-produto"></div>
+                            <div class="left listData" style="margin-top: 7px;" data-rel="edit-link-<?php echo $k; ?>">
+                                Referência: <b><?php echo $grupo["grupo_referencia"]; ?></b><br/>
+                                Cores: <b><?php echo $View->normalCase($View->labelDistinct($grupo["grupo_cores"], ",")); ?></b><br/>
+                                Modelos: <b><?php echo $View->normalCase($View->labelDistinct($grupo["grupo_modelos"], ",")); ?></b><br/>
+                                Lojas: <?php foreach($grupo["emp_ids"] as $cidade => $lojas) { echo "<b>".$cidade.":</b> "; echo $View->labelDistinct($lojas, ",", "success"); echo " "; } ?> <br/>
+                                <b><?php echo $grupo["qtd_total"]; ?></b> unidades, custo de <b><?php echo $View->monetario($grupo["grupo_valor"]); ?></b> cada e <b><?php echo $View->monetario($View->CompraGrupos->custoTotal($grupo)); ?></b> no total.<br/>
+                                <?php if($grupo["grupo_valor_venda"]) { ?>Valor de venda: <b><?php echo $View->monetario($grupo["grupo_valor_venda"]); ?></b>, Margem: <b><?php echo $View->porcentagem($View->CompraGrupos->margemDeLucro($grupo["grupo_valor_venda"], $grupo["grupo_valor"])); ?></b><?php } ?>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+<?php       }
+        } ?>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th>
+                        <div class="left" style="padding-left: 5px; font-weight: normal;">
+                            <?php $todasLojas = $View->CompraGrupos->identificaLojasPorCidade(implode(",", $todasLojas), $lojasPorCidade); ?>
+                            Lojas: <?php foreach($todasLojas as $cidade => $lojas) { echo "<b>".$cidade.":</b> "; echo $View->labelDistinct($lojas, ",", "success"); echo " "; } ?><br/>
+                            Custo total: <b><?php echo $View->monetario($custoTotal); ?></b><br/>
+                        </div>
+                        <div class="right" style="padding-right: 5px; font-weight: normal;">
+                            <b><?php echo $View->inteiro(count($lista->result));?></b> Modelos<br/>
+                            <b><?php echo $View->inteiro($totalUnidades); ?></b> unidades<br/>
+                            <?php if($vendaTotal) { ?>Margem de lucro:<b> <?php echo $View->porcentagem($View->CompraGrupos->margemDeLucro($vendaTotal, $custoTotal)); ?></b><?php } ?>
+                        </div>
+                    </th>
+                </tr>
+            </tfoot>
+            </table>
+        </div>
+    </div><!--/span-->
+</div><!--/row-->
+<?php } ?>

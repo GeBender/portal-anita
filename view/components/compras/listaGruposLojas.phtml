@@ -1,0 +1,166 @@
+				<table class="table table-bordered table-striped table-condensed">
+					<thead>
+						<tr>
+							<th>
+<?php /*							<div class="left">
+									<div class="btn-group pull-left" style="margin-top: 13px;">
+										<a class="btn dropdown-toggle" data-toggle="dropdown" href="#"><i class="icon-check"></i><span class="hidden-phone"> Ações</span><span class="caret"></span></a>
+										<ul class="dropdown-menu">
+											<li><a class="selectAllList" href="#"><i class="icon icon-check"></i> Marcar todos</a></li>
+											<li><a class="unselectAllList" href="#"><i class="icon icon-cancel"></i> Desmarcar todos</a></li>
+											<li class="divider"></li>
+	<!-- 										<li><a class="nao-tem" href="#"><i class="icon icon-blue icon-envelope-closed"></i> Comunicar</a></li> -->
+	<!-- 										<li class="divider"></li> -->
+	<!-- 										<li><a class="nao-tem" href="#"><i class="icon icon-green icon-bullet-on"></i> Ativo</a></li> -->
+	<!-- 										<li class="divider"></li> -->
+	<!-- 										<li><a class="nao-tem" href="#"><i class="icon icon-orange icon-flag"></i> Prospecto</a></li> -->
+	<!-- 										<li class="divider"></li> -->
+	<!-- 										<li><a class="nao-tem" href="#"><i class="icon icon-gray icon-bullet-off"></i> Ex-cliente</a></li> -->
+	<!-- 										<li class="divider"></li> -->
+											<li><a class="deleteColetivoLink" href="#"><i class="icon icon-red icon-trash"></i> Apagar</a></li>
+										</ul>
+									</div>
+								</div> */ ?>
+								<?php if($labelFiltros = $ComprasController->getLabelFiltros($fornecedores, $compradores, $lojas, $grupos)) { ?>
+								<div class="left" style="margin-top: 17px; margin-left:5px;font-weight: normal;"><b>Filtros: </b><?php echo $labelFiltros; ?></div><?php } ?>
+								<div class="right">
+									<div style="padding-right: 5px; font-weight: normal;">
+										Lojas <b><?php echo number_format($lista->getPage(), "0", "", "."); ?></b> de <b><?php echo number_format($lista->getPages(), "0", "", "."); ?></b><br/>
+<?php									$identificados = $View->Compras->identificaDados($lista->getAgrupador(), $lojas);
+ 										asort($identificados); ?>
+										<select class="select-pagination">
+											<option value="">Lojas do relatório</option>
+<?php										foreach($identificados as $k => $v) { ?>
+												<option value="<?php echo $k+1; ?>" <?php if($k+1 == $lista->getPage()) echo " Selected"; ?>><?php echo $View->normalCase($v); ?></option>
+											<?php } ?>
+										</select>
+
+									</div>
+								</div>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+					<tr>
+						<td>
+<?php
+if(count($lista->result)) {
+	foreach($lista->getResult() as $k => $row) {
+		$row["usrs"] = $View->Compras->identificaCompradores($row["usr_ids"], $compradores); ?>
+							<div class="row-fluid">
+								<div class="box span12">
+									<div class="box-header well">
+										<h2>
+											<i class="icon-home"></i>
+											<?php echo isset($lojas[$row["emp_id"]]) ? ucfirst(strtolower($lojas[$row["emp_id"]])) : "<font color='red'>Não especificada</font>"; ?>
+										</h2>
+										<div class="box-icon">
+<!-- 											<a href="#" class="btn btn-setting btn-round"><i class="icon-cog"></i></a> -->
+											<a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+											<a href="#" class="btn btn-close btn-round"><i class="icon-remove"></i></a>
+										</div>
+									</div>
+									<div class="box-content">
+										<table class="table table-bordered table-striped table-condensed">
+											<thead>
+												<tr>
+													<th>
+														<div class="left" style="padding-left: 5px; font-weight: normal;">
+															<b>Pedidos: </b><?php echo $View->LabelDistinct($row["ped_ids"], ",", "info"); ?><br/>
+															<b>Entregas em: </b><?php echo $View->labelDistinct($row["ped_data_entregas"], ",", "info"); ?><br/>
+															<?php if($row["ped_pagamentos"]) { ?><b>Pagamentos: </b><?php echo $View->labelDistinct($row["ped_pagamentos"], ",", "info"); ?><?php } ?> dias
+														</div>
+														<div class="right" style="padding-right: 5px; font-weight: normal;">
+															<b>Compradores: </b><?php echo $View->labelDistinct($row["usrs"], ",", "info"); ?><br/>
+															<b>Compras em: </b><?php echo $View->labelDistinct($row["ped_data_compras"], ",", "info"); ?><br/>
+															<?php if($row["ped_taloes"]) { ?><b>Talões: </b><?php echo $View->labelDistinct($row["ped_taloes"], ",", "info"); ?><?php } ?>
+														</div>
+													</th>
+												</tr>
+											</thead>
+											<tbody>
+<?php 										$custoTotal = 0;
+											$todasLojas = array();
+											$totalUnidades = 0;
+											$vendaTotal = 0;
+											foreach($row["CompraGrupos"]->getResult() as $children) {
+												$todasLojas = array_merge($todasLojas, explode(",", $children["emp_ids"]));
+												$children["emp_ids"] = $View->CompraGrupos->identificaLojasPorCidade($children["emp_ids"], $lojasPorCidade);
+												$custoTotal += $View->CompraGrupos->custoTotal($children);
+												$vendaTotal += $View->CompraGrupos->vendaTotal($children);
+												$totalUnidades += $children["qtd_total"]; ?>
+											<tr>
+												<td style="line-height: 19px;">
+													<div class="row-fluid">
+					<?php /*								<div class="left"><input name="lista-itens[]" data-content="<?php echo $compra["ped_id"]; ?>" data-value="<?php echo $compra["ped_id"]; ?>" class="checker checkboxList" type="checkbox" value="<?php echo $compra["ped_id"]; ?>" style="opacity: 0;"></div> */ ?>
+														<div class="left"><img src="<?php echo ($children["url"]) ? $View->thumb($children["url"]) : Cupcake::url()."assets/images/noPicture.png"; ?>" style="width: 100px; margin-bottom: 0px !important; margin: 4px;" class="thumbnail"></div>
+														<div class="left listData" style="margin-top: 7px;" data-rel="edit-link-<?php echo $k; ?>">
+															Referência: <b><?php echo $children["grupo_referencia"]; ?></b><br/>
+															Cores: <b><?php echo $View->labelDistinct($children["grupo_cores"], ","); ?></b><br/>
+															Modelos: <b><?php echo $View->labelDistinct($children["grupo_modelos"], ","); ?></b><br/>
+															<b><?php echo $children["qtd_total"]; ?></b> unidades, custo de <b><?php echo $View->monetario($children["grupo_valor"]); ?></b> cada e <b><?php echo $View->monetario($View->CompraGrupos->custoTotal($children)); ?></b> no total.<br/>
+															<?php if($children["grupo_valor_venda"]) { ?>Valor de venda: <b><?php echo $View->monetario($children["grupo_valor_venda"]); ?></b>, Margem: <b><?php echo $View->porcentagem($View->CompraGrupos->margemDeLucro($children["grupo_valor_venda"], $children["grupo_valor"])); ?></b><?php } ?>
+														</div>
+													</div>
+												</td>
+											</tr>
+									<?php } ?>
+											</tbody>
+											<tfoot>
+												<tr>
+													<th>
+														<div class="left" style="padding-left: 5px; font-weight: normal;">
+															<?php $todasLojas = $View->CompraGrupos->identificaLojasPorCidade(implode(",", $todasLojas), $lojasPorCidade); ?>
+															Custo total: <b><?php echo $View->monetario($custoTotal); ?></b><br/>
+														</div>
+
+														<div class="right" style="padding-right: 5px; font-weight: normal;">
+															<b><?php echo $View->inteiro(count($row["CompraGrupos"]->getResult()));?></b> Modelos<br/>
+															<b><?php echo $View->inteiro($totalUnidades); ?></b> unidades<br/>
+															<?php if($vendaTotal) { ?>Margem de lucro:<b> <?php echo $View->porcentagem($View->CompraGrupos->margemDeLucro($vendaTotal, $custoTotal)); ?></b><?php } ?>
+														</div>
+													</th>
+												</tr>
+											</tfoot>
+										</table>
+
+										<div class="clearfix"></div>
+									</div>
+								</div>
+							</div>
+							<script>
+							$(document).ready(function() {
+								var $target = $('#box-busca-link').parent().parent().next('.box-content');
+								if($target.is(':visible')) {
+									$('i',$('#box-busca-link')).removeClass('icon-chevron-up').addClass('icon-chevron-down');
+								} else {
+									$('i',$('#box-busca-link')).removeClass('icon-chevron-down').addClass('icon-chevron-up');
+								}
+
+								$target.slideToggle();
+
+							});
+							</script>
+
+			<?php }
+			} else { ?>
+			<tr>
+				<td style="line-height: 19px;">
+
+				<div class="row-fluid">
+	<div class="span12">
+		<div class="center" style="padding: 10px;">
+			<span class="icon32 icon-red icon-search"></span>
+			<h2 class="red">Nenhuma ocorrência para a busca,<small> mude os critérios e tente novamente.</small></h2>
+		</div>
+	</div>
+</div>
+
+				</td>
+			</tr>
+			<?php } ?>
+			</td>
+					</tr>
+				</tbody>
+				</table>
+<?php 			require_once 'view/components/pagination.phtml';

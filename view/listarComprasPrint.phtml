@@ -1,0 +1,24 @@
+<?php
+$lista = Cupcake::get("lista");
+$CupcakeTab = isset($_POST["CupcakeTab"]) ? $_POST["CupcakeTab"] : false;
+Cupcake::loadComponent("compras.BuscaCompras");
+extract(Cupcake::$vars);
+
+$ComprasController = Cupcake::usesController("Compras");
+if(!$CupcakeTab || $CupcakeTab == "#pedidos-compra") {
+	require_once 'components/compras/listaComprasPrint.phtml';
+} elseif($CupcakeTab == "#fornecedores") {
+	require_once 'components/compras/listaGruposFornecedoresPrint.phtml';
+}
+elseif($CupcakeTab == "#lojas") {
+	require_once 'components/compras/listaGruposLojasPrint.phtml';
+}
+elseif($CupcakeTab == "#departamentos") {
+	require_once 'components/compras/listaGruposGruposPrint.phtml';
+}
+elseif($CupcakeTab == "#compradores") {
+	require_once 'components/compras/listaGruposCompradoresPrint.phtml';
+}
+elseif($CupcakeTab == "#meses") {
+	require_once 'components/compras/listaGruposMesesPrint.phtml';
+}

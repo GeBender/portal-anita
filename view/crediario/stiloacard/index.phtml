@@ -1,0 +1,38 @@
+<div class="container master-container" style="max-width: 88.25rem;">
+    <section class="row login-container">
+        <div class="col-12 col-md-6" style="padding-left:0px;">
+            <div class="img">
+                <img src="<?php echo Cupcake::url(); ?>assets/images/stiloacard/bg-retorno.png" alt="Imagem de fundo - Cartão StiloA">
+            </div>
+        </div>
+        <div class="height-100 col-12 col-md-6">
+            <div class="container-fields">
+                <div class="height-100">
+                    <div class="line-login">
+                        <div class="wrapper">
+                            <!-- <div class="title">Insira seu CPF e gere seu boleto</div>
+                                <div class="subtitle">Pagamento Rápido</div> -->
+                            <div class="title">Insira seu CPF e gere seu boleto da fatura StiloA CARD</div>
+
+                            <div>
+                                <form action="/crediario/boleto" method="post">
+                                    <input type="text" class="field" name="cpf" placeholder="CPF DO TITULAR" id="cpf" required="required">
+                                    <button class="button">GERAR BOLETO</button>
+                                </form>
+                            </div>
+
+                            <div class="logo">
+                                <img src="<?php echo Cupcake::url(); ?>assets/images/stiloacard/logo-card.png" alt="Logotipo" class="img-fluid" style="width:auto;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+</div>
+
+<script>
+    $(document).ready(function(){
+        $("#cpf").mask("999.999.999-99");
+    });
+</script>

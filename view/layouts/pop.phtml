@@ -1,0 +1,26 @@
+<?php
+if(!Cupcake::ajaxDetect("ajaxNav")) {
+    Cupcake::showComponent("header");
+}
+//Cupcake::showComponent("Topo"); ?>
+<div class="main-container">
+
+<div class="row-fluid">
+    <div class="main-content span12">
+<?php 
+Requirer::render('view.'.$content);
+
+Flash::alert(); ?>
+
+        </div>
+    </div>
+</div>
+<?php
+if(!Cupcake::get('ajaxNav')) {
+    Cupcake::showComponent("footer");
+} ?>
+<script>
+	$(document).ready(function() {
+		$('body').css('padding-top', '0px');
+	});	
+</script>

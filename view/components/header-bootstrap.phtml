@@ -1,0 +1,131 @@
+<!DOCTYPE HTML>
+<html lang="pt-br">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=windows-1252"/>
+	<title><?php echo (Cupcake::get('titulo')) ? Cupcake::get('titulo') : Cupcake::$conf["adm_titulo"]; ?></title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<meta NAME="Author" CONTENT="CPD - Anita Shoes, GeBender, Muhammad Usman"/>
+	<meta name="description" content="Intranet corporativa - Anita shoes."/>
+
+	<?php echo (Cupcake::get('extraHead_a')) ? Cupcake::get('extraHead_a') : false; ?>
+
+	<!-- Charisma -->
+	<!-- <link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/css/bootstrap-reboot.min.css"/> -->
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/css/bootstrap.min.css"/>
+	<!-- <link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/css/bootstrap-grid.min.css"/> -->
+	<!-- <link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/bootstrap-spacelab.css"/> -->
+	<!-- <link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/bootstrap-responsive.min.css"/> -->
+	<!-- <link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/charisma-app.css"/> -->
+	<style type="text/css">
+		@media print
+		{
+		  div   { page-break-inside:avoid; }
+		  table { page-break-after:auto }
+		  tr    { page-break-inside:avoid; page-break-after:auto }
+		  div   { page-break-inside:avoid; }
+		  td    { page-break-inside:avoid; page-break-after:auto }
+		  thead { display:table-header-group }
+		  tfoot { display:table-footer-group }
+		}
+
+	</style>
+
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/opa-icons.css'/>
+	<link href="<?php echo Cupcake::url(); ?>assets/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+
+	<!-- The HTML5 shim, for IE6-8 support of HTML5 elements -->
+	<!--[if lt IE 9]>
+	  <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+	<![endif]-->
+
+
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/dataTables.css'/>
+
+	<!-- <link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/css/cupcake.css?v=<?php echo time(); ?>"/> -->
+
+	<?php echo (Cupcake::get('extraHead_b')) ? Cupcake::get('extraHead_b') : false; ?>
+
+	<link rel="shortcut icon" href="<?php echo Cupcake::url(); ?>server/php/files/favicon.ico"/>
+	<link rel="apple-touch-icon" href="http://i.imgur.com/WZvsb.png"/>
+
+	<style>
+		body {
+			margin: 0;
+			font-family: var(--bs-body-font-family);
+			font-size: var(--bs-body-font-size);
+			font-weight: var(--bs-body-font-weight);
+			line-height: var(--bs-body-line-height);
+			color: var(--bs-body-color);
+			text-align: var(--bs-body-text-align);
+			background-color: var(--bs-body-bg);
+			-webkit-text-size-adjust: 100%;
+			-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+		}
+		:root {
+			--bs-blue: #0d6efd;
+			--bs-indigo: #6610f2;
+			--bs-purple: #6f42c1;
+			--bs-pink: #d63384;
+			--bs-red: #dc3545;
+			--bs-orange: #fd7e14;
+			--bs-yellow: #ffc107;
+			--bs-green: #198754;
+			--bs-teal: #1abc9c;
+			--bs-cyan: #0dcaf0;
+			--bs-white: #fff;
+			--bs-gray: #6c757d;
+			--bs-gray-dark: #343a40;
+			--bs-gray-100: #f8f9fa;
+			--bs-gray-200: #e9ecef;
+			--bs-gray-300: #dee2e6;
+			--bs-gray-400: #ced4da;
+			--bs-gray-500: #adb5bd;
+			--bs-gray-600: #6c757d;
+			--bs-gray-700: #495057;
+			--bs-gray-800: #343a40;
+			--bs-gray-900: #212529;
+			--bs-primary: #1abc9c;
+			--bs-secondary: #2c3e50;
+			--bs-success: #198754;
+			--bs-info: #0dcaf0;
+			--bs-warning: #ffc107;
+			--bs-danger: #dc3545;
+			--bs-light: #f8f9fa;
+			--bs-dark: #212529;
+			--bs-primary-rgb: 26, 188, 156;
+			--bs-secondary-rgb: 44, 62, 80;
+			--bs-success-rgb: 25, 135, 84;
+			--bs-info-rgb: 13, 202, 240;
+			--bs-warning-rgb: 255, 193, 7;
+			--bs-danger-rgb: 220, 53, 69;
+			--bs-light-rgb: 248, 249, 250;
+			--bs-dark-rgb: 33, 37, 41;
+			--bs-white-rgb: 255, 255, 255;
+			--bs-black-rgb: 0, 0, 0;
+			--bs-body-color-rgb: 33, 37, 41;
+			--bs-body-bg-rgb: 255, 255, 255;
+			--bs-font-sans-serif: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+			--bs-font-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+			--bs-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+			--bs-body-font-family: var(--bs-font-sans-serif);
+			--bs-body-font-size: 1rem;
+			--bs-body-font-weight: 400;
+			--bs-body-line-height: 1.5;
+			--bs-body-color: #212529;
+			--bs-body-bg: #fff;
+			}
+
+			*,
+			*::before,
+			*::after {
+			box-sizing: border-box;
+			}
+
+	</style>
+
+<script type="text/javascript" src="<?php echo Cupcake::url(); ?>assets/js/jquery-2.1.1.min.js"></script>
+<script type="text/javascript" src="<?php echo Cupcake::url(); ?>assets/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="<?php echo Cupcake::url(); ?>assets/js/bootstrap.bundle.min.js"></script>
+</head>
+
+<body id="page-top">

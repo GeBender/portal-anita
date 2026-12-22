@@ -1,0 +1,133 @@
+<?php
+$migalhas = array(
+        'Ranking' => 'vendas',
+        'Giro 180 dias por centros de lucro' => 'vendas/metas-detalhadas/4/' . Cupcake::$params[2],
+        'Por marcas' => 'vendas/marcas180/' . Cupcake::$params[0] . '/' . Cupcake::$params[2],
+        'Por produtos' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+?>
+
+<script type="text/javascript">
+//     $(document).ready(function() {
+//     	$('#data-table').dataTable( {
+//     		"aaSorting": [],
+//     		"iDisplayLength": 25,
+// 			"oLanguage": {
+//     			"sLengthMenu": "_MENU_ registros por página",
+//     			"sInfo": "Mostrando do _START_º ao _END_º de _TOTAL_ registros",
+//     			"sSearch": "Filtrar:",
+//     			"sNext": "Próximo",
+//     			"sPrevious": "Anterior",
+//     			"sEmptyTable": "Nenhum registro encontrado.",
+// 			}
+//       	});
+//     });
+</script>
+
+<div class="row-fluid center">
+    <div class="box span12">
+
+    <div class="box-header well" data-original-title> <h2 style="margin-bottom: 10px;">Giro 180 dias por Marcas <small> /
+    <?php if($loja !== '0') { ?>Loja <?php echo $loja; } else { ?>Todas as lojas<?php } ?>
+    <?php if ($centroDeLucro !== false) echo ', Centro de lucro: ' . ucwords(strtolower($centroDeLucro['nome'])); else echo "Todos os centros de lucro"; ?>
+    <?php if ($fornecedor !== false) echo ', Marca: ' . ucwords(strtolower($fornecedor['nome'])); else echo "Todos as as marcas"; ?>
+    </small></h2></div>
+
+    <div class="box-content">
+                        <table class="table">
+    					<thead>
+    						<tr>
+    							<th>
+    								<div class="right">
+    									<div style="padding-right: 5px; font-weight: normal;">
+    										Página <b><?php echo number_format($lista->getPage(), "0", "", "."); ?></b> de <b><?php echo number_format($lista->getPages(), "0", "", "."); ?></b><br/>
+    										<span class="hidden-phone hidden-tablet">Mostrando </span><b><?php echo number_format($lista->getPageSize(), "0", "", "."); ?></b> registro(s) de <b><?php echo number_format($lista->getTotal(), "0", "", "."); ?></b><br/>
+    										Listando do <b><?php echo number_format($lista->getFirstRow(), "0", "", "."); ?>º</b> ao <b><?php echo number_format($lista->getLastRow(), "0", "", "."); ?>º</b>
+    									</div>
+    								</div>
+    							</th>
+    						</tr>
+    					</thead>
+    					</table>
+                        <table id="data-table" style="margin-top: 10px; margin-bottom: 10px;" class="table table-bordered "><!-- bootstrap-datatable -->
+					  		  <thead>
+								  <tr id="cabecalio">
+									  <?php
+                                       $ordenado = 'icon-black icon-arrowthick-s';
+                                       $ordenar = 'icon-carat-1-s'; ?>
+									  <th>Produto</th>
+									  <th>Foto</th>
+									  <th>Estoque</th>
+									  <th class="sorting">Sem giro</th>
+									  <th>Custo médio</th>
+									  <th>Giro</th>
+								  </tr>
+							  </thead>
+							  <tbody>
+							  <?php
+							  $total = 0;
+							  $totalParado = 0;
+							  $valorTotal = 0;
+							  $valorTotalParado = 0;
+							  $custoMedio = 0;
+							  $custoMedioParado = 0;
+							  $ini = (($navData['CupcakePage'] - 1) * $navData['CupcakeLimit']);
+							  $offset = ($navData['CupcakeLimit'] * $navData['CupcakePage']);
+							  for ($i = $ini; (isset($lista->result[$i]) === true && $i < $offset); $i++) {
+							      $v = $lista->result[$i]; ?>
+								<tr>
+									<td>
+									   <b><?php echo ucfirst(strtolower($v['prodNome'])); ?></b><br/>
+									   <span class="muted">Código interno: <b><?php echo $v['codigoInterno']?></b><br/>
+									   Referência: <b><?php echo $v['referencia']; ?></b></span>
+									</td>
+									<?php $foto = $CompraGruposController->getFotosPelaReferenciaSaci($v['referencia'], Cupcake::$params[1]); ?>
+									<td><img <?php if ($foto['name'] !== false) { ?>data-rel="popover" data-content="<img src='<?php echo $foto['url']; ?>'>" title="Imagem ilustrativa, sujeito a variações" <?php } ?> src="<?php echo $foto['url']; ?>" style="width: 100px; margin-bottom: 0px !important; margin: 4px;" class="thumbnail"></td>
+									<td><?php echo number_format($v['total'], 0, '', '.'); ?> iten(s)<br/>R$ <?php echo number_format($v['valorTotal'], 2, ',', '.'); ?></td>
+									<td <?php if ($i < 5 && $v['totalParado'] > 0) { ?> style="color: red;background-color: rgba(255, 0, 0, 0.11);font-weight: bold;"<?php } ?>><?php echo number_format($v['totalParado'], 0, '', '.'); ?> iten(s)<br/>R$ <?php echo number_format($v['valorTotalParado'], 2, ',', '.'); ?></td>
+									<td>R$ <?php echo number_format($v['custoMedio'], 2, ',', '.'); ?></td>
+									<td><?php echo number_format($v['giro180'], 2, ',', ''); ?>%</td>
+								</tr>
+						      <?php
+                                    $total += $v['total'];
+                                    $totalParado += $v['totalParado'];
+                                    $valorTotal += $v['valorTotal'];
+                                    $valorTotalParado += $v['valorTotalParado'];
+                                    $custoMedio += $v['custoMedio'];
+                                    $custoMedioParado += $v['custoMedioParado'];
+							 } ?>
+						 </table>
+
+						 <?php require_once 'view/components/pagination.phtml'; ?>
+
+						 <table class="table table-bordered">
+						 <thead>
+							     <tr>
+									<td style="text-align: right;" ><b>Totais:</b></td>
+									<td>
+									   <b>Estoque</b><br/>
+									   <?php echo number_format($total, 0, '', '.'); ?> iten(s)<br/>R$ <?php echo number_format($valorTotal, 2, ',', '.'); ?>
+									</td>
+									<td>
+									   <b>Sem giro</b><br/>
+									   <?php echo number_format($totalParado, 0, '', '.'); ?> iten(s)<br/>R$ <?php echo number_format($valorTotalParado, 2, ',', '.'); ?>
+									</td>
+									<td>
+									   <b>Custo médio</b><br/>
+									   R$ <?php echo number_format(($custoMedio / count($lista->result)), 2 , ',', '.'); ?>
+									</td>
+									<td>
+									   <b>Giro</b><br/>
+									   <?php echo number_format(100 - (($totalParado * 100) / $total), 2, ',', ''); ?>%
+									</td>
+									<td colspan="6">
+									   <a href="<?php echo Cupcake::url(); ?>vendas/marcas180/<?php echo $v['centroDeLucro']; ?>/<?php echo Cupcake::$params[1]; ?>" data-rel="tooltip" data-original-title="Todas as marcas" class="center btn btn-small btn-success"><i class="icon icon-white icon-tag"></i> Produtos</a>
+									</td>
+								</tr>
+							  </thead>
+						 </table>
+
+					 </div>
+		         </div>
+			</div>

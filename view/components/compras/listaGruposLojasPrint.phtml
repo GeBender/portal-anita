@@ -1,0 +1,72 @@
+<?php 
+foreach($lista->getResult() as $k => $row) {
+	$row["usrs"] = $View->Compras->identificaCompradores($row["usr_ids"], $compradores); ?>
+	Pedidos de compra por loja: <b><br/>
+	<?php echo isset($lojas[$row["emp_id"]]) ? "<font style='font-size:25px;'>".ucfirst(strtolower($lojas[$row["emp_id"]]))."</font>" : "<font color='red'>Não especificada</font>"; ?>
+	<?php if($mesBuscado = $ComprasController->identificaMesBuscado("ped_data_entrega_1", "ped_data_entrega_2")) { ?> em <font style="font-size:15px;"><?php echo $mesBuscado; ?></font><?php } ?></b><br/><br/>
+	
+	Compradores: <b><?php echo $View->labelDistinct($row["usrs"], ",", false); ?></b><br/>
+	Pedidos: <b><?php echo $View->LabelDistinct($row["ped_ids"], ",", false); ?></b><br/>
+	Entregas em: <b><?php echo $View->labelDistinct($row["ped_data_entregas"], ",", false); ?></b><br/>
+	<?php if($row["ped_pagamentos"]) { ?>Pagamentos: <b><?php echo $View->labelDistinct($row["ped_pagamentos"], ",", false); ?><?php } ?> dias</b><br/>
+	Compras em: <b><?php echo $View->labelDistinct($row["ped_data_compras"], ",", false); ?></b><br/>
+	<?php if($row["ped_taloes"]) { ?>Talões: <b><?php echo $View->labelDistinct($row["ped_taloes"], ",", false); ?></b><br/><?php } ?>
+	Descontos: <b>NF: <?php echo $row["ped_desconto_nf"]; ?>%</b> / <b>Boleto: <?php echo $row['ped_desconto_boleto']; ?>%</b> / <b>Adicional: <?php echo $row['ped_desconto_adicional'] ?>%</b> <br/>
+	
+	<?php if($labelFiltros = $ComprasController->getLabelFiltros($fornecedores, $compradores, $lojas, $grupos, false)) { ?><br/>Filtros: <b><?php echo $labelFiltros; ?></b><?php } ?><br/>
+	<div>
+	<table class="table bordered" style="margin-top: 10px">
+	<thead>	
+		<tr>
+			<th width="175" style="width: 175px">Foto</th>
+			<th>Ref.</th>
+			<th>Cores</th>
+			<th>Modelos</th>
+<!-- 			<th>Unidades</th> -->
+			<th>Custo unitário</th>
+			<th>Valor venda</th>
+<!-- 			<th>Margem</th> -->
+<!-- 			<th>Custo total</th> -->
+		</tr>
+	</thead>
+	</body>
+<?php	$custoTotal = 0;
+		$todasLojas = array();
+		$totalUnidades = 0;
+		$vendaTotal = 0;
+		foreach($row["CompraGrupos"]->getResult() as $children) {
+			$todasLojas = array_merge($todasLojas, explode(",", $children["emp_ids"]));
+			$children["emp_ids"] = $View->CompraGrupos->identificaLojasPorCidade($children["emp_ids"], $lojasPorCidade);
+			$custoTotal += $View->CompraGrupos->custoTotal($children);
+			$vendaTotal += $View->CompraGrupos->vendaTotal($children);
+			$totalUnidades += $children["qtd_total"]; ?> 
+			<tr>
+				<td  width="175" style="width: 175px"><?php echo ($children["url"]) ? '<img src="'.$View->thumb($children["url"]).'" width="175" style="width: 175px;">' : '<img src="'.Cupcake::url().'assets/images/noPicture.png" style="width: 30px;" >'; ?></td>
+				<td>&nbsp;<?php echo $children["grupo_referencia"]; ?></td>
+				<td><?php echo str_replace(", ", '<br/>', $View->labelDistinct($children["grupo_cores"], ",", false)); ?></td>
+				<td><?php echo $View->labelDistinct($children["grupo_modelos"], ",", false); ?></td>
+<!-- 				<td><?php echo $children["qtd_total"]; ?></td> -->
+				<td><?php echo $View->monetario($children["grupo_valor"]); ?></td>
+				<td><?php if($children["grupo_valor_venda"]) echo $View->monetario($children["grupo_valor_venda"]); ?></td>
+<!-- 				<td><?php if($children["grupo_valor_venda"]) echo $View->porcentagem($View->CompraGrupos->margemDeLucro($children["grupo_valor_venda"], $children["grupo_valor"])); ?></td> -->
+<!-- 				<td><?php echo $View->monetario($View->CompraGrupos->custoTotal($children)); ?></td> -->
+			</tr>
+			</tbody>
+			</table>
+			</div>
+			
+		<div>
+		<table class="table bordered">
+	<tbody>
+			
+<?php 	} ?>
+
+</tbody>
+			</table>
+			</div>
+<?php }
+$todasLojas = $View->CompraGrupos->identificaLojasPorCidade(implode(",", $todasLojas), $lojasPorCidade); ?>
+Custo total: <b><?php echo $View->monetario($custoTotal); ?></b><br/>
+<b><?php echo $View->inteiro(count($row["CompraGrupos"]->getResult()));?></b> Modelos<br/>
+<b><?php echo $View->inteiro($totalUnidades); ?></b> unidades<br/>
+<?php if($vendaTotal) { ?>Margem de lucro:<b> <?php echo $View->porcentagem($View->CompraGrupos->margemDeLucro($vendaTotal, $custoTotal)); ?></b><?php } ?>

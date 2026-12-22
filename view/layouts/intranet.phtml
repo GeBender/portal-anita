@@ -1,0 +1,124 @@
+<!DOCTYPE HTML>
+<html lang="pt-br">
+    <head>
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    	<meta NAME="Author" CONTENT="CPD - Anita Shoes, GeBender, Muhammad Usman"/>
+    	<meta name="description" content="Intranet corporativa - Anita shoes."/>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+        <title><?php echo (Cupcake::get('titulo')) ? Cupcake::get('titulo') : Cupcake::$conf["adm_titulo"]; ?></title>
+
+        <link href="<?php echo Cupcake::url(); ?>assets/css/bootstrap.min.css" rel="stylesheet">
+        <link href="<?php echo Cupcake::url(); ?>assets/charisma/css/bootstrap-responsive.min.css" rel="stylesheet">
+        <link href="<?php echo Cupcake::url(); ?>assets/css/small-business.css" rel="stylesheet">
+        <link href="<?php echo Cupcake::url(); ?>assets/css/cupcake.css" rel="stylesheet">
+        <link href="<?php echo Cupcake::url(); ?>assets/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+            <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+            <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+        <![endif]-->
+
+        <script src="<?php echo Cupcake::url(); ?>assets/js/jquery-2.1.1.min.js"></script>
+
+        <link rel="shortcut icon" href="<?php echo Cupcake::url(); ?>server/php/files/favicon.ico"/>
+    	<link rel="apple-touch-icon" href="http://i.imgur.com/WZvsb.png"/>
+
+    </head>
+
+    <body>
+        <div class="tarja-preta-top no-print"></div>
+        <!-- Navigation -->
+        <?php if(Auth::isSuperUser() === true || Auth::isInternal() === true) { ?>
+        <nav class="navbar navbar-fixed-top" role="navigation">
+            <div class="navbar-inner">
+            <div class="container">
+                <!-- Brand and toggle get grouped for better mobile display -->
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="fa fa-bars"></span>
+                    </button>
+                    <a class="navbar-brand" href="<?php echo Cupcake::url(); ?>">
+                        <img src="<?php echo Cupcake::url(); ?>server/php/files/logo_cliente.gif" alt="Anita Shoes">
+                    </a>
+                </div>
+                <!-- Collect the nav links, forms, and other content for toggling -->
+                <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                    <ul class="nav navbar-nav">
+                        <li>
+                            <a href="<?php echo Cupcake::url(); ?>"><i class="fa fa-home"></i> Início</a>
+                        </li>
+                        <li>
+                            <a href="https://tobelli.notion.site/Pops-e-Materiais-de-Apoio-d7b075f771dc4311a3223041e250f5b2?pvs=4"><i class="fa fa-info-circle"></i> POPs</a>
+                        </li>
+                        <li>
+                            <a href="<?php echo Cupcake::url(); ?>manuais"><i class="fa fa-book"></i> Manuais</a>
+                        </li>
+                        <li>
+                            <a href="<?php echo Cupcake::url(); ?>documentos"><i class="fa fa-files-o"></i> Documentos</a>
+                        </li>
+                        <li>
+                            <a href="https://tobelli.notion.site/Links-teis-ec402a012f504b79a82e909cd95e6b3b"><i class="fa fa-link"></i> Links úteis</a>
+                        </li>
+                        <li>
+                            <a href="<?php echo Cupcake::url() . Cupcake::$userSession['tp_usr_index']; ?>"><i class="fa fa-lock"></i> área restrita</a>
+                        </li>
+                        <li>
+                            <a href="https://tobelli.tomticket.com"><i class="fa fa-life-ring"></i> Suporte</a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- /.navbar-collapse -->
+            </div>
+            <!-- /.container -->
+            </div>
+        
+        </nav>
+<?php } ?>
+        <!-- Page Content -->
+        <div class="container" style="margin-bottom: 100px;">
+            <?php Requirer::render('view.'.$content); ?>
+            <a href="https://tobelli.tomticket.com" title="Acessar Help Desk">Acessar Help Desk<a>
+        </div>
+
+        <!-- /.container -->
+
+            <div class="tarja-preta-bottom"></div>
+            <!-- Footer -->
+            <footer>
+                <div class="container container-footer" >
+                    <div class="col-lg-12" style="margin-top: 7px;">
+                        <p>Copyright &copy; Anita Shoes <?php echo date('Y') . ' - ' . $_SERVER['REMOTE_ADDR']; ?></p>
+                    </div>
+                </div>
+            </footer>
+        <!-- Bootstrap Core JavaScript -->
+        <script src="<?php echo Cupcake::url(); ?>assets/js/bootstrap.min.js"></script>
+        <script src="<?php echo Cupcake::url(); ?>assets/js/angular.min.js"></script>
+        <script src="<?php echo Cupcake::url(); ?>assets/js/cupcake.js"></script>
+        <script src="<?php echo Cupcake::url(); ?>assets/js/jquery.maskedinput.js"></script>
+        <script src="<?php echo Cupcake::url(); ?>assets/js/jquery.maskMoney.min.js"></script>
+        <script src="<?php echo Cupcake::url(); ?>assets/fancybox/source/jquery.fancybox.js"></script>
+<?php if (!Cupcake::isCupcakeer()) { ?>
+        <script type="text/javascript">
+            // <![CDATA[
+            var ttChatLoaderS = document.createElement('script');
+            document.tomticketChatLoaderScriptVersion = 2;
+            ttChatLoaderS.src = 'https://tobelli.tomticket.com/scripts-chat/chat.min.js'
+            + '?id=EP24893'
+            + '&autoOpen=0'
+            + '&hideWhenOffline=0'
+            + '&d=anita-shoes'
+            + '&choice=laga'
+            + '&ts=' + new Date().getTime()
+            + '&ref=' + encodeURIComponent(document.URL);
+            document.body.appendChild(ttChatLoaderS);
+            //]]>
+        </script>
+<?php } ?>
+    </body>
+</html>

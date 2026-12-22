@@ -1,0 +1,162 @@
+<div class="row-fluid sortable no-print">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="icon-filter"></i> Filtrar clientes e crediários</h2>
+			<div class="box-icon">
+ 				<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content">
+			<form class="form-horizontal" method="get" id="form-busca-contas-scpc" action="<?php echo Cupcake::url()."clientes"; ?>">
+			<input type="hidden" name="formId" value="busca-rapida-cobranca-atrasados">
+			<fieldset>
+
+			<div class="row-fluid">
+				<div class="span6">
+
+<!-- 					<div class="control-group" id="group-tipo-busca">
+						<label class="control-label" for="busca-tipo-busca">Tipo de conta:</label>
+						<div class="controls">
+<?php						$attr = array("values" => $tiposDeBusca, "empty" => "Selecione", "selecteds" => isset($tipoBusca) ? $tipoBusca : array(), "name"=>"tipoBusca[]", "id"=>"busca-tipo-conta"); ?>
+<?php						echo $FormHelper->Select($attr); ?>
+						</div>
+					</div> -->
+
+					<div class="control-group" id="group-cod-cliente">
+						<label class="control-label" for="busca-codigo-cliente">Nº do cliente:</label>
+						<div class="controls">
+							<input name="numeroCliente" value="<?php echo isset($numeroCliente) ? $numeroCliente : false; ?>" class="input focused" id="busca-codigo-cliente" type="text">
+						</div>
+					</div>
+
+					<div class="control-group" id="group-emp-ids">
+						<label class="control-label" for="busca-emp-ids">Loja:</label>
+						<div class="controls">
+<?php						$attr = array("values" => $lojas, "selecteds" => isset($numeroLoja) ? $numeroLoja : array(), "name"=>"numeroLoja[]", "id"=>"busca-emp-ids"); ?>
+<?php						echo $FormHelper->Select($attr); ?>
+						</div>
+					</div>
+
+<!-- 					<div class="control-group" id="group-parcela-pagamento-1">
+						<label class="control-label" for="busca-parcela-pagamento-1">Pagas a partir de:</label>
+						<div class="controls">
+							<input name="parcela_pagamento_1" type="date" class="input-small" id="busca-parcela-pagamento-1" value="<?php echo (isset($parcela_pagamento_1)) ? $parcela_pagamento_1 : false; ?>" style="min-width: 115px;">
+						</div>
+				  	</div>
+
+					<div class="control-group" id="group-parcela-vencimento-1">
+						<label class="control-label" for="busca-parcela-vencimento-1">Vencimentos a partir de:</label>
+						<div class="controls">
+							<input name="parcela_vencimento_1" type="date" class="input-small" id="busca-parcela-vencimento-1" value="<?php echo (isset($parcela_vencimento_1)) ? $parcela_vencimento_1 : false; ?>" style="min-width: 115px;">
+						</div>
+				  	</div>
+
+				  	<div class="control-group" id="group-valor1">
+						<label class="control-label" for="busca-parcela-valor1">Valor a partir de:</label>
+						<div class="controls">
+							<div class="input-prepend">
+								<span class="add-on">R$</span><input name="valor1" type="text" class="float input-small" id="busca-parcela-valor1" value="<?php echo isset($valor1) ? $valor1 : false; ?>" style="min-width: 115px;">
+							</div>
+						</div>
+				  	</div>
+
+					<div class="control-group" id="group-tipo">
+						<label class="control-label" for="busca-tipo">Tipo:</label>
+						<div class="controls">
+<?php						$attr = array("values"=>array("A", "B", "C", "D"), "empty" => "Selecione", "selecteds" => isset($tipo) ? $tipo : array(), "name"=>"tipo[]", "data-placeholder"=>"Selecione", "id"=>"busca-tipo"); ?>
+<?php						echo $FormHelper->Select($attr); ?>
+						</div>
+					</div> -->
+				</div>
+
+
+				<div class="span6">
+
+					<div class="control-group" id="group-cpf">
+						<label class="control-label" for="busca-cpf">CPF:</label>
+						<div class="controls">
+							<input name="cpf" value="<?php echo isset($cpf) ? $cpf : false; ?>" class="input focused" id="busca-cpf" type="text">
+						</div>
+					</div>
+
+					<div class="control-group" id="group-contrato">
+						<label class="control-label" for="busca-codigo-contrato">Nº do contrato:</label>
+						<div class="controls">
+							<input name="numeroContrato" value="<?php echo isset($numeroContrato) ? $numeroContrato : false; ?>" class="input focused" id="busca-codigo-contrato" type="text">
+						</div>
+					</div>
+
+<!-- 					<div class="control-group" id="group-prazo-negativacao">
+						<label class="control-label" for="busca-prazo-negativacao">Prazo de negativação:</label>
+						<div class="controls">
+<?php						$attr = array("values" => $prazoNegativacao, "empty" => "Selecione", "selecteds" => isset($prazo_negativacao) ? $prazo_negativacao : array(), "name"=>"prazo_negativacao[]", "id"=>"busca-prazo-negativacao"); ?>
+<?php						echo $FormHelper->Select($attr); ?>
+						</div>
+					</div>
+
+					<div class="control-group" id="group-nome">
+						<label class="control-label" for="busca-nome">Nome:</label>
+						<div class="controls">
+							<input name="nome" value="<?php echo isset($nome) ? $nome : false; ?>" class="input focused" id="busca-nome" type="text">
+						</div>
+					</div>
+
+					<div class="control-group" id="group-parcela-pagamento-2">
+						<label class="control-label" for="busca-parcela-pagamento-2">Pagas até:</label>
+						<div class="controls">
+							<input name="parcela_pagamento_2" type="date" class="input-small" id="busca-parcela-pagamento-2" value="<?php echo (isset($parcela_pagamento_2)) ? $parcela_pagamento_2 : false; ?>" style="min-width: 115px;">
+						</div>
+				  	</div>
+
+				  	<div class="control-group" id="group-parcela-vencimento-2">
+						<label class="control-label" for="busca-parcela-vencimento-2">Vencimentos até:</label>
+						<div class="controls">
+							<input name="parcela_vencimento_2" type="date" class="input-small" id="busca-parcela-vencimento-2" value="<?php echo (isset($parcela_vencimento_2)) ? $parcela_vencimento_2 : false; ?>" style="min-width: 115px;">
+						</div>
+				  	</div>
+
+					<div class="control-group" id="group-valor2">
+						<label class="control-label" for="busca-parcela-valor2">Valor até:</label>
+						<div class="controls">
+							<div class="input-prepend">
+								<span class="add-on">R$</span><input name="valor2" type="text" class="float input-small" id="busca-parcela-valor2" value="<?php echo isset($valor2) ? $valor2 : false; ?>" style="min-width: 115px;">
+							</div>
+						</div>
+				  	</div>-->
+
+				</div>
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" id="busca-compras" class="btn btn-info"><i class="icon icon-white icon-search"></i>&nbsp;&nbsp;Buscar</button>
+				<button type="reset" class="btn"><i class="icon icon-darkgray icon-bullet-off"></i> Reiniciar busca</button>
+			</div>
+
+			</fieldset>
+			</form>
+		</div>
+	</div>
+</div>
+
+<script>
+$('#form-busca-contas-scpc').submit(function(e) {
+	if(
+		($('#busca-codigo-contrato').val() && !$('#busca-emp-ids').val()) || (!$('#busca-codigo-contrato').val() && $('#busca-emp-ids').val())
+	) {
+		e.preventDefault();
+		CupcakeAlert('Use "Loja" e "Nº de Contrato" para esta busca.');
+	} else if(!$('#busca-codigo-contrato').val() && !$('#busca-emp-ids').val() && !$('#busca-codigo-cliente').val() && !$('#busca-cpf').val()) {
+		e.preventDefault();
+		CupcakeAlert('Preencha um ou mais campos.');
+	} else {
+		loadModal();
+	}
+});
+
+$(document).ready(function() {
+	$("#busca-codigo-cliente").mask("9?999999");
+	$("#busca-codigo-contrato").mask("9?9999999999999");
+});
+
+</script>

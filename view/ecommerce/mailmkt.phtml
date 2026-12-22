@@ -1,0 +1,83 @@
+<style>
+	.loading-modal-mail {
+		display: none ;
+		z-index: 1000;
+    border-radius: 10px;
+    height: 700px;
+    width: 100%;
+    background: rgba( 0, 0, 0, .7 ) url(../../assets/images/ajax-loader.gif) 50% 50% no-repeat;
+	}
+</style>
+<?php
+$migalhas = [
+	"E-mail Marketing" => '#'
+];
+require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid sortable no-print">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="fa fa-envelope"></i> E-mail marketing</h2>
+		</div>
+
+		<div class="box-content">
+			<div class="row-fluid">
+				<div class="span6" style="border-right: solid 1px #c0c0c0; padding-right: 30px">
+					<form method="get" action="<?php echo Cupcake::url(); ?>ecommerce/renderTemplate<?php echo $template; ?>" class="form-horizontal ajax-form" id="form-mailmkt">
+						<fieldset>
+							<legend>Configuração do E-mail</legend>
+							<div class="control-group">
+								<label class="control-label" for="consultaLocalidades">Template: </label>
+								<div class="controls">
+									<select name="template" required='required' id="busca-template" style="min-width: 115px;">
+										<option value="0">Selecione</option>
+										<option value="1" <?php echo ($template === '1') ? 'selected' : ''; ?>>Banner + 9 spots</option>
+									</select>
+								</div>
+							</div>
+							<?php if ((int) $template > 0) {
+								require dirname(__FILE__) . '/template_'.$template.'.phtml';
+							} else { ?>
+								<div class="well center">
+									<span class="icon32 icon-blue icon-search"></span>
+									<h2 class="blue">Selecione um tamplate,</h2><h3 class="blue">utilizando o formulário acima</h3>
+								</div>
+							<?php } ?>
+						</fieldset>
+					</form>
+				</div>
+				<div class="span6">
+					<ul class="nav nav-tabs" id="myTab">
+						<li class="active"><a href="#template">Template</a></li>
+						<li><a href="#html">HTML</a></li>
+					</ul>
+					<div id="myTabContent" class="tab-content">
+						<div class="tab-pane active" id="template" style="padding-top: 15px;">
+							<div class="span12" id="template-container">
+							</div>
+						</div>
+						<div class="tab-pane" id="html" style="padding-top: 15px;">
+							<div class="span12" id="html-container">
+								<textarea id="html-textarea" style="width: 90%; height: 100%" rows="25"></textarea>								
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	$(document).ready(function() {
+		$('#busca-template').change(function() {
+			window.location.href = '<?php echo Cupcake::url(); ?>ecommerce/mailmkt/' + $(this).val();
+		});
+
+		$('.template-form').change(function() {
+			loadingModal();
+			$('#form-mailmkt').submit();
+		});
+	});
+</script>

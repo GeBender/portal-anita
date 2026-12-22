@@ -1,0 +1,572 @@
+<?php
+$migalhas = array(
+        "Crediário" => "crediario",
+        "Mesa de crédito" => "autorizacoes-de-credito/pendentes",
+        ucwords(strtolower($cliente["nome"])) => "#"
+);
+require_once 'view/components/migalhas.phtml';
+@$tempoDeFila = $AutorizacoesDeCredito->tempoDeFila($pendencias[0], time());
+?>
+
+<div class="row-fluid sortable">
+
+    <div class="box span12"
+        <?php if(@$print) echo 'style="border:none;-webkit-border-radius: 0px;-webkit-box-shadow: 0 0 0px;margin:0px"'; ?>>
+        <div class="box-header well no-print" data-original-title>
+            <h2><i class="icon-eye-open"></i> Mesa de crédito</h2>
+        </div>
+
+        <div class="box-content">
+            <table class="table table-bordered table-striped table-condensed">
+<?php        if(count($pendencias)) { ?>
+                <tbody>
+                    <tr>
+                        <td rowspan="<?php echo (count($pendencias) +2); ?>">
+                            <h3>
+                                Tempo na fila: <small><?php if ($tempoDeFila['dias'] > 0) { echo $tempoDeFila['dias'] . ' dia'; if ($tempoDeFila["dias"] > 1) echo 's'; echo ', '; } ?>
+                          <?php if ($tempoDeFila['horas'] > 0) { echo $tempoDeFila['horas'] .  ' hora'; if ($tempoDeFila['horas'] > 1) echo 's'; } ?>
+                          <?php if ($tempoDeFila['minutos'] > 0) { echo ' e '; echo $tempoDeFila["minutos"] . " minuto"; if ($tempoDeFila["minutos"] > 1) echo "s"; } ?></small>
+                            </h3>
+                        <h4><?php echo ucwords(strtolower($cliente["nome"])); ?> <small>(cód. <?php echo $cliente["numero_cliente"]; ?>)</small></h4>
+                        Cliente desde: <?php echo $cliente["data_cliente"]; ?> (<?php echo $Clientes->getIdade($cliente["data_cliente"], date("d/m/Y")); ?> ano<?php if($Clientes->getIdade($cliente["data_cliente"], date("d/m/Y")) > 1) echo "s"; ?>)<br/>
+                        Loja.Contrato: <?php echo $pendencias[0]["lojaContrato"]; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><b>#</b></td>
+                        <td><b>Pendência</b></td>
+                        <td><b>Observações</b></td>
+                        <td><b>Ações</b></td>
+                    </tr>
+<?php             foreach($pendencias as $k => $pendencia) { ?>
+                    <tr>
+                        <td><?php echo ($k + 1); ?></td>
+                        <td><?php echo $View->label($pendencia["pendencia"], 'important'); ?></td>
+                        <td><?php if($pendencia["pendencia"] !== $pendencia["observacoes"]) echo $pendencia["observacoes"]; ?></td>
+                        <td><a id="action-link-<?php echo $k; ?>"
+                            class="btn btn-small btn-success nao-tem" href="#"><i class="icon-white icon-ok"></i> Aprovar</a></td>
+                    </tr>
+<?php             } ?>
+                </tbody>
+<?php         } else { ?>
+             <tr>
+                    <td style="line-height: 19px;">
+
+                        <div class="row-fluid">
+                            <div class="span12">
+                                <div class="center" style="padding: 10px;">
+                                    <span class="icon32 icon-red icon-search"></span>
+                                    <h2 class="red">
+                                        Nenhuma pendência<small> para este cliente... Próximo!</small>
+                                    </h2>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            <?php } ?>
+            </table>
+            <?php if (count($pendencias)) { ?>
+                <a class="btn btn-danger nao-tem" href="#"><i class="icon-white icon-remove"></i> Reprovar</a>
+            <?php } ?>
+        </div>
+    </div>
+</div>
+
+<div class="row-fluid">
+    <div class="span6">
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-asterisk"></i> Limites
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i
+                        class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Solicitado:</td>
+                                <td>R$ <?php echo @number_format($pendencias[0]["valor"], 2, ",", "."); if(count($pendencias)) { ?><span class="right"><b>em: </b><?php echo @$pendencias[0]["data"]; ?> às <?php echo @$pendencias[0]["hora"]; ?></span><?php } ?></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Limite total:</td>
+                                <td>R$ <?php echo @number_format($cliente["limite"], 2, ",", "."); ?><span class="right"><b>atualizado em: </b><?php echo $cliente["data_limite"]; ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Limite disponível:</td>
+                                <td><?php echo @$View->label('R$ '.number_format($Clientes->getLimiteDisponivel($cliente["limite"], $limiteUtilizado), 2, ",", "."), ($Clientes->getLimiteDisponivel($cliente["limite"], $limiteUtilizado) < $pendencias[0]["valor"] || $Clientes->getLimiteDisponivel($cliente["limite"], $limiteUtilizado) < 0) ? 'important' : 'success'); ?></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <?php if(count($spc) > 0) { ?><i class="icon icon-red icon-info"></i> <span class="red">SPC ativo</span><?php } else { ?><i class="icon-info-sign"></i> SPC<?php } ?>
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <?php if (count($spc) > 0) { ?>
+                        <table class="table table-bordered table-striped table-condensed">
+                            <?php foreach ($spc as $registro) { ?>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;"><?php echo ucwords(strtolower($registro->getInformante())); ?>:</td>
+                                <td><span class="label label-important">R$ <?php echo $registro->getValor(); ?></span><span class="right"><strong>Desde: </strong><?php echo $registro->getDataDisponivel(); ?></span></td>
+                            </tr>
+                            <?php } ?>
+                        </table>
+                        <?php } else { ?>
+                        <div class="alert alert-success center">
+							Nenhuma registro no SPC.<br/>
+							<strong>:)</strong>
+						</div>
+                        <?php } ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-shopping-cart"></i> Crediários
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i
+                        class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <h4>Histórico</h4>
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Pontualidade média:</td>
+                                <td>
+                                    <span class="label label-<?php echo ($atrasoMedio <= 5 ) ? 'success' : 'important'; ?>"><?php echo abs($atrasoMedio); ?> dias de <?php echo ($atrasoMedio < 0) ? 'adiantamentos' : 'atrasos' ?></span>
+                                    <span class="right"><strong>Maior atraso: </strong><span class="label label-<?php echo ($maiorAtraso < 30 ) ? 'success' : 'important'; ?>"><?php echo ($maiorAtraso) ? $maiorAtraso : '0';  ?> dias</span></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Maior contrato:</td>
+                                <td>R$ <?php echo @number_format($maiorContrato, 2, ',', '.'); ?><span class="right"><b>Maior liquidado: </b><?php echo @number_format($maiorContratoLiquidado, 2, ',', '.'); ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Total de contratos:</td>
+                                <td><?php echo $totalContratos; ?><span class="right"><b>Em aberto: </b><?php echo $totalContratosEmAberto; ?></span></td>
+                            </tr>
+                        </table>
+
+                        <h4>Valores em aberto</h4>
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Vencido com acréscimos:</td>
+                                <td>R$ <?php echo @number_format($valoresVencidos['valor_vencido'], 2, ',', '.'); ?> <?php if ($valoresVencidos['parcelas'] > 0) { ?><span class="right label label-important"><?php echo $valoresVencidos['parcelas']; ?> parcelas</span><?php } ?></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">A vencer:</td>
+                                <td>R$ <?php echo @number_format($valoresEmAberto['valor_em_aberto'], 2, ',', '.'); ?> <?php if ($valoresEmAberto['parcelas'] > 0) { ?><span class="right"><?php echo $valoresEmAberto['parcelas']; ?> parcelas<?php } ?></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Total em aberto:</td>
+                                <td><h4>R$ <?php echo number_format(($valoresEmAberto['valor_em_aberto'] + $valoresVencidos['valor_vencido']), 2, ',', '.'); ?></h4></td>
+                            </tr>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-briefcase"></i> Dados profissionais e de renda
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Empresa:</td>
+                                <td><?php echo ucwords(strtolower($cliente['empresa'])); if($cliente['data_admissao']) { ?><span class="right"><strong>Admissão: </strong><?php echo $cliente['data_admissao']; ?></span><?php } ?></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Profissão:</td>
+                                <td><?php echo ucfirst(strtolower($cliente['profissao'])); ?><span class="right"><b>Cargo: </b><?php echo ucfirst(strtolower($cliente['cargo'])); ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Fonte:</td>
+                                <td><?php echo ucwords(strtolower($cliente['fonte_pagadora'])); ?><span class="right"><b>Data: </b><?php echo $cliente['data_renda']; ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Renda declarada:</td>
+                                <td>R$ <?php echo number_format($cliente['declarada'], 2, ',', '.'); ?><span class="right"><b>Comprovada: </b>R$ <?php echo number_format($cliente['comprovada'], 2, ',', '.'); ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Comprovante:</td>
+                                <td><?php echo ucfirst(strtolower($cliente['comprovante'])); ?><span class="right"><b>Telefone: </b><?php if ($cliente['telefone_prof'] > 0) { ?>(<?php echo $cliente['ddd_prof']; ?>) <?php echo $cliente['telefone_prof']; ?><?php } else { ?><span class="label label-important">Não informado</span><?php } ?></span></td>
+                            </tr>
+                        </table>
+
+                        <?php if(count($conjuge) > 0) { ?>
+                        <h4>Cônjuge: </h4>
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Nome:</td>
+                                <td>
+                                    <?php if (isset($conjuge['numero_cliente']) === true) echo "({$conjuge['numero_cliente']}) "; echo ucwords(strtolower($conjuge['nome'])); ?>
+                                    <?php if(isset($conjuge['tipo_cliente']) === true) { ?><span class="right"><strong>Tipo: </strong><span class="label label<?php if($conjuge["tipo_cliente"] == "D") echo "-important"; elseif($conjuge["tipo_cliente"] == "B" || $conjuge["tipo_cliente"] == "A") echo "-success"; ?>"><?php echo $conjuge['tipo_cliente']; ?></span></span><?php } ?></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Empresa:</td>
+                                <td><?php echo ucwords(strtolower($conjuge['empresa'])); if($cliente['data_admissao']) { ?><span class="right"><strong>Admissão: </strong><?php echo $conjuge['data_admissao']; ?></span><?php } ?></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Profissão:</td>
+                                <td><?php echo ucfirst(strtolower($conjuge['profissao'])); ?><span class="right"><b>Cargo: </b><?php echo ucfirst(strtolower($conjuge['cargo'])); ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Fonte:</td>
+                                <td><?php echo ucwords(strtolower($conjuge['fonte_pagadora'])); ?><span class="right"><b>Data: </b><?php echo $conjuge['data_renda']; ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Renda declarada:</td>
+                                <td>R$ <?php echo number_format($conjuge['declarada'], 2, ',', '.'); ?><span class="right"><b>Comprovada: </b>R$ <?php echo number_format($conjuge['comprovada'], 2, ',', '.'); ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Comprovante:</td>
+                                <td><?php echo ucfirst(strtolower($conjuge['comprovante'])); ?><span class="right"><b>Telefone: </b><?php if ($conjuge['telefone_prof'] > 0) { ?>(<?php echo $conjuge['ddd_prof']; ?>) <?php echo $conjuge['telefone_prof']; ?><?php } else { ?><span class="label label-important">Não informado</span><?php } ?></span></td>
+                            </tr>
+                        </table>
+                        <?php } ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-time"></i> Histórico de observações
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content" style="max-height: 150px; overflow: auto;">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <?php if(count($observacoes) > 0) { ?>
+                        <table class="table table-bordered table-striped table-condensed">
+                        <thead>
+                            <tr>
+                                <th>Data - hora</th>
+                                <th>Observações</th>
+                                <th>Tipo</th>
+                            </tr>
+                        </thead>
+                        <?php foreach ($observacoes as $observacao) { ?>
+                            <tr>
+                                <td><?php echo $observacao['data']; if ($observacao['hora'] > 0) echo ' - ' . $observacao['hora']; ?></td>
+                                <td><?php echo ucfirst(strtolower($observacao['observacoes'])); ?></td>
+                                <td><?php echo ucfirst(strtolower($observacao['nome'])); ?></td>
+                            </tr>
+                            <?php } ?>
+                        </table>
+                        <?php } ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <?php if ($cliente['universitario'] === '1') { ?>
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-briefcase"></i> Dados Universitários
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Universidade:</td>
+                                <td><?php echo ucwords(strtolower($cliente['universidade'])); ?><span class="right"><strong>Curso: </strong><?php echo ucwords(strtolower($cliente['curso'])); ?></span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Termino:</td>
+                                <td><?php echo $ClienteOutrasInfos2->getTermino($cliente['termino']); if ($cliente['universidade_tipo'] === '0') { ?><span class="right"><b>Mensalidade: </b>R$ <?php echo number_format($cliente['mensalidade'], 2, ',', '.'); ?></span><?php } ?></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php } ?>
+
+    </div>
+
+    <div class="span6">
+    <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-user"></i> Dados pessoais
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Cliente:</td>
+                                <td>
+                                    <?php echo $cliente["numero_cliente"]; ?> - <?php echo ucwords(strtolower($cliente["nome"])); ?>
+                                    <span class="right"><b>Tipo:</b> <span class="label label<?php if($cliente["tipo_cliente"] == "D") echo "-important"; elseif($cliente["tipo_cliente"] == "B" || $cliente["tipo_cliente"] == "A") echo "-success"; ?>"><?php echo $cliente["tipo_cliente"]; ?></span>&nbsp;</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Sexo:</td>
+                                <td>
+                                    <?php if ($cliente['sexo'] === '0' || $cliente['sexo'] === '1') { echo $cliente["sexo"]; } else { ?><span class="label">Não informado</span><?php } ?>
+                                    <span class="right"><b>Idade: </b><?php if ($cliente['data_nascimento']) { $Clientes->getIdade($cliente['data_nascimento'], date('d/m/Y')); ?> anos (<?php echo $cliente['data_nascimento']; ?>)<?php } else { ?><span class="label">Não informado</span><?php } ?></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Naturalidade:</td>
+                                <td>
+                                    <?php echo ucwords(strtolower($cliente["naturalidade"])); echo (isset($cliente["naturalidade_uf"]) === true) ? "/ ".$cliente["naturalidade_uf"] : false; ?>
+                                    <span class="right"><b>Estado civíl: </b><?php echo $cliente["estado_civil"]; ?></span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Observações:</td>
+                                <td><?php echo ($cliente["observacoes"]) ? $View->label($cliente["observacoes"], "info") : false; ?></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-home"></i> Moradia
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <table class="table table-bordered table-striped table-condensed">
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Casa própria:</td>
+                                <td><?php echo ($cliente['casa_propria']) ? 'Sim' : 'Não'; ?></td>
+                            </tr>
+                            <?php if(!$cliente['casa_propria']) { ?>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Valor do aluguel:</td>
+                                <td>R$ <?php echo number_format($cliente['valor_aluguel'], 2, ',', '.'); ?></td>
+                            </tr>
+
+                            <?php } if ($cliente['tempo_residencia'] > 0) { ?>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Tempo de moradia:</td>
+                                <td><?php
+                                    $tempoMoradia = $ClienteOutrasInfos->getTempoMoradia($cliente['tempo_residencia'], time());
+                                    echo $tempoMoradia['anos'] ?> ano<?php if ($tempoMoradia['anos'] > 1) echo 's'; if ($tempoMoradia['meses'] > 0) { ?> e <?php echo $tempoMoradia['meses'];  if ($tempoMoradia['meses'] === 1) echo ' mês'; else echo ' meses'; } ?></td>
+                            </tr>
+                            <?php } ?>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-envelope"></i> Correspondência e contatos
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <table class="table table-bordered table-striped table-condensed">
+                        <tr>
+                                <td class="td-side-read" style="text-align: right;">Endereço:</td>
+                                <td><?php echo ucwords(strtolower($cliente["endereco"])); ?></td>
+                        </tr>
+                        <?php if ($cliente["complemento_endereco"] !== '') { ?>
+                        <tr>
+                                <td class="td-side-read" style="text-align: right;">Complemento:</td>
+                                <td><?php echo ucwords(strtolower($cliente["complemento_endereco"])); ?></td>
+                        </tr>
+                        <?php } ?>
+                        <tr>
+                                <td class="td-side-read" style="text-align: right;">Bairro:</td>
+                                <td>
+                                    <?php echo ucwords(strtolower($cliente["bairro"])); ?>
+                                    <span class="right"><b>CEP: </b><?php echo $cliente["cep"]; ?></span>
+                                </td>
+                        </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Cidade:</td>
+                                <td>
+                                    <?php echo ucwords(strtolower($cliente["cidade"])); ?>
+                                    <span class="right"><b>UF: </b><?php echo $cliente["estado"]; ?></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Telefone:</td>
+                                <td>
+                                    (<?php echo $Clientes->getDDD($cliente['ddds'], 1); ?>) <?php echo $Clientes->getTelefone($cliente['telefones'], 1); ?>
+                                    <?php if ($cliente['tel_obs']) { ?><span class="right"><b>Obs.: </b><?php echo ucwords(strtolower($cliente["tel_obs"])); ?></span><?php } ?>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">Celular:</td>
+                                <td><?php if($cliente['celular']) { ?><?php echo $cliente['celular']; ?><?php } else { ?><span class="label">Não cadastrado</span><?php } ?></td>
+                            </tr>
+                            <tr>
+                                <td class="td-side-read" style="text-align: right;">E-mail:</td>
+                                <td><?php if($cliente['email']) { echo strtolower($cliente['email']); ?><?php } else { ?><span class="label">Não cadastrado</span><?php } ?></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-bullhorn"></i> Referências pessoais
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i
+                        class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <?php if (count($referencias) > 0) { ?>
+                        <table class="table table-bordered table-striped table-condensed">
+                        <?php foreach ($referencias as $referencia) { ?>
+                        <tr>
+                                <td class="td-side-read" style="text-align: right;"><?php echo ucwords(strtolower($referencia['nome'])); ?></td>
+                                <td><?php
+                                if($referencia['telefone'] && $referencia['telefone'] > 0) {
+                                    if($referencia['ddd']) { ?>
+                                        (<?php echo $referencia['ddd']; ?>) <?php
+                                    }
+                                    echo $referencia['telefone'];
+                                } else { ?>
+                                    <span class="label">Fixo não cadastrado</span> <?php
+                                }
+                                if($referencia['celular']) { ?>
+                                    <span class="right"><b>Celular:</b> <?php echo $referencia['celular']; ?></span><?php
+                                } ?></td>
+                        </tr>
+                        <?php } ?>
+                        </table>
+                        <?php } else { ?>
+                        <div class="alert alert-error center">
+							Nenhuma referencia pessoal cadastrada.<br/>
+							<strong>:(</strong>
+						</div>
+                        <?php } ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-header well">
+                <h2>
+                    <i class="icon-pencil"></i> Cheques
+                </h2>
+                <div class="box-icon">
+                    <a href="#" class="btn btn-minimize btn-round"><i
+                        class="icon-chevron-up"></i></a>
+                </div>
+            </div>
+
+            <div class="box-content">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <table class="table table-bordered table-striped table-condensed">
+                        <tr>
+                            <td class="td-side-read" style="text-align: right;">Compensados:</td>
+                            <td>R$ <?php echo number_format(($ChequesPreDatado->somaCompensados($chequesPreDatado) + $ChequesAvista->somaCompensados($chequesAvista)), 2, ',', '.'); ?> <span class="right"><b>Quantidade:</b> <?php echo ($ChequesPreDatado->contaCompensados($chequesPreDatado) + $ChequesAvista->contaCompensados($chequesAvista)); ?></span></td>
+                        </tr>
+                        <tr>
+                            <td class="td-side-read" style="text-align: right;">A vencer:</td>
+                            <td>R$ <?php echo number_format(($ChequesPreDatado->somaAvencer($chequesPreDatado) + $ChequesAvista->somaAvencer($chequesAvista)), 2, ',', '.'); ?> <span class="right"><b>Quantidade:</b> <?php echo ($ChequesPreDatado->contaAvencer($chequesPreDatado) + $ChequesAvista->contaAvencer($chequesAvista)); ?></span></td>
+                        </tr>
+                        <tr>
+                            <td class="td-side-read" style="text-align: right;">Devolvidos pagos:</td>
+                            <td>R$ <?php echo number_format($ChequesPreDatado->somaDevolvidosPagos($chequesPreDatado), 2, ',', '.') ?> <span class="right"><b>Quantidade:</b> <?php echo $ChequesPreDatado->contaDevolvidosPagos($chequesPreDatado); ?></span></td>
+                        </tr>
+                        <tr>
+                            <td class="td-side-read" style="text-align: right;">Cobrança:</td>
+                            <td>R$ <?php echo number_format($ChequesPreDatado->somaEmCobranca($chequesPreDatado), 2, ',', '.gebende') ?> <span class="right"><b>Quantidade:</b> <?php echo $ChequesPreDatado->contaEmCobranca($chequesPreDatado); ?></span></td>
+                        </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#primeiro-campo').select();
+    $('#primeiro-campo').focus();
+});
+</script>

@@ -1,0 +1,15 @@
+SetOutputFilter DEFLATE
+AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript text/x-json
+
+RewriteEngine On
+php_value max_input_vars 2000
+php_value max_input_time 600
+
+php_flag short_open_tag on
+
+php_flag display_errors 1
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !.php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ index.php [L]

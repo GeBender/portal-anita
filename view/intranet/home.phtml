@@ -1,0 +1,208 @@
+        <!-- Heading Row -->
+        <div class="row">
+            <div class="col-md-8">
+                <img class="img-responsive img-rounded" src="<?php echo Cupcake::url(); ?>assets/images/banner-intranet.jpg" alt="">
+            </div>
+            <!-- /.col-md-8 -->
+            <div class="col-md-4">
+            <?php if ((bool) @Cupcake::$vars["user"] === false) { ?>
+                <h1 style="margin-bottom: 25px">Login para área restrita</h1>
+                <form class="form-horizontal ajax-form" style="margin: initial;" action="<?php echo Cupcake::url(); ?>entrar" method="post">
+
+			<fieldset>
+				<div style="margin-bottom: 10px;" class="input-prepend" data-rel="tooltip" data-original-title="Digite seu nome de usuário">
+					<span style="margin-bottom: 9px;" class="add-on"><i class="fa fa-user"></i></span>
+					<input placeholder="Nome de usuário" autofocus="autofocus" class="input-large form-login" name="login" id="username" type="text" required="required">
+				</div>
+				<div class="clearfix"></div>
+
+				<div style="margin-bottom: 10px;" class="input-prepend" data-rel="tooltip" data-original-title="Digite sua senha">
+					<span style="margin-bottom: 9px;" class="add-on"><i class="fa fa-lock"></i></span>
+					<input     placeholder="Senha" class="input-large form-login" name="senha" required="required" id="password" type="password">
+				</div>
+				<div class="clearfix"></div>
+
+				<p class="center span5">
+					<button style="padding: 5px 15px;float:left;" type="submit" class="btn btn-primary">Entrar</button>
+				</p>
+				<div class="clearfix"></div>
+			</fieldset>
+		</form>
+		<?php } else { ?>
+		  <h1 style="margin-bottom: 25px">Área restrita</h1>
+		  Você está logado com o usuário:<br/>
+		  <h4><i class="fa fa-user"></i> <?php echo Cupcake::$vars["user"]["cont_nome"]; ?></h4><br/>
+		      <a style="padding: 5px 15px;float:left;" href="<?php echo Cupcake::url() . Cupcake::$vars["user"]["tp_usr_index"]; ?>" class="btn btn-primary">Ir para área restrita</a>
+		      <a style="padding: 5px 15px;margin-top:7px; float:left;clear: both;" href="<?php echo Cupcake::url() ?>sair" class="btn btn-default">sair</a>
+		<?php } ?>
+            </div>
+            <!-- /.col-md-4 -->
+        </div>
+        <!-- /.row -->
+
+        <hr>
+        
+        <?php if(Auth::isSuperUser() === true || Auth::isInternal() === true) { ?>
+        <!-- Call to Action Well -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="well text-center">
+                    <i class="fa fa-life-ring"></i> Faça sua solicitação ao CPD pelo Help Desk <a href="suporte">clicando aqui</a> ou pelos ramais <b>4204, 4207 e 4210</b>
+                </div>
+            </div>
+            <!-- /.col-lg-12 -->
+        </div>
+        <!-- /.row -->
+
+        <!-- Content Row -->
+        <div class="row">
+            <div class="col-md-4">
+                <h2><a href="https://tobelli.notion.site/Pops-e-Materiais-de-Apoio-d7b075f771dc4311a3223041e250f5b2?pvs=4"><i class="fa fa-info-circle fa-x2" style="color: #C0C0C0"></i> POPs</a></h2>
+                <p><a href="https://tobelli.notion.site/Pops-e-Materiais-de-Apoio-d7b075f771dc4311a3223041e250f5b2?pvs=4">Procedimentos Operacionais Padrão. Acesse e faça o download dos POPs de seu departamento. Pops disponíveis para: Malote, Devolução e Viajens.</a></p>
+                <a class="btn btn-default" href="https://tobelli.notion.site/Pops-e-Materiais-de-Apoio-d7b075f771dc4311a3223041e250f5b2?pvs=4">Acessar</a>
+            </div>
+            <!-- /.col-md-4 -->
+            <div class="col-md-4">
+                <h2><a href="<?php echo Cupcake::url(); ?>manuais"><i class="fa fa-book fa-x2" style="color: #C0C0C0"></i> Manuais</a></h2>
+                <p><a href="<?php echo Cupcake::url(); ?>manuais">Acesso aos manuais de equipamentos, softwares, rotinas e procedimentos mais utilizados no dia a dia da empresa.</a></p>
+                <a class="btn btn-default" href="<?php echo Cupcake::url(); ?>manuais">Acessar</a>
+            </div>
+            <!-- /.col-md-4 -->
+            <div class="col-md-4">
+                <h2><a target="pauta" href="<?php echo Cupcake::url(); ?>/<?php echo $pauta['link']; ?>"><i class="fa fa-file-powerpoint-o fa-x2" style="color: #C0C0C0"></i> Pauta</a></h2>
+                <p><a target="pauta" href="<?php echo Cupcake::url(); ?>/<?php echo $pauta['link']; ?>">Clique e acesse a Apostila do Treinador: Treinamentos diários, <b><?php echo $pauta['label']; ?></b>.</a></p>
+                <a target="pauta" class="btn btn-default" href="<?php echo Cupcake::url(); ?>/<?php echo $pauta['link']; ?>">Acessar</a>
+            </div>
+            <!-- /.col-md-4 -->
+        </div>
+        <!-- /.row -->
+        <hr>
+        <!-- Content Row -->
+        <div class="row">
+            <div class="col-md-4">
+                <h2><a href="https://tobelli.notion.site/Links-teis-ec402a012f504b79a82e909cd95e6b3b"><i class="fa fa-link fa-x2" style="color: #C0C0C0"></i> Links úteis</a></h2>
+                <p><a href="https://tobelli.notion.site/Links-teis-ec402a012f504b79a82e909cd95e6b3b">Links para os sites e sistemas de uso cotidiano, como por exemplo, WebDesktop, ColdWeb, Holerite, etc.</a></p>
+                <a class="btn btn-default" href="https://tobelli.notion.site/Links-teis-ec402a012f504b79a82e909cd95e6b3b">Acessar</a>
+            </div>
+            <!-- /.col-md-4 -->
+            <div class="col-md-4">
+                <h2><a href="<?php echo Cupcake::url(); ?>treinamentos"><i class="fa fa-graduation-cap fa-x2" style="color: #C0C0C0"></i> Treinamentos</a></h2>
+                <p><a href="<?php echo Cupcake::url(); ?>treinamentos">Obtenha os Arquivos, aulas e vídeos de treinamentos disponibilizados para você.</a></p>
+                <a class="btn btn-default" href="<?php echo Cupcake::url(); ?>treinamentos">Acessar</a>
+            </div>
+            <!-- /.col-md-4 -->
+            <div class="col-md-4">
+                <h2><a href="https://tobelli.tomticket.com"><i class="fa fa-life-ring fa-x2" style="color: #C0C0C0"></i> Suporte</a></h2>
+                <p><a href="https://tobelli.tomticket.com">Help Desk  CPD. Faça aqui sua solicitação de equipamentos e demais pedidos de suporte.</a></p>
+                <a class="btn btn-default" href="https://tobelli.tomticket.com">Acessar</a>
+            </div>
+            <!-- /.col-md-4 -->
+        </div>
+    <?php } ?>
+        <!--
+
+        <hr>
+
+        <div class="row" style="padding-top: 50px;">
+            <div class="col-lg-12">
+                <div class="well text-center">
+			        <h3 style="margin: 0px;"><i class="fa fa-envelope-o"></i> Sugestões, elogios, reclamações ou denúncias <small>- A identificação é opcional</small></h3>
+			    </div>
+			</div>
+		</div>
+<br/>
+<div style="display: none;" id="solicita-ok" class="alert alert-success" role="alert"><strong>Ok, </strong>sua mensagem foi enviada com sucesso!</div>
+<form class="form-horizontal suporte-form" method="post" action="<?php echo Cupcake::url(); ?>contato">
+    <fieldset>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box-content">
+
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">Nome (opcional): </label>
+                        <div class="controls">
+                            <input type="text" name="nome" style="width: 100%" class="input-large">
+                        </div>
+                     </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">E-mail (opcional): </label>
+                        <div class="controls">
+                            <input type="email" name="email" style="width:100%" class="input-large">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="control-group">
+                    <label class="control-label" for="typeahead">Loja: (opcional) </label>
+                    <div class="controls">
+                        <select name="loja" style="width: 100%">
+                            <option value="">Selecione</option>
+                            <?php foreach($lojas as $k => $loja) { ?>
+                                <option value="<?php echo $loja; ?>"><?php echo $loja; ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="typeahead">Tipo: </label>
+                    <div class="controls">
+                        <select name="tipo" style="width: 100%" id="tipo-solicitacao" required="required">
+                            <option value="">Selecione</option>
+                            <option>Sugestão</option>
+                            <option>Elogio</option>
+                            <option>Reclamação</option>
+                            <option>Denúncia</option>
+                            <option>Outro</option>
+
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="control-label" for="typeahead">Mensagem: </label>
+                <div class="controls">
+                    <div class="control-group">
+                        <textarea name="solicitacao" rows="3" id="area-solicita" style="width:100%" required="required" class="input input-xlarge"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions col-md-12">
+                <button style="margin-left: 15px;" type="submit" class="btn btn-primary "><i class="fa fa-envelope"></i> Enviar mensagem</button>
+                <button type="reset" class="btn">Cancelar</button>
+            </div>
+        </div>
+    </fieldset>
+</form>
+ -->
+
+<script>
+$('#tipo-solicitacao').change(function() {
+    $('.suporte-form').submit(function() {
+        loadingModal();
+		type = $(this).attr('method').toUpperCase();
+		url = $(this).attr('action');
+		data = $(this).serialize();
+
+		$.ajax({
+			type: type,
+	  		url: url,
+	  		data: data,
+			success:function(data){
+			    closeModal();
+			    $('#solicita-ok').show();
+			    $('.suporte-form').trigger("reset")
+			}
+		});
+		return false;
+	});
+
+});
+</script>
+
+        <!-- /.row -->
+        <div class="loading-modal"></div>

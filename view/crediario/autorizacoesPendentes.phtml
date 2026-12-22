@@ -1,0 +1,106 @@
+<?php
+$migalhas = array(
+        "Crediário" => "crediario",
+        "Mesa de crédito" => "#"
+);
+require_once 'view/components/migalhas.phtml';
+
+Cupcake::showComponent("clientes.BuscaClientes");
+?>
+
+<div class="row-fluid sortable">
+	<div class="box span12" <?php if(@$print) echo 'style="border:none;-webkit-border-radius: 0px;-webkit-box-shadow: 0 0 0px;margin:0px"'; ?>>
+		<div class="box-header well no-print" data-original-title>
+			<h2 style="margin-right: 10px;"><?php echo isset($tipoBusca[0]) ? $tiposDeBusca[$tipoBusca[0]] : "Autorizações pendentes"; ?></h2>
+		</div>
+
+		<div class="box-content">
+
+			<div class="left">
+			<?php echo ($labeledFilters) ? "<b>Filtros usados: </b>". $View->labelList($labeledFilters, "|") : false; ?>
+		</div>
+			<div class="right">
+				<div style="padding-right: 5px; font-weight: normal;">
+					Página <b><?php echo number_format($lista->getPage(), "0", "", "."); ?></b>
+					de <b><?php echo number_format($lista->getPages(), "0", "", "."); ?></b><br />
+					<span class="hidden-phone hidden-tablet">Mostrando </span><b><?php echo number_format($lista->getPageSize(), "0", "", "."); ?></b>
+					registro(s) de <b><?php echo number_format($lista->getTotal(), "0", "", "."); ?></b><br />
+					Listando do <b><?php echo number_format($lista->getFirstRow(), "0", "", "."); ?>º</b>
+					ao <b><?php echo number_format($lista->getLastRow(), "0", "", "."); ?>º</b>
+				</div>
+			</div>
+
+			<table class="table table-bordered table-striped table-condensed">
+<?php		if(count($lista->result)) { ?>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Tempo de fila</th>
+						<th>Cliente</th>
+						<th>Loja.Contrato</th>
+						<th>Data</th>
+						<th>Valor</th>
+						<th>Pendência(s)</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+<?php 			foreach($lista->result as $k => $pendencia) {
+                    $tempoDeFila = $AutorizacoesDeCredito->tempoDeFila($pendencia, time());?>
+					<tr>
+						<td><?php echo ($k + 1); ?></td>
+						<td><h4><?php if ($tempoDeFila['dias'] > 0) { echo $tempoDeFila['dias'] . ' dia'; if ($tempoDeFila["dias"] > 1) echo 's'; echo ', '; } ?>
+						  <?php if ($tempoDeFila['horas'] > 0) { echo $tempoDeFila['horas'] .  ' hora'; if ($tempoDeFila['horas'] > 1) echo 's'; echo ' e '; } ?>
+						  <?php echo $tempoDeFila["minutos"] . " minuto"; if ($tempoDeFila["minutos"] > 1) echo "s"; ?></h4></td>
+						<td><?php echo $pendencia["nome"]; ?><br>CPF: <?php echo $pendencia["documento"]; ?></td>
+						<td><?php echo $pendencia["lojaContrato"]; ?></td>
+						<td><?php echo $pendencia["data"]; ?> às <?php echo $pendencia["hora"]; ?></td>
+						<td>R$ <?php echo number_format($pendencia["valor"], 2, ",", "."); ?></td>
+						<td><?php echo $View->labelList($pendencia["pendencias"], "|", 'important'); ?></td>
+						<td><a id="action-link-<?php echo $k; ?>"
+							class="btn btn-small btn-success"
+							href="<?php echo Cupcake::url(); ?>clientes/mesa/<?php echo $pendencia["cod_cliente"]; ?>/"><i
+								class="icon-exclamation-sign icon-white"></i> Ações</a></td>
+					</tr>
+<?php 			} ?>
+				</tbody>
+<?php 		} else { ?>
+			<tr>
+					<td style="line-height: 19px;">
+
+						<div class="row-fluid">
+							<div class="span12">
+								<div class="center" style="padding: 10px;">
+									<span class="icon32 icon-red icon-search"></span>
+									<h2 class="red">
+										Nenhuma ocorrência para a busca,<small> mude os critérios e
+											tente novamente.</small>
+									</h2>
+								</div>
+							</div>
+						</div>
+					</td>
+				</tr>
+			<?php } ?>
+				</table>
+
+<?php 			require_once 'view/components/pagination.phtml'; ?>
+
+		</div>
+	</div>
+	<!--/span-->
+</div>
+<!--/row-->
+<script>
+	$(document).ready(function() {
+		var $target = $('#box-busca-link').parent().parent().next('.box-content');
+		if($target.is(':visible')) {
+			$('i',$('#box-busca-link')).removeClass('icon-chevron-up').addClass('icon-chevron-down');
+		} else {
+			$('i',$('#box-busca-link')).removeClass('icon-chevron-down').addClass('icon-chevron-up');
+		}
+
+		$target.slideToggle();
+
+	});
+</script>

@@ -1,0 +1,34 @@
+<?php
+$rows = 0;
+$cols = 0;
+$i = 0;
+foreach ($manuais as $k => $manual) {
+    if ($rows === 0) {
+        if ($i > 0 ) {
+            echo '
+            </div><hr>
+            ';
+        }
+        echo '
+                <div id="row-'.$i.'" class="row">
+                ';
+    } ?>
+    <div class="col-md-4">
+        <h3><i class="fa fa-<?php echo $iconesSetores[$k]; ?> fa-x2" style="color: #C0C0C0"></i> <?php echo $k; ?></h3>
+            <ul class="fa-ul" style="margin-top:25px; font-size: 16px;">
+            <?php foreach ($manual as $cadaManual) { ?>
+                <li style="padding-bottom: 7px;"><a href="<?php echo Cupcake::url() . $cadaManual['link']; ?>" target="popfile"><i class="fa black fa-<?php echo ((bool) $cadaManual['icone'] !== false) ? $cadaManual['icone'] : 'file-pdf-o'; ?>"></i> <?php echo $cadaManual['label']; ?></a></li>
+            <?php } ?>
+            </ul>
+    </div>
+
+<?php
+    $rows++;
+    $i++;
+    if ($rows === 3) {
+        $rows = 0;
+    }
+    if (count($manuais) === $i) {
+        echo '</div>';
+    }
+} ?>

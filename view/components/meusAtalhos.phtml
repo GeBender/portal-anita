@@ -1,0 +1,25 @@
+<div class="row-fluid">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="icon-flag"></i> Atalhos</h2>
+			<div class="box-icon">
+				<a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+				<a href="#" class="btn btn-close btn-round"><i class="icon-remove"></i></a>
+			</div>
+		</div>
+		
+		<div class="box-content">
+<?php
+		$LinksController = Cupcake::usesController("links");
+		$links = $LinksController->getLinksDaCapa();
+		foreach($links as $capa_reg) {
+			eval('$capa_reg["link_destino"] = "'.$capa_reg["link_destino"].'";');
+			$link = (!$alvo = $LinksController->alvo($capa_reg["link_alvo"])) ? "javascript:pop('".$capa_reg["link_destino"]."', 'atalho')" : $capa_reg["link_destino"]; ?>
+			<div class="span3" style="text-align: center;">
+				<a href="<? echo $link; ?>" target="<? echo $alvo; ?>"><span class="<?php echo $capa_reg["link_icone_grd"]; ?>"></span><div><? echo $capa_reg["link_nome"]; ?></div></a>
+			</div>
+<?php	}	?>
+			<div class="clearfix"></div>
+		</div>
+	</div>
+</div>

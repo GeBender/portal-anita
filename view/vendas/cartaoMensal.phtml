@@ -1,0 +1,263 @@
+<?php
+$migalhas = array(
+  'Cartão diário' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid center" style="margin-bottom: 15px;">
+  <div class="span4">
+    <a class="btn btn-small btn-info left" href="?mes=<?php echo $mesAnterior; ?>&ano=<?php echo $anoAnterior; ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo $meses[$mesAnterior]; ?> <?php echo $anoAnterior; ?></a>
+  </div>
+  <div class="span4">
+    <span class="center">
+      <h3 style="margin-bottom: 10px;">Ranking geral de lojas <small> / <?php echo $mesAno; ?></small></h3>
+    </span>
+  </div>
+  <div class="span4">
+    <a class="btn btn-small btn-info right" href="?mes=<?php echo $proximoMes ?>&ano=<?php echo $proximoAno ?>"><?php echo $meses[$proximoMes]; ?> <?php echo $proximoAno; ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+  </div>
+</div>
+
+<div class="row-fluid center">
+  <div class="span12">
+    <div class="box-content box-nav-tab">
+      <ul class="nav nav-tabs">
+        <li class="<?php if ($grupo === '0') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/0/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Todas</a></li>
+        <li class="<?php if ($grupo === '1,5') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/1,5/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Anita</a></li>
+        <li class="<?php if ($grupo === '1') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/1/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Anita MS</a></li>
+        <li class="<?php if ($grupo === '5') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/5/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Anita MT</a></li>
+        <li class="<?php if ($grupo === '2,6') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/2,6/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Stilo A</a></li>
+        <li class="<?php if ($grupo === '2') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/2/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Stilo A MS</a></li>
+        <li class="<?php if ($grupo === '6') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/6/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Stilo A MT</a></li>
+        <li class="<?php if ($grupo === '3') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/cartao-mensal/3/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Site</a></li>
+      </ul>
+    </div>
+    <div class="tab-content">
+      <div class="tab-pane active nav-tabs-bordered">
+        <table class="table table-bordered table-planejamento-anual">
+          <thead>
+            <tr>
+              <th class="center" colspan="6" style="border-right: 3px solid #ddd">CP MENSAL</th>
+              <th class="center" colspan="6" style="border-right: 3px solid #ddd">CJ MENSAL</th>
+              <th class="center" colspan="10">Propostas / Aprovados Mês</th>
+            </tr>
+            <tr>
+              <!-- CP DIA -->
+              <th>Loja</th>
+              <th>Meta</th>
+              <th>Realizado</th>
+              <th>%</th>
+              <th>Dif</th>
+              <th style="border-right: 3px solid #ddd">Dif / dia</th>
+              <!-- <th style="border-right: 3px solid #ddd">AA</th> -->
+
+              <!-- CJ DIA -->
+              <th>Loja</th>
+              <th>Meta</th>
+              <th>Realizado</th>
+              <th>%</th>
+              <th>Dif</th>
+              <th style="border-right: 3px solid #ddd">Dif / dia</th>
+              <!-- <th style="border-right: 3px solid #ddd">AA</th> -->
+
+              <!-- Ativados Dia -->
+              <th>Loja</th>
+              <th>Meta</th>
+              <th>Realizado</th>
+              <th>%</th>
+              <th>Dif</th>
+              <th>Dif / dia</th>
+              <th>Oportunidade</th>
+              <th>Digitados</th>
+              <th>%</th>
+              <th style="border-right: 3px solid #ddd">Tx. Aprovação</th>
+              <!-- <th>AA</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            <?php
+            $total_posicoes = count($lojas);
+
+            $soma_meta_cp = 0;
+            $soma_realizado_cp = 0;
+            $soma_percent_cp = 0;
+            $soma_dif_cp = 0;
+            $soma_dif_dia_cp = 0;
+
+            $soma_meta_cj = 0;
+            $soma_realizado_cj = 0;
+            $soma_percent_cj = 0;
+            $soma_dif_cj = 0;
+            $soma_dif_dia_cj = 0;
+
+            $soma_meta_ativados = 0;
+            $soma_realizado_ativados = 0;
+            $soma_percent_ativados = 0;
+            $soma_oportunidades_ativados = 0;
+            $soma_digitados_ativados = 0;
+            $soma_percent2_ativados = 0;
+            $soma_tx_aprovacao_ativados = 0;
+
+            foreach ($lojas as $j => $loja) {
+              $meta6 = $MetasRanking->getMetaAbsoluta($loja[6]);
+              $realizado6 = ((float) $loja["6"]["absoluto"]);
+              $percent_cp = ($meta6 > 0) ? (($realizado6 * 100) / $meta6) : 0;
+              $dif_cp = ($realizado6 - $meta6);
+              $dif_dia_cp = $dif_cp / $diasRestantes;
+
+              $soma_meta_cp += (float) $meta6;
+              $soma_realizado_cp += $realizado6;
+              $soma_percent_cp += ($meta6 > 0) ? (($realizado6 * 100) / $meta6) : 0;
+              $soma_dif_cp += $dif_cp;
+              $soma_dif_dia_cp += $dif_dia_cp;
+            ?>
+              <tr>
+                <!-- CP DIA -->
+                <th><?php echo $loja['emp_sigla']; ?></th>
+                <td style="text-align:right;"><?php echo number_format($meta6, 2, ',', '.') ?></td>
+                <td style="text-align:right;"><?php echo number_format($realizado6, 2, ',', '.') ?></td>
+                <td style="text-align:right;color:<?php echo ($percent_cp >= 100) ? "blue" : "red"; ?>"><?php echo number_format($percent_cp, 2, ",", ".") ?>%</td>
+                <td style="text-align:right;color:<?php echo ($dif_cp >= 0) ? "blue" : "red"; ?>"><?php echo number_format($dif_cp, 2, ",", ".") ?></td>
+                <td style="text-align:right;border-right: 3px solid #ddd;color:<?php echo ($dif_dia_cp >= 0) ? "blue" : "red"; ?>"><?php echo number_format($dif_dia_cp, 2, ',', '.') ?></td>
+                <!-- <td style="border-right: 3px solid #ddd"><?php echo number_format(($realizado6 - ((float) $loja["6"]["compara"])), 2, ",", ".")
+                                                              ?></td> -->
+                <?php
+                $meta7 = $MetasRanking->getMetaAbsoluta($loja[7]);
+                $realizado7 = ((float) $loja["7"]["absoluto"]);
+                $percent_cj = ($meta7 > 0) ? (($realizado7 * 100) / $meta7) : 0;
+                $dif_cj = ($realizado7 - $meta7);
+                $dif_dia_cj = $dif_cj / $diasRestantes;
+
+                $soma_meta_cj += (float) $meta7;
+                $soma_realizado_cj += $realizado7;
+                $soma_percent_cj += ($meta7 > 0) ? (($realizado7 * 100) / $meta7) : 0;
+                $soma_dif_cj += $dif_cj;
+                $soma_dif_dia_cj += $dif_dia_cj; ?>
+                <!-- CJ DIA -->
+                <th><?php echo $loja['emp_sigla']; ?></th>
+                <td style="text-align:right"><?php echo number_format($meta7, 2, ',', '.') ?></td>
+                <td style="text-align:right"><?php echo number_format($realizado7, 2, ',', '.') ?></td>
+                <td style="text-align:right;color:<?php echo ($percent_cj >= 100) ? "blue" : "red"; ?>"><?php echo number_format($percent_cj, 2, ",", ".") ?>%</td>
+                <td style="text-align:right;color:<?php echo ($dif_cj >= 100) ? "blue" : "red"; ?>"><?php echo number_format($dif_cj, 2, ",", ".") ?></td>
+                <td style="text-align:right;border-right: 3px solid #ddd;color:<?php echo ($dif_dia_cj >= 0) ? "blue" : "red"; ?>"><?php echo number_format($dif_dia_cj, 2, ',', '.') ?></td>
+                <!-- <td style="border-right: 3px solid #ddd"><?php echo number_format(($realizado7 - ((float) $loja["7"]["compara"])), 2, ",", ".") ?></td> -->
+
+                <?php
+                $meta5 = number_format(ceil((float) $loja["5"]["meta"]), 0, '', '.');
+                $realizado5 = ((float) $loja["5"]["realizado"]);
+                $oportunidades = $vendasPorLoja[$j];
+                $digitadas5 = (int) $digitadas[$j];
+                $percent_ativados = ($meta5 > 0) ? (($realizado5 * 100) / $meta5) : 0;
+                $dif_ativados = ($realizado5 - $meta5);
+                $dif_dia_ativados = ($dif_ativados / $diasRestantes);
+
+                $soma_meta_ativados += (float) $meta5;
+                $soma_realizado_ativados += $realizado5;
+                $soma_percent_ativados += ($meta5 > 0) ? (($realizado5 * 100) / $meta5) : 0;
+                $soma_oportunidades_ativados += $oportunidades;
+                $soma_digitados_ativados += $digitadas5;
+                $soma_percent2_ativados += ($oportunidades > 0) ? (($digitadas5 * 100) / $oportunidades) : 0;
+                $soma_tx_aprovacao_ativados += ($digitadas5 > 0) ? (($realizado5 * 100) / $digitadas5) : 0;
+                ?>
+                <!-- Ativados Dia -->
+                <th><?php echo $loja['emp_sigla']; ?></th>
+                <td style="text-align:right;"><?php echo $meta5 ?></td>
+                <td style="text-align:right;"><?php echo number_format($realizado5, 0, '', '.') ?></td>
+                <td style="text-align:right;color:<?php echo ($percent_ativados >= 100) ? "blue" : "red"; ?>"><?php echo number_format($percent_ativados, 2, ",", ".") ?>%</td>
+                <td style="text-align:right;color:<?php echo ($dif_ativados >= 0) ? "blue" : "red"; ?>"><?php echo number_format($dif_ativados, 0, '', '.') ?></td>
+                <td style="text-align:right;color:<?php echo ($dif_dia_ativados >= 0) ? "blue" : "red"; ?>"><?php echo number_format($dif_dia_ativados, 0, '', '.') ?></td>
+                <td style="text-align:right;"><?php echo number_format($oportunidades, 0, '', '.'); ?></td>
+                <td style="text-align:right;"><?php echo $digitadas5 ?></td>
+                <td style="text-align:right;"><?php echo ($oportunidades > 0) ? number_format((($digitadas5 * 100) / $oportunidades), 2, ",", ".") : "0,00" ?>%</td>
+                <td style="text-align:right;"><?php echo ($digitadas5 > 0) ? number_format((($realizado5 * 100) / $digitadas5), 2, ",", ".") : "0,00" ?>%</td>
+                <!-- <td><?php echo ($realizado5 - ((float) $loja["5"]["compara"])) ?></td> -->
+              </tr>
+            <?php } ?>
+          <tbody>
+          <tfoot>
+            <?php
+            $soma_percent_cp = ($soma_realizado_cp / $soma_meta_cp) * 100 ?>
+            <tr>
+              <!-- CP DIA -->
+              <th style="text-align: cemter;">Totais</th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_meta_cp, 2, ",", ".") ?>
+              </th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_realizado_cp, 2, ",", ".") ?>
+              </th>
+              <th style="text-align:right;color:<?php echo ($soma_percent_cp >= 100) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_percent_cp, 2, ",", ".") ?>%
+              </th>
+              <th style="text-align:right;color:<?php echo ($soma_dif_cp >= 0) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_dif_cp, 2, ",", ".") ?>
+              </th>
+              <th style="text-align:right;border-right: 3px solid #ddd;color:<?php echo ($soma_dif_dia_cp >= 0) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_dif_dia_cp, 2, ",", ".") ?>
+              </th>
+              <!-- <th style="text-align:right;border-right: 3px solid #ddd"></th> -->
+
+              <?php
+              $soma_percent_cj = ($soma_realizado_cj / $soma_meta_cj) * 100 ?>
+              <!-- CJ DIA -->
+              <th style="text-align: cemter;">Totais</th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_meta_cj, 2, ",", ".") ?>
+              </th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_realizado_cj, 2, ",", ".") ?>
+              </th>
+              <th style="text-align:right;color:<?php echo ($soma_percent_cp >= 100) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_percent_cj, 2, ",", ".") ?>%
+              </th>
+              <th style="text-align:right;color:<?php echo ($soma_dif_cj >= 0) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_dif_cj, 2, ",", ".") ?>
+              </th>
+              <th style="text-align:right;border-right: 3px solid #ddd;color:<?php echo ($soma_dif_dia_cj >= 0) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_dif_dia_cj, 2, ",", ".") ?>
+              </th>
+              <!-- <th style="text-align:right;border-right: 3px solid #ddd"></th> -->
+
+              <!-- Ativados Dia -->
+              <?php
+              $soma_percent_ativados = ($soma_realizado_ativados / $soma_meta_ativados) * 100;
+              $soma_dif_ativados = ($soma_realizado_ativados - $soma_meta_ativados);
+              $soma_dif_dia_ativados = $soma_dif_ativados / $diasRestantes;
+              ?>
+              <th style="text-align: cemter;">Totais</th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_meta_ativados, 0, '', '.') ?>
+              </th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_realizado_ativados, 0, '', '.') ?>
+              </th>
+              <th style="text-align:right;color:<?php echo ($soma_percent_ativados >= 100) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_percent_ativados, 2, ",", ".") ?>%
+              </th>
+              <th style="text-align:right;color:<?php echo ($soma_dif_ativados >= 0) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_dif_ativados, 0, '', '.') ?>
+              </th>
+              <th style="text-align:right;color:<?php echo ($soma_dif_dia_ativados >= 0) ? "blue" : "red"; ?>">
+                <?php echo number_format($soma_dif_dia_ativados, 0, '', '.') ?>
+              </th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_oportunidades_ativados, 0, '', '.') ?>
+              </th>
+              <th style="text-align:right;">
+                <?php echo number_format($soma_digitados_ativados, 0, '', '.') ?>
+              </th>
+              <th style="text-align:right;">
+                <?php echo number_format(($soma_percent2_ativados / $total_posicoes), 2, ",", ".") ?>%
+              </th>
+              <th style="text-align:right;">
+                <?php echo number_format(($soma_tx_aprovacao_ativados / $total_posicoes), 2, ",", ".") ?>%
+              </th>
+              <!-- <th>AA</th> -->
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

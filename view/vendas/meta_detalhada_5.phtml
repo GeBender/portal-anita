@@ -1,0 +1,80 @@
+<div class="row-fluid center">
+    <div class="span12">
+        <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+                <table class="table table-bordered table-planejamento-anual">
+                    <thead>
+                        <tr><td colspan="5" class="center">
+                            <h4 style="margin-top: 13px;">Ativações por vendedor - <span style="color: #4183c4;">Loja <?php echo Cupcake::$params[1]; ?></span></h4>
+                        </td></tr>
+                        <tr>
+                            <th colspan="2" class="center">Vendedores (<?php echo count($ranking); ?>)</th>
+                            <th class="center">Aprovadas</th>
+                            <th class="center">Ativadas</th>
+                            <th class="center">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                <?php $pos = 1;
+                    $somaAprovadas = 0;
+                    $somaAtivadas = 0;
+                    $somaVlrLimite = 0;
+                    $somaVlrPrimeiraCompra = 0;
+                    foreach ($ranking as $vendedor => $ativacoes) {
+                        $somaAprovadas += $ativacoes['aprovadas'];
+                        $somaAtivadas += $ativacoes['ativadas'];
+                        $somaVlrLimite += $ativacoes['vlr_limite'];
+                        $somaVlrPrimeiraCompra += $ativacoes['vlr_primeira_compra'];
+                        ($pos < 4) ? $medalha = '<span class="icon-distintivos medalha'.$pos.' right"></span>': $medalha = false; ?>
+                        <tr>
+                            <th><?php echo $pos; ?>º <?php echo $medalha; ?></th>
+                            <th><?php echo $vendedor; ?></th>
+                            <th class="t-right"><?php echo (int) $ativacoes['aprovadas']; ?></th>
+                            <th class="t-right"><?php echo (int) $ativacoes['ativadas']; ?></th>
+                            <th class="t-right"><?php echo number_format(((float) $ativacoes['aprovadas'] > 0) ? round((((float) $ativacoes['ativadas'] * 100) / (float) $ativacoes['aprovadas']), 2) : 0, 2, ',', '.'); ?>%</th>
+                        </tr>
+                <?php   $pos++;
+                    } ?>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" class="t-right">Totais:</th>
+                            <th class="t-right"><?php echo $somaAprovadas; ?></th>
+                            <th class="t-right"><?php echo $somaAtivadas; ?></th>
+                            <th class="t-right"><?= number_format(((float) $somaAprovadas > 0) ? round((((float) $somaAtivadas * 100) / (float) $somaAprovadas), 2) : 0, 2, ',', '.'); ?>%</th>
+                        </tr>
+                    </tfoot>
+                </table>
+                
+                <div style="display:flex; justify-content:center;">
+                    <table class="table table-bordered table-planejamento-anual" style="width:auto;">
+                        <thead>
+                            <tr>
+                                <th class="center">Loja</th>
+                                <th class="center">Limite gerado</th>
+                                <th class="center">Limite utilizado</th>
+                                <th class="center">%</th>
+                            </tr>
+                        <thead>
+                        <tbody>
+                            <tr>
+                                <?php $somaVlrLimite = $somaVlrLimite * 2; // Limite em dobro ?> 
+                                <td class="center"><?= $loja["emp_nome"]; ?></td>
+                                <td class="center">R$ <?= number_format($somaVlrLimite, 2, ',', '.'); ?></td>
+                                <td class="center">R$ <?= number_format($somaVlrPrimeiraCompra, 2, ',', '.'); ?></td>
+                                <td class="center">R$ <?= number_format(round(($somaVlrPrimeiraCompra * 100) / $somaVlrLimite, 2), 2, ',', '.'); ?>%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+        $('body').css('padding-top', '20px');
+        $('body').css('padding-bottom', '20px');
+    })
+</script>

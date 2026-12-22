@@ -1,0 +1,339 @@
+{
+	"auto_complete":
+	{
+		"selected_items":
+		[
+			[
+				"whi",
+				"white-sec"
+			],
+			[
+				"capta-lead",
+				"capta-lead-form"
+			],
+			[
+				"text",
+				"text-align\tproperty"
+			],
+			[
+				"marg",
+				"margin-top\tproperty"
+			],
+			[
+				"back",
+				"background-color\tproperty"
+			],
+			[
+				"hea",
+				"headlineA"
+			],
+			[
+				"var",
+				"var_dump"
+			]
+		]
+	},
+	"buffers":
+	[
+		{
+			"contents": "Searching 16314 files for \"sigep\"\n\n/var/www/anitaonline/mais/includes/apresentacao_item_pedidos.inc.php:\n   74                  <td>\n   75                      <div class=\"icones\">\n   76:                         <a href=\"exportar_txt_sigep.php?<?=$_SERVER['QUERY_STRING']?>\">\n   77:                             <img border=\"0\" src=\"images/icones_grd/btn_correios.jpg\" alt=\"Exportar TXT para SIGEP\">\n   78:                             <br>Exportar TXT para SIGEP\n   79                          </a>\n   80                      </div>\n\n/var/www/anitaonline/mais_cliente/exportar_txt_sigep.php:\n   26  \theader(\"location:login.php\"); // Se não tem, pedala!\n   27  \n   28: header_arquivo_comum(\"listagem_sigep.txt\");\n   29  \n   30  if($filtro_duplo)\n   ..\n   49  \n   50  /**\n   51:  * Exportação de pedidos para o software SIGEP dos CORREOIOS\n   52   *\n   53   * @author Carlos Augusto\n   ..\n  141  }\n  142  //die(print_r($lista_reg));\n  143: //fclose(\"listagem_sigep.txt\");\n  144  ?>\n\n6 matches across 2 files\n",
+			"settings":
+			{
+				"buffer_size": 1005,
+				"line_ending": "Unix",
+				"name": "Find Results",
+				"scratch": true
+			}
+		}
+	],
+	"build_system": "",
+	"build_system_choices":
+	[
+	],
+	"build_varint": "",
+	"command_palette":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"console":
+	{
+		"height": 0.0,
+		"history":
+		[
+		]
+	},
+	"distraction_free":
+	{
+		"menu_visible": true,
+		"show_minimap": false,
+		"show_open_files": false,
+		"show_tabs": false,
+		"side_bar_visible": false,
+		"status_bar_visible": false
+	},
+	"expanded_folders":
+	[
+		"/var/www/anitaonline"
+	],
+	"file_history":
+	[
+		"/var/www/poco.dev/src/Apps/Poco/assets/css/style.css",
+		"/var/www/poco.dev/src/Apps/Poco/assets/js/main.js",
+		"/var/www/poco.dev/src/Apps/Poco/Component/View/footerFourel.phtml",
+		"/var/www/poco.dev/src/Apps/Poco/Layout/Fourel/View/fourel.phtml",
+		"/var/www/poco.dev/src/Apps/Poco/View/Landing/home.phtml",
+		"/var/www/poco.dev/src/Apps/Poco/Controller/PocoController.php",
+		"/var/www/poco.dev/src/Apps/Poco/Model/Leads.php",
+		"/var/www/poco.dev/src/Apps/Poco/Controller/IndexController.php",
+		"/var/www/poco.dev/src/vendor/cupcake/src/assets/js/cupcake.js",
+		"/var/www/poco.dev/src/Apps/Poco/Component/View/headerFourel.phtml",
+		"/var/www/poco.dev/src/Apps/Poco/Component/HeaderFourel.php",
+		"/var/www/poco.dev/src/Apps/Poco/Config.php",
+		"/var/www/poco.dev/src/Apps/Poco/Component/FooterFourel.php",
+		"/var/www/poco.dev/src/vendor/cupcake/src/Controller.php",
+		"/var/www/poco.dev/src/Apps/Poco/Layout/Fourel/Fourel.php",
+		"/var/www/poco.dev/src/vendor/cupcake/src/GPS.php"
+	],
+	"find":
+	{
+		"height": 26.0
+	},
+	"find_in_files":
+	{
+		"height": 101.0,
+		"where_history":
+		[
+			"/var/www/anitaonline"
+		]
+	},
+	"find_state":
+	{
+		"case_sensitive": false,
+		"find_history":
+		[
+			"sigep"
+		],
+		"highlight": true,
+		"in_selection": false,
+		"preserve_case": false,
+		"regex": false,
+		"replace_history":
+		[
+		],
+		"reverse": false,
+		"show_context": true,
+		"use_buffer2": true,
+		"whole_word": false,
+		"wrap": true
+	},
+	"groups":
+	[
+		{
+			"selected": 0,
+			"sheets":
+			[
+				{
+					"buffer": 0,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 1005,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										234,
+										239
+									],
+									[
+										391,
+										396
+									],
+									[
+										456,
+										461
+									],
+									[
+										698,
+										703
+									],
+									[
+										817,
+										822
+									],
+									[
+										956,
+										961
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								162,
+								162
+							]
+						],
+						"settings":
+						{
+							"detect_indentation": false,
+							"line_numbers": false,
+							"output_tag": 1,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				}
+			]
+		}
+	],
+	"incremental_find":
+	{
+		"height": 26.0
+	},
+	"input":
+	{
+		"height": 0.0
+	},
+	"layout":
+	{
+		"cells":
+		[
+			[
+				0,
+				0,
+				1,
+				1
+			]
+		],
+		"cols":
+		[
+			0.0,
+			1.0
+		],
+		"rows":
+		[
+			0.0,
+			1.0
+		]
+	},
+	"menu_visible": true,
+	"output.find_results":
+	{
+		"height": 0.0
+	},
+	"pinned_build_system": "",
+	"project": "separacao.sublime-project",
+	"replace":
+	{
+		"height": 48.0
+	},
+	"save_all_on_build": true,
+	"select_file":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+			[
+				"cupcake.js",
+				"src/vendor/cupcake/src/assets/js/cupcake.js"
+			],
+			[
+				"indexc",
+				"src/Apps/Poco/Controller/IndexController.php"
+			],
+			[
+				"main",
+				"src/Apps/Poco/assets/js/main.js"
+			],
+			[
+				"footfo",
+				"src/Apps/Poco/Component/View/footerFourel.phtml"
+			],
+			[
+				"footfour",
+				"src/Apps/Poco/Component/FooterFourel.php"
+			],
+			[
+				"home",
+				"src/Apps/Poco/View/Landing/home.phtml"
+			],
+			[
+				"foofou",
+				"src/Apps/Poco/Component/View/footerFourel.phtml"
+			],
+			[
+				"header",
+				"src/Apps/Poco/Component/HeaderFourel.php"
+			],
+			[
+				"foure",
+				"src/Apps/Poco/Layout/Fourel/Fourel.php"
+			],
+			[
+				"controller",
+				"src/vendor/cupcake/src/Controller.php"
+			],
+			[
+				"indexcontro",
+				"src/Apps/Poco/Controller/IndexController.php"
+			],
+			[
+				"gps",
+				"src/vendor/cupcake/src/GPS.php"
+			]
+		],
+		"width": 0.0
+	},
+	"select_project":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_symbol":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"selected_group": 0,
+	"settings":
+	{
+	},
+	"show_minimap": true,
+	"show_open_files": false,
+	"show_tabs": true,
+	"side_bar_visible": true,
+	"side_bar_width": 209.0,
+	"status_bar_visible": true,
+	"template_settings":
+	{
+	}
+}

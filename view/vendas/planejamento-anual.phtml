@@ -1,0 +1,232 @@
+<?php
+$migalhas = array(
+        'Ranking' => 'vendas',
+        'Planejamento anual' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid center" style="margin-bottom: 15px;">
+    <div class="span4">
+        <a class="btn btn-small btn-info left" href="<?php echo Cupcake::url() . Cupcake::$path[0] . "/" . Cupcake::$path[1] . "/" . ($planejamento->getAno() - 1) . "/" . $planejamento->getGrupo() ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo ($planejamento->getAno() - 1); ?></a>
+    </div>
+    <div class="span4">
+        <span class="center"><h3 style="margin-bottom: 10px;">Planejamento anual  <?php echo $title; ?> - <?php echo $planejamento->getAno(); ?></h3></span>
+    </div>
+    <div class="span4">
+        <a class="btn btn-small btn-info right" href="<?php echo Cupcake::url() . Cupcake::$path[0] . "/" . Cupcake::$path[1] . "/" . ($planejamento->getAno() + 1) . "/" . $planejamento->getGrupo() ?>"><?php echo ($planejamento->getAno() + 1); ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+    </div>
+</div>
+
+<div class="row-fluid center">
+    <div class="span12">
+        <div class="box-content box-nav-tab">
+            <ul class="nav nav-tabs">
+                <li class="<?php echo ($planejamento->getGrupo() === "1,5") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/1,5"; ?>">Anita</a></li>
+                <li class="<?php echo ($planejamento->getGrupo() === "1") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/1"; ?>">Anita MS</a></li>
+                <li class="<?php echo ($planejamento->getGrupo() === "5") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/5"; ?>">Anita MT</a></li>
+                <li class="<?php echo ($planejamento->getGrupo() === "2,6") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/2,6"; ?>">Stilo A</a></li>
+                <li class="<?php echo ($planejamento->getGrupo() === "2") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/2"; ?>">Stilo A MS</a></li>
+                <li class="<?php echo ($planejamento->getGrupo() === "6") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/6"; ?>">Stilo A MT</a></li>
+                <li class="<?php echo ($planejamento->getGrupo() === "3") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/3"; ?>">Site</a></li>
+                <li class="<?php echo ($planejamento->getGrupo() === "0") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url() . "vendas/planejamento-anual/" . $planejamento->getAno() . "/0"; ?>">Todas</a></li>
+            </ul>
+        </div>
+
+        <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+            <?php if(count($planejamento->getLojas()) === 0) { ?>
+                <div class="alert alert-error">
+                    <button type="button" class="close" data-dismiss="alert">�</button>
+                    <strong>Nenhuma loja neste grupo.</strong>
+                </div>                
+            <?php } else { ?>
+                <table class="table table-bordered table-planejamento-anual">
+                    <?php foreach ($planejamento->getLojas() as $loja) { ?>
+                    <thead>
+                        <tr><td colspan="17" class="center"><h4 style="margin-top: 13px; color: #4183c4;"><?php echo $loja['emp_nome']; ?></h4></td></tr>
+                        <tr>
+                            <th colspan="2">Meses</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) { ?>
+                                <th class="<?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>"><?php echo htmlentities($periodo); ?></th>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th class="center">Meta</th>
+                            <th class="center">%</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking($loja['saci_id'], $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="center <?php echo ($periodo === 'Anual') ? 'bg-gray-1 ' : '';
+                                echo $planejamento->getClassColorVal($ranking->getFatorMultiplicador()); ?>">
+                                    <?php if ($planejamento->isMes($periodo) && $edita === true && (int) ($planejamento->getAno().str_pad($planejamento->getMesDoPeriodo($periodo), 2, '0', STR_PAD_LEFT)) >= (int) date('Ym') && $metaId == '1') {  ?>
+                                        <div class="input-append" style="margin-bottom: 0px;">
+                                        <input <?php if($ranking->getFatorMultiplicador() < 0) echo 'style="color:#B94846"' ?> type="text" data-rel="<?php echo $loja['saci_id'] . "/" .  $planejamento->getMesDoPeriodo($periodo) . "/" . $planejamento->getAno(); ?>/<?php echo $metaId; ?>" name="<?php echo strtolower($periodo); ?>" value="<?php echo $ranking->viewFatorMultiplicador(); ?>" class="planejamento-anual-input"><span class="add-on black">%</span></div>
+                                    <?php } else {
+                                        echo $ranking->viewFatorMultiplicador() . '%';
+                                    } ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Ano-1 <?= $periodo ?></th>
+                            <th class="center">R$</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking($loja['saci_id'], $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo number_format($ranking->getTotalCompara('valor'), 0, '', '.'); ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+
+                            <th>Meta absoluta</th>
+                            <th class="center">R$</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking($loja['saci_id'], $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo number_format($ranking->getMeta('valor'), 0, '', '.'); ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Realizado</th>
+                            <th class="center">R$</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking($loja['saci_id'], $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo number_format($ranking->getTotal('valor'), 0, '', '.'); ?>
+                                        
+                                    </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Alcance da meta</th>
+                            <th class="center">%</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking($loja['saci_id'], $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo $ranking->viewAlcance($ranking->getTotal('valor')); ?>
+                                        
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Realizado Ano-1</th>
+                            <th class="center">%</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking($loja['saci_id'], $periodo);
+                                $value = $ranking->getAlcanceCompara($ranking->getTotalCompara('valor')); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1 ' : ''; 
+                                echo $planejamento->getClassColorVal($value); ?>">
+                                <?php echo $ranking->viewAlcanceCompara($ranking->getTotalCompara('valor')); ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                    </tbody>
+                    <?php } ?>
+                    <tfoot>
+                        <tr><td colspan="17" class="center"><h4 style="margin-top: 13px; color: #4183c4;">Totais</h4></td></tr>
+                        <tr>
+                            <th colspan="2">Meses</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) { ?>
+                                <th class="<?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>"><?php echo htmlentities($periodo); ?></th>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th class="center">Meta</th>
+                            <th class="center">%</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking(false, $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="center <?php echo ($periodo === 'Anual') ? 'bg-gray-1 ' : '';
+                                echo $planejamento->getClassColorVal($ranking->getFatorMultiplicador()); ?>">
+                                    <?php
+                                        echo $ranking->viewFatorMultiplicador() . '%'; ?>
+                                    
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Ano-1</th>
+                            <th style="text-align: center;">R$</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking(false, $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo number_format($ranking->getTotalCompara('valor'), 0, '', '.'); ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Meta absoluta</th>
+                            <th class="center">R$</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) {
+                                $ranking = $planejamento->getRanking(false, $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo number_format($ranking->getMeta('valor'), 0, '', '.'); ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Realizado</th>
+                            <th class="center">R$</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) { 
+                                $ranking = $planejamento->getRanking(false, $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo number_format($ranking->getTotal('valor'), 0, '', '.'); ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Alcance da meta</th>
+                            <th class="center">%</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) { 
+                                $ranking = $planejamento->getRanking(false, $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1' : ''; ?>">
+                                    <?php echo $ranking->viewAlcance($ranking->getTotal('valor')); ?>
+                                </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <th>Realizado Ano-1</th>
+                            <th class="center">%</th>
+                            <?php foreach ($planejamento->getPeriodos() as $periodo) { 
+                                $ranking = $planejamento->getRanking(false, $periodo); ?>
+                                <<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?> nowrap="" class="t-right <?php echo ($periodo === 'Anual') ? 'bg-gray-1 ' : '';
+                                echo $planejamento->getClassColorVal($ranking->getAlcanceCompara($ranking->getTotalCompara('valor'))); ?> ?>">
+                                    <?php echo $ranking->viewAlcanceCompara($ranking->getTotalCompara('valor')); ?>
+                                    </<?php echo ($planejamento->isMes($periodo)) ? 'td' : 'th'; ?>>
+                            <?php } ?>
+                        </tr>
+                    </tfoot>
+                </table>
+                <?php } ?>
+            </div>
+            <!-- <button id="salvar-planejamento">Salvar Planejamento</button> -->
+        </div>
+
+    <script>
+        $(document).ready(function() {
+            hold = false;
+            console.log('set hold to false');
+            $(".planejamento-anual-input").blur(function() {
+                console.log('blured');
+                loadingModal();
+                meta = $(this).val().replace(',', '.');
+                if (isNaN(meta)) {
+                    CupcakeAlert('Erro: Digite um n�mero v�lido');
+                } else if(hold == false) {
+                    hold = true;
+                    $.ajax({
+                        type: 'POST',
+                        url: '<?php echo Cupcake::url() . "metas-ranking/salva-planejamento-de-vendas/"; ?>' + $(this).attr('data-rel'),
+                        data: { meta: meta },
+                        success:function(data){
+                            console.log('success');
+                            window.location.href = window.location.href;
+                        }
+                    });
+                }
+            });
+        });
+    </script>

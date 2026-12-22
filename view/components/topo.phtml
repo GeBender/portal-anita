@@ -1,0 +1,52 @@
+<?php if(!Cupcake::get('no_visible_elements'))	{ ?>
+<div class="tarja-preta-top no-print"></div>
+        <!-- Navigation -->
+        <nav class="navbar navbar-fixed-top no-print" role="navigation">
+            <div class="navbar-inner">
+            <div class="container-full container">
+                <!-- Brand and toggle get grouped for better mobile display -->
+                <div class="navbar-header no-print">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="fa fa-bars"></span>
+                    </button>
+                    <a class="navbar-brand no-print" href="<?php echo Cupcake::url(); ?>">
+                        <img src="<?php echo Cupcake::url(); ?>server/php/files/logo_cliente.gif" class="no-print" alt="Anita Shoes">
+                    </a>
+                </div>
+                <!-- Collect the nav links, forms, and other content for toggling -->
+                <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+
+                    <ul class="nav navbar-nav">
+
+                        <li>
+                        <form method="POST" class="navbar-search ajax-form" style="float: initial;" id="form-compra-topo" action="<?php echo Cupcake::url(); ?>compras/buscar-uma">
+								<input name="ped_id" <?php if(isset($_POST["ped_id"])) { ?>value="<?php echo $_POST["ped_id"]; ?>"<?php } ?> id="compra-id" required="required" class="numero-pedido-compra input-small" placeholder="Buscar compra" style="margin-bottom: 2px;height: initial;" size="12" type="text"><button style="border-radius: 0 3px 3px 0;margin-left: -1px;" id="buscar-compra-topo" class="btn" type="button"><i class="icon-search"></i></button>
+							</form>
+                        </li>
+                        <li role="separator" class="divider hidden-phone"></li>
+                        <?php
+                        $i = 0;
+                        foreach($menu as $grupo => $itens) {
+                            $i++;
+                            if(Auth::check("menu".$grupo)) { ?>
+                            <li class="dropdown <?php if ($i === count($menu)) { ?>pull-right<?php } ?>">
+                              <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><?php echo $grupo; ?> <span class="fa fa-caret-down"></span></a>
+                              <ul class="dropdown-menu">
+                                <?php foreach($itens as $item => $attrs) { ?>
+                                <li><a <?php if (@$attrs["target"]) { ?>target="<?php echo $attrs["target"]; ?>"<?php } ?> <?php echo @$attrs["extra"]; ?> href="<?php echo $attrs["link"]; ?>"><i class="fa <?php echo $attrs["icon"]; ?>"></i> <?php echo $item;  ?></a></li>
+                                <li role="separator" class="divider hidden-phone"></li>
+                        <?php } ?>
+                              </ul>
+                          </li>
+                        <?php
+                                }
+                            } ?>
+                    </ul>
+                </div>
+                <!-- /.navbar-collapse -->
+            </div>
+            <!-- /.container -->
+            </div>
+        </nav>
+	<?php } ?>

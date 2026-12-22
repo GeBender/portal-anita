@@ -1,0 +1,41 @@
+<?php
+$progressClass = (isset($progressClass) === true) ? 'progress-' . $progressClass : 'progress-info';
+
+    if ($progressValue > 100) {
+        $blueValue = (100 - ($progressValue - 100));
+        $redValue = ($progressValue - 100);
+
+        if($blueValue < 0) {
+            $blueValue = 3;
+            $redValue = 97;
+        }
+        $position = ($blueValue >= 50 ) ? 'blue' : 'red';
+
+
+?>
+<div style="float: left; width: <?php echo floor($blueValue); ?>%;">
+    <div class="progress <?php echo $progressClass; ?>" style="margin-bottom: 7px; overflow: hidden;">
+    <div class="bar" style="width: 100%;"><?php if($position === 'blue') { echo number_format($progressValue, 2, ',', '') . '%'; } ?></div>
+    </div>
+</div>
+<div style="float: left; width: <?php echo ceil($redValue); ?>%; margin-left: -3px;">
+	<div class="progress progress-danger" style="margin-bottom: 0px; overflow: hidden; border-top-left-radius: 0px; border-bottom-left-radius: 0px;">
+	<div class="bar" style="width: 100%;"><?php if($position === 'red') { echo number_format($progressValue, 2, ',', '') . '%'; } ?></div>
+	</div>
+</div>
+
+
+<?php
+    } else {
+        $value = (is_int($progressValue)) ? $progressValue : number_format($progressValue, 2, ',', '');
+        $position = ($progressValue >= 50 ) ? 'in' : 'out';
+?>
+<div style="float: left; width: 100%;">
+    <div class="progress <?php echo $progressClass; ?>" style="margin-bottom: 7px; overflow: initial; background-image:-webkit-linear-gradient(top, #e8e8e8, #f9f9f9);">
+    <div class="bar" style="width: <?php echo ceil($progressValue); ?>%;"><?php echo ($position === 'in') ? $value . '%' : false; ?></div>
+    <?php if ($position === 'out') { ?><div style="font-size:12px; float: right; margin-top:-17px; text-align:center; width: <?php echo (100 - ceil($progressValue)); ?>%">&nbsp;<?php echo $value;?>%</div><?php } ?>
+    </div>
+</div>
+
+<?php } ?>
+

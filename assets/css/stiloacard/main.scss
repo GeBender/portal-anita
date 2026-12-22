@@ -1,0 +1,313 @@
+$fmain: 'Inter', sans-serif;
+
+// Página de login
+.height-100 {
+  height: 100%;
+}
+
+.master-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.login-container {
+  background: url('../img/bg-2.png');
+  background-repeat: repeat;
+  position: relative;
+  font-family: $fmain;
+  width: 100%;
+  height: 470px;
+
+  .img {
+    width: 100%;
+    height: 470px;
+    @media (max-width: 768px) {
+      & {
+        display: none;
+      }
+    }
+    img {
+      width: 100%;
+      height: 470px;
+    }
+  }
+
+  .container-fields {
+    width: 100%;
+    height: 100%;
+
+    @media (max-width: 768px) {
+      & {
+        position: static;
+      }
+    }
+
+    .logo {
+      width: 200px;
+      margin-top: 22px;
+
+      @media (max-width: 768px) {
+        & {
+          width: 260px;
+        }
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+    }
+
+    .line-login {
+      display: flex;
+      justify-content: flex-end;
+      height: 100%;
+
+      @media (max-width: 768px) {
+        & {
+          padding: 15px;
+          justify-content: center;
+        }
+      }
+
+      .title {
+        font-size: 1.5rem;
+
+        @media (max-width: 768px) {
+          & {
+            font-size: 1.2rem;
+          }
+        }
+      }
+
+      .subtitle {
+        color: #2a2f2a;
+        font-weight: 900;
+        font-size: 2.5rem;
+
+        @media (max-width: 768px) {
+          & {
+            font-size: 1.8rem;
+          }
+        }
+      }
+    }
+
+    .wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+
+      input::placeholder {
+        text-align: center;
+      }
+
+      .field,
+      .button {
+        margin-top: 22px;
+        width: 100%;
+        outline: none;
+        border: none;
+        font-weight: 500;
+      }
+
+      .button {
+        color: #fff;
+        padding: 8px;
+        border-radius: 5px;
+        background-image: linear-gradient(
+          to right,
+          #fd644f 41%,
+          #f48232 60%,
+          #f18e27 80%
+        );
+      }
+    }
+  }
+} // Página de login
+
+// Página de retorno
+.pg-retorno.container-fields {
+  position: static !important;
+
+  .logo {
+    margin-top: 0;
+    margin-bottom: 22px;
+  }
+
+  .wrapper {
+    align-items: flex-start !important;
+    padding: 15px 0;
+
+    .title,
+    .subtitle {
+      text-align: start !important;
+    }
+  }
+
+  .img {
+    width: 100%;
+    img {
+      width: 100%;
+    }
+  }
+
+  .research-cpf {
+    background-color: #1986cc;
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 5px;
+    font-size: 1.7rem;
+    text-transform: uppercase;
+    margin-top: 30px;
+    text-decoration: none;
+
+    @media (max-width: 768px) {
+      & {
+        font-size: 1.4rem;
+      }
+    }
+  }
+} // Página de retorno
+
+// Página de pagamento
+.pg-pagamento {
+  padding-top: 42px;
+  padding-bottom: 32px;
+  background-color: #e4e1e0;
+  min-height: 100vh;
+
+  .receipt-container {
+    display: flex;
+    justify-content: center;
+
+    .wrapper {
+      background-image: url('../img/bg-recibo.png');
+      background-repeat: no-repeat;
+      height: 100%;
+      background-position: top;
+      background-size: 100% 100%;
+      padding-top: 62px;
+      padding-bottom: 62px;
+      /*border-bottom: 6px dashed #fcfbfa;*/
+
+      .logo {
+        margin: 0 auto;
+        max-width: 200px;
+        img {
+          max-width: 100%;
+          height: auto;
+        }
+      }
+
+      .client,
+      .values {
+        font-family: $fmain;
+        text-align: center;
+        .meta {
+          font-size: 1.3rem;
+          color: #2a2f2a;
+          text-transform: uppercase;
+          margin-top: 72px;
+
+          @media (max-width: 768px) {
+            & {
+              font-size: 0.9rem;
+            }
+          }
+        }
+
+        .name {
+          @media (max-width: 768px) {
+            & {
+              font-size: 1.5rem;
+            }
+          }
+
+          color: #2a2f2a;
+          font-weight: 900;
+          font-size: 2.5rem;
+        }
+      }
+
+      .values {
+        display: flex;
+        width: 100%;
+
+        .cols {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          width: 50%;
+        }
+      }
+
+      .code-container {
+        max-width: 100%;
+        text-align: center;
+
+        .number-code {
+          font-family: $fmain;
+          color: #2a2f2a;
+          margin: 52px 0 22px 0;
+        }
+
+        .code {
+          margin-bottom: 32px;
+          img {
+            max-width: 90%;
+          }
+        }
+      }
+
+      .actions {
+        display: flex;
+        width: 100%;
+
+        .cols {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 50%;
+
+          img {
+            margin-right: 32px;
+          }
+
+          @media (max-width: 768px) {
+            & {
+              img {
+                width: 45px;
+              }
+            }
+          }
+
+          span {
+            font-family: $fmain;
+            color: #2a2f2a;
+            font-weight: 900;
+            font-size: 1.8em;
+
+            /*@media (max-width: 768px) {
+              & {
+                font-size: 1.3em;
+              }
+            }*/
+
+            @media (max-width: 992px) {
+              & {
+                font-size: 1.3em;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+} // Página de pagamento

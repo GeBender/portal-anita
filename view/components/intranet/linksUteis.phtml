@@ -1,0 +1,32 @@
+<?php
+$rows = 0;
+$cols = 0;
+$i = 0;
+
+foreach ($links as $k => $link) {
+    if ($rows === 0) {
+        if ($i > 0 ) {
+            echo '
+            </div><hr>
+            ';
+        }
+        echo '
+                <div id="row-'.$i.'" class="row">
+                ';
+    } ?>
+    <div class="col-md-4">
+        <h4><a href="<?php echo $link['link']; ?>" target="_BLANK"><i class="fa fa-external-link fa-x2" style="color: #C0C0C0"></i> <?php echo $link['label']; ?></a></h4>
+                <a href="<?php echo $link['link']; ?>" target="_BLANK"><img class="img-responsive img-rounded" style="max-width: 270px; max-height: 100px;" src="<?php echo Cupcake::url() . 'assets/images/' . $link['icone']; ?>"></a>
+                <a class="btn btn-default" href="<?php echo $link['link']; ?>" style="margin-top: 10px;" target="_BLANK">Acessar</a>
+    </div>
+
+<?php
+    $rows++;
+    $i++;
+    if ($rows === 3) {
+        $rows = 0;
+    }
+    if (count($links) === $i) {
+        echo '</div>';
+    }
+} ?>

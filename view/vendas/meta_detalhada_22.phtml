@@ -1,0 +1,80 @@
+<?php
+// $migalhas = array(
+//         'Ranking' => 'vendas',
+//         'Seguros por vendedor' => '#'
+// );
+// require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid center">
+    <div class="span12">
+        <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+                <table class="table table-bordered table-planejamento-anual">
+                    <thead>
+                        <tr><td colspan="5" class="center">
+                            <h4 style="margin-top: 13px;">Seguros por vendedor - <span style="color: #4183c4;">Loja <?php echo Cupcake::$params[1]; ?></span></h4>
+                        </td></tr>
+                    </thead>
+                    <tbody>
+                    <?php 
+                    $totalAdesoes = $totalCancelamentos = $totalResultado = 0;
+                    foreach ($ranking as $tipo => $vendedores) { ?>
+                        <tr>
+                            <th colspan="2" class="center">Vendedores (<?php echo count($ranking); ?>)</th>
+                            <th class="center">Sguro</th>
+                            <th class="center">Adesões</th>
+                            <th class="center">Cancelamentos</th>
+                            <th class="center">Total</th>
+                        </tr>
+                        <?php $pos = 1;
+                        $somaAdesoes = $somaCancelamentos = $somaResultado = 0;
+                        foreach ($vendedores as $vendedor => $seguros) {
+                            $somaAdesoes += @$seguros['ATIVO'];
+                            $somaCancelamentos += @$seguros['CANCELADO'];
+                            $somaResultado += @$seguros['RESULTADO'];
+                            ($pos < 4) ? $medalha = '<span class="icon-distintivos medalha'.$pos.' right"></span>': $medalha = false; ?>
+                            <tr>
+                                <th><?php echo $pos; ?>º <?php echo $medalha; ?></th>
+                                <th><?php echo $vendedor; ?></th>
+                                <th><?php echo $tipo; ?></th>
+                                <td class="t-right blue"><?php echo (int) @$seguros['ATIVO']; ?></td>
+                                <td class="t-right red"><?php echo (int) @$seguros['CANCELADO']; ?></td>
+                                <th class="t-right"><?php echo (int) @$seguros['RESULTADO']; ?></th>
+                            </tr>
+                            <?php $pos++;
+                        } ?>
+                        
+                        <tr>
+                            <th colspan="3" class="t-right">Totais:</th>
+                            <th class="t-right blue"><?php echo $somaAdesoes; ?></th>
+                            <th class="t-right red"><?php echo $somaCancelamentos; ?></th>
+                            <th class="t-right"><?php echo $somaResultado; ?></th>
+                        </tr>
+                        
+                        <tr><td colspan="5" class="center">&nbsp;</td></tr>
+              <?php
+                    $totalAdesoes += $somaAdesoes;
+                    $totalCancelamentos += $somaCancelamentos;
+                    $totalResultado += $somaResultado;
+                } ?>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                            <th colspan="3" class="t-right">Total geral:</th>
+                            <th class="t-right blue"><?php echo $totalAdesoes; ?></th>
+                            <th class="t-right red"><?php echo $totalCancelamentos; ?></th>
+                            <th class="t-right"><?php echo $totalResultado; ?></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+        $('body').css('padding-top', '20px');
+        $('body').css('padding-bottom', '20px');
+    })
+</script>

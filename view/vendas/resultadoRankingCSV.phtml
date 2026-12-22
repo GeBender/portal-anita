@@ -1,0 +1,73 @@
+Loja;Salário base;Adic. Confiaça;Ranking;<?php
+foreach ($metasTipo as $k => $metaTipo) {
+    if ($metaTipo['tipo'] !== 'configuracao') {
+        echo $metaTipo['nome'] . ";";
+    }
+}
+?>Total
+<?php
+$i = 0;
+$bonusPosicao = array(1 => 20, 2 => 10, 3 => 5);
+foreach($lojas as $loja) {
+    if (in_array($loja['saci_id'], $lojasDiretoria) === false) {
+        $i++;
+        $salarioTotal = @$salarios[$loja['saci_id']];
+        $confianca = ((@$salarios[$loja['saci_id']] * 40) / 100);
+        $salarioTotal += $confianca;
+        echo $loja['emp_sigla'] . ";R$ ".number_format(@$salarios[$loja['saci_id']], 2, ',', '.').";| OK | + 40,00% - R$ ".number_format( $confianca, 2, ',', '.').";";
+        if (isset($bonusPosicao[$i]) === true) { 
+            $salarioTotal += (@$salarios[$loja['saci_id']] * ($bonusPosicao[$i]/100));
+            echo "| OK |" . $i . "o lugar: + " . number_format($bonusPosicao[$i], 0, ',', '.') . "% (R$ " . number_format((@$salarios[$loja['saci_id']] * ($bonusPosicao[$i]/100)), 2 , ',', '.') . ")"; 
+        }
+        echo ";";
+        foreach ($metasTipo as $k => $metaTipo) {
+            $ok = false;
+            $bonus = 0;
+            if ($metaTipo['tipo'] !== 'configuracao') {
+                if ($loja[$metaTipo['id']]['proporcao'] < 0 ) {
+                    $ok = ($metaTipo['direcao'] === 'DESC') ? false : true;
+                } elseif ($loja[$metaTipo['id']]['proporcao'] >= 0) {
+                    $ok = ($metaTipo['direcao'] === 'DESC') ? true : false;
+                }
+
+                if ($metaTipo['id'] === '1' && $loja[$metaTipo['id']]['proporcao'] >= 10) {
+                    $supermeta = true;
+                    $bonusSM = ((@$salarios[$loja['saci_id']] * 5) / 100);
+                    $salarioTotal += $bonusSM;
+                } else {
+                    $supermeta = false;
+                }
+
+                if($ok === true) {
+                    if($metaTipo['remuneracao_tipo'] === 'absoluta') {
+                        $salarioTotal += $metaTipo['remuneracao'];
+                    } else {
+                        $remunera = ($grupo == '2,6' && ($metaTipo['remuneracao_2'] === "0" || (int) $metaTipo['remuneracao_2'] > 0)) ? $metaTipo['remuneracao_2'] : $metaTipo['remuneracao'];
+                        $bonus = ((@$salarios[$loja['saci_id']] * $remunera) / 100);
+                        $salarioTotal += $bonus;
+                    }
+                }
+                if ($ok === true ) {
+                    echo "| OK | + ";
+                    if ($metaTipo['remuneracao_tipo'] === 'absoluta') {
+                        echo "R$ ";
+                    }
+                    
+                    echo number_format($remunera, 2, ',', '.');
+
+                    if ($metaTipo['remuneracao_tipo'] === 'proporcional') {
+                      echo '%';  
+                    }
+                }
+                if ($bonus > 0) {
+                    echo " - (R$ ".number_format($bonus, 2, ',', '.') . ")";
+                }
+                if ($supermeta === true) {
+                    echo " | \o/ | + 5% (R$ " . number_format($bonusSM, 2, ',', '.') . ")";
+                }
+                echo ";";
+            }
+        }
+        echo "R$ ".number_format($salarioTotal, 2, ',', '.') . "\n";
+    }
+}

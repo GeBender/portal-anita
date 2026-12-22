@@ -1,0 +1,123 @@
+<?php
+$FormHelper = Cupcake::usesHelper("form");
+if(!isset($ped_data_entrega_1) && !$FormHelper->wasPosted("busca-rapida-compras") && @!count(Cupcake::$params)) {
+	$ped_data_entrega_1 = date("Y-m-01");
+}
+if(!isset($ped_data_entrega_2) && !$FormHelper->wasPosted("busca-rapida-compras") && @!count(Cupcake::$params)) {
+	$ped_data_entrega_2 = date("Y-m-t");
+}
+?>
+
+<script>
+    $(document).ready(function() {
+       $('#form-busca-compras').submit(function() {
+
+        if (!$('#busca-data-entrega1').val() && !$('#busca-data-entrega2').val() && !$('#busca-id').val()) {
+            alert('Digite um Nº de pedido ou um intervalo de data de entrega');
+            return false;
+        }
+
+        if ( ($('#busca-data-entrega1').val() == "" && $('#busca-data-entrega2').val() != "") || ($('#busca-data-entrega1').val() != "" && $('#busca-data-entrega2').val() == "") ) {
+            alert('Informe as data de entrega "antes de" e "depois de"');
+            return false;
+        }
+
+        if ($('#busca-data-entrega1').val() != "" && $('#busca-data-entrega2').val() != "") {
+            data1 = Date.parse($('#busca-data-entrega1').val());
+            data2 = Date.parse($('#busca-data-entrega2').val());
+
+            dataDif = parseInt(data2) - parseInt(data1);
+            diasDif = Math.floor(dataDif / (1000 * 60 * 60 * 24));
+
+            if (diasDif > 365) {
+                alert('O intervalo entre as datas de entrega deve ser de ATÉ 1 ano');
+                return false;
+            }
+        }
+
+        return true;
+
+       });
+    });
+</script>
+
+<div class="row-fluid sortable no-print">
+    <div class="box span12">
+		<div class="box-header well">
+            <h2><i class="icon-filter"></i> Busca rápida</h2>
+			<div class="box-icon">
+				<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+			</div>
+		</div>
+
+        <div class="box-content">
+            <form class="form-horizontal" method="get" id="form-busca-compras" action="<?php echo Cupcake::url()."compras/listar"; ?>">
+            <input type="hidden" name="formId" value="busca-rapida-compras">
+            <fieldset>
+
+            <div class="row-fluid">
+                <div class="span6">
+                    <div class="control-group">
+                        <label class="control-label" for="busca-codigo">Nº do pedido:</label>
+                        <div class="controls"><input name=ped_id id="busca-id" value="<?php echo isset($ped_id) ? $ped_id : false; ?>" class="input focused" id="busca-codigo" type="text"></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-fornecedores">Fornecedores:</label>
+                        <div class="controls"><?php echo $FormHelper->Select(array("values" => $fornecedores, "selecteds" => isset($fornecedor_ids) ? $fornecedor_ids : array(), "name"=>"fornecedor_ids[]", "data-placeholder"=>"Todos os fornecedores", "id"=>"busca-fornecedores", "class"=>"chosen-select", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Etiquetas:</label>
+                        <div class="controls"><label class="checkbox inline"><input type="checkbox" name="ped_etiqueta" <?php if(isset($ped_etiqueta)) { echo " checked"; } ?> id="inlineCheckbox1" value="1"> Pendentes</label></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-data-entrega1">Entrega depois de:</label>
+                        <div class="controls"><input name="ped_data_entrega_1" type="date" class="input-small" id="busca-data-entrega1" value="<?php echo (isset($ped_data_entrega_1)) ? $ped_data_entrega_1 : false; ?>" style="min-width: 115px;"></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Agrupar por:</label>
+                        <?php $CupcakeTab = isset($CupcakeTab) ? $CupcakeTab : false; ?>
+                        <div class="controls radio-linha">
+                            <label class="radio" style="padding-top: 5px;margin-right: 10px"><div class="radio"><span><input type="radio" name="CupcakeTab" <?php if($CupcakeTab == "#fornecedores") echo "checked='checked'"; ?> value="#fornecedores" style="opacity: 0;"></span></div> <i class="icon-briefcase"></i> Fornecedores</label>
+                            <label class="radio" style="padding-top: 5px;margin-right: 10px"><div class="radio"><span><input type="radio" name="CupcakeTab" <?php if($CupcakeTab == "#lojas") echo "checked='checked'"; ?> value="#lojas" style="opacity: 0;"></span></div><i class="icon-home"></i> Lojas</label>
+                            <label class="radio" style="padding-top: 5px;margin-right: 10px"><div class="radio"><span><input type="radio" name="CupcakeTab" <?php if($CupcakeTab == "#departamentos") echo "checked='checked'"; ?> value="#departamentos" style="opacity: 0;"></span></div><i class="icon-tags"></i> Departamentos</label>
+                            <label class="radio" style="padding-top: 5px;margin-right: 10px"><div class="radio"><span><input type="radio" name="optionsRadios"<?php if($CupcakeTab == "#compradores") echo "checked='checked'"; ?> value="#compradores" style="opacity: 0;"></span></div><i class="icon-user"></i> Compradores</label>
+                            <label class="radio" style="padding-top: 5px;margin-right: 10px"><div class="radio"><span><input type="radio" name="optionsRadios" <?php if($CupcakeTab == "#meses") echo "checked='checked'"; ?> value="#meses" style="opacity: 0;"></span></div><i class="icon-calendar"></i> Meses</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span6">
+                    <div class="control-group">
+                        <label class="control-label" for="busca-compradores">Compradores:</label>
+                        <div class="controls"><?php echo $FormHelper->Select(array("values"=>$compradores, "selecteds"=> isset($usr_ids) ? $usr_ids : array(), "name"=>"usr_ids[]", "data-placeholder"=>"Todos os compradores", "id"=>"busca-compradores", "class"=>"chosen-select", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-lojas">Lojas:</label>
+                        <div class="controls"><?php echo $FormHelper->Select(array("values"=>$lojas, "selecteds" => isset($emp_ids) ? $emp_ids : array(), "name"=>"emp_ids[]", "data-placeholder"=>"Todas as lojas", "id"=>"busca-lojas", "class"=>"chosen-select", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-grupos">Centros de lucro:</label>
+                        <div class="controls"><?php echo $FormHelper->Select($attr = array("values" => $cls, "selecteds" => isset($grupo_ids) ? $grupo_ids : array(), "name"=>"grupo_ids[]", "data-placeholder"=>"Todos os centros de lucro&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;", "id"=>"busca-grupos", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-data-entrega2">Entrega antes de:</label>
+                        <div class="controls"><input name="ped_data_entrega_2" type="date" class="input-small" id="busca-data-entrega2" value="<?php echo (isset($ped_data_entrega_2)) ? $ped_data_entrega_2 : false; ?>" style="width: 115px;"></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-status">Status:</label>
+                        <div class="controls"><?php echo $FormHelper->Select(array("values"=>$status, "empty"=>"Todos os status", "ignoreValues"=>1, "selecteds" => isset($ped_status) ? $ped_status : array(), "name"=>"ped_status[]", "id"=>"busca-status", "class"=>"chosen-select", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                </div>
+            </div>
+
+
+			<div class="form-actions">
+				<button type="submit" id="busca-compras" class="btn btn-info"><i class="icon icon-white icon-search"></i>&nbsp;&nbsp;Buscar</button>
+				<button type="reset" class="btn"><i class="icon icon-darkgray icon-bullet-off"></i> Reiniciar busca</button>
+			</div>
+
+			</fieldset>
+			</form>
+		</div>
+	</div>
+</div>

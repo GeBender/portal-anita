@@ -1,0 +1,82 @@
+
+<table class="table table-bordered table-striped table-condensed">
+					<thead>
+						<tr>
+							<th colspan="4">
+								<?php if($labelFiltros = $ComprasController->getLabelFiltros($fornecedores, $compradores, $lojas, $cls, 'info')) { ?><div class="left" style="margin-top: 17px; margin-left:5px;font-weight: normal;"><b>Filtros: </b><?php echo $labelFiltros; ?></div><?php } ?>
+								<div class="right">
+									<div style="padding-right: 5px; font-weight: normal;">
+										Página <b><?php echo number_format($lista->getPage(), "0", "", "."); ?></b> de <b><?php echo number_format($lista->getPages(), "0", "", "."); ?></b><br/>
+										<span class="hidden-phone hidden-tablet">Mostrando </span><b><?php echo number_format($lista->getPageSize(), "0", "", "."); ?></b> registro(s) de <b><?php echo number_format($lista->getTotal(), "0", "", "."); ?></b><br/>
+										Listando do <b><?php echo number_format($lista->getFirstRow(), "0", "", "."); ?>º</b> ao <b><?php echo number_format($lista->getLastRow(), "0", "", "."); ?>º</b>
+									</div>
+								</div>
+							</th>
+						</tr>
+						<tr>
+						  <th>Fornecedor</th>
+						  <th>Valor</th>
+						  <th>Itens</th>
+						  <th>Ações</th>
+						</tr>
+					</thead>
+					<tbody>
+<?php 			if(count($lista->result)) {
+                    $somaTotal = 0;
+                    $somaItens = 0;
+					foreach($lista->result as $k => $compra) {
+                        $somaTotal += $compra['total'];
+                        $somaItens += $compra['total_itens']; ?>
+						<tr>
+							<td>
+							     <b><?php echo (isset($fornecedores[$compra['marca_id']])) ? ucwords(strtolower($fornecedores[$compra['marca_id']])) : '<span class="label label-important">Fornecedor não informado</span>'; ?></b></br/>
+							     <b>Lojas: </b><?php echo $View->labelList($compra['lojas'], '|')?><br/>
+							     <?php if(!isset($fornecedores[$compra['marca_id']])) { ?><b>Pedidos: </b><?php echo $View->labelList($compra['compras'], '|'); } ?>
+							</td>
+							<td>R$ <?php echo number_format($compra['total'], 2, ',', '.'); ?></td>
+							<td><?php echo number_format($compra['total_itens'], 0, '', '.'); ?></td>
+							<td><a class="btn btn-small" href="../compraGrupos/listar/fornecedores/<?php echo $compra['marca_id']; ?>/?navData=<?php echo $navLista; ?>"><i class="icon-th-list"></i> <span class="hidden-phone">Produtos</span></a></td>
+
+						</tr>
+
+			<?php } ?>
+						<script>
+							$(document).ready(function() {
+								var $target = $('#box-busca-link').parent().parent().next('.box-content');
+								if($target.is(':visible')) {
+									$('i',$('#box-busca-link')).removeClass('icon-chevron-up').addClass('icon-chevron-down');
+								} else {
+									$('i',$('#box-busca-link')).removeClass('icon-chevron-down').addClass('icon-chevron-up');
+								}
+
+								$target.slideToggle();
+
+							});
+						</script>
+<?php 		} else { ?>
+			<tr>
+				<td style="line-height: 19px;">
+
+				<div class="row-fluid">
+	<div class="span12">
+		<div class="center" style="padding: 10px;">
+			<span class="icon32 icon-red icon-search"></span>
+			<h2 class="red">Nenhuma ocorrência para a busca,<small> mude os critérios e tente novamente.</small></h2>
+		</div>
+	</div>
+</div>
+
+				</td>
+			</tr>
+			<?php } ?>
+				</tbody>
+				<tfoot>
+				    <tr>
+				        <th style="text-align: right;">Totais: </th>
+				        <th>R$ <?php echo number_format($somaTotal, 2, ',', '.'); ?></th>
+				        <th colspan="2"><?php echo number_format($somaItens, 0, '', '.'); ?></th>
+				    </tr>
+				</tfoot>
+				</table>
+
+<?php 			require_once 'view/components/pagination.phtml';

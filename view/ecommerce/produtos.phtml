@@ -1,0 +1,257 @@
+<?php
+$migalhas = array("E-commerce" => "#", 'Produtos' => '#');
+require_once 'view/components/migalhas.phtml'; ?>
+<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/jQuery-TE_v.1.4.0/jquery-te-1.4.0.css"/>
+<script type='text/javascript' src='<?php echo Cupcake::url(); ?>assets/jQuery-TE_v.1.4.0/jquery-te-1.4.0.min.js'></script>
+<script>
+	$(document).ready(function() {
+		$("textarea").jqte();
+		$('#precoDe').maskMoney({symbol:"",decimal:",",thousands:"."});
+		$('#precoPor').maskMoney({symbol:"",decimal:",",thousands:"."});
+
+		<?php if(isset($msg) === true) { ?>
+			CupcakeAlert('<?php echo utf8_decode($msg); ?>');
+		<?php } ?>
+	});
+</script>
+
+<div class="row-fluid">
+	<div class="box span12">
+		<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-find"></i> Consultar por código interno</h2></div>
+		<div class="box-content">	
+			<?php //if (isset($_GET['codigo']) === false || $SaciProduct === false) {
+				if (isset($SaciProduct) === false) { ?>
+					<script>
+						CupcakeAlert('ERRO: Código interno não encontrado no Saci :(');
+					</script>
+				<?php } ?>
+			<form class="form-horizontal" method="get" action="<?php echo Cupcake::url(); ?>ecommerce/consultar-produto">
+		    <fieldset>
+	        <div class="control-group">
+						<label class="control-label" for="focusedInput"><strong>Código interno</strong></label>
+						<div class="controls">
+							<input type="text" placeholder="" required="required" name="codigo" maxlength="6" value="<?php echo @$_GET['codigo']; ?>" class="form control">
+							<button type="submit" class="btn btn-info btn-small load-modal">Consultar</button>
+						</div>
+					</div>
+				</fieldset>
+			</form>
+			</div>
+		</div>
+</div>
+<?php if (isset($_GET['codigo']) === true && isset($SaciProduct) === true && !isset($msg)) { ?>
+<div class="row-fluid">
+	<div class="box span12">
+		<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-archive"></i> Cadastro e edição de produtos</h2></div>
+		<div class="box-content">	
+		
+			<form class="form-horizontal ajax-form" method="post" action="<?php echo Cupcake::url(); ?>ecommerce/salvar-produto">
+				<fieldset>
+					<div class="row-fluid">
+						<div class="span6">
+							<div style="float: right;">
+								<!-- <span class="label label-info">Frete Grátis</span>
+								<span class="label label-important">40% off</span>
+								<span class="label label-success">Lançamento</span> -->
+							</div>
+						
+							<div class="control-group">
+								<label class="control-label" for="focusedInput"><B>Nome</B></label>
+								<div class="controls">
+								  <input class="span10 focused" id="nome" required="required" name="nome" type="text" value="<?php echo ($FbitsProduct->getName()) ? utf8_decode($FbitsProduct->getName()) : $SaciProduct->getName(); ?>" placeholder="Nome do produto, para o site. Considerar SEO">
+								</div>
+							</div>
+
+							<div class="control-group">
+								<label class="control-label" for="focusedInput">Marca</label>
+								<div class="controls">
+								  <span class="span4">
+									  <select id="produto-marca" name="fabricante" data-rel="chosen">
+									  	<option value="">Selecione uma marca</option>
+									  	<?php foreach ($brands as $brand) { ?>
+									  		<option <?php if ($FbitsProduct->getBrand() === $brand->getName()) echo "Selected"; ?>><?php echo utf8_decode($brand->getName()); ?></option>
+									  	<?php } ?>
+									  </select>
+									</span>
+								  <span class="span6" style="text-align: right;">
+								  	Categorias
+								
+									  <select id="produto-categorias" class="produto-categorias" name="categorias[]" multiple data-rel="chosen">
+											<?php foreach ($categories as $category) {
+											if ($category->isActive()) { ?>
+												<option value="<?php echo $category->getId(); ?>" <?php if (in_array($category->getId(), $productCategoryIds)) echo "selected"; ?>><?php echo utf8_decode($category->getPathName()); ?></option>
+											<?php }
+										} ?>
+									  </select>
+									</span>
+								</div>
+
+							</div>
+
+							<div class="control-group">
+								<label class="control-label" for="focusedInput">Preço</label>
+								<div class="controls">
+									<span class="span5">
+									  <div class="input-prepend">
+											<span class="add-on">De R$</span><input id="precoDe" name="precoDe" size="10" type="text" style="width: 200px;" required="required" value="<?php echo number_format($SaciProduct->getPrice(), 2, ',', '.'); ?>">
+									  </div>
+									</span>
+									<span class="span5" style="text-align: right;">
+									  <div class="input-prepend" style="margin-left: 25px;">
+											<span class="add-on">Por R$</span><input id="precoPor" name="precoPor" size="10" type="text" style="width: 200px;" required="required" value="<?php echo number_format(($SaciProduct->getPromotionPrice() > 0) ? $SaciProduct->getPromotionPrice() : $SaciProduct->getPrice(), 2, ',', '.'); ?>">
+									  </div>
+									</span>
+								</div>
+							</div>
+
+							<div class="control-group">
+								<label class="control-label" for="focusedInput">Informações</label>
+								<div class="controls">
+									<textarea class="cleditor span10" id="info" name="info" rows="3"><?php echo ($FbitsProduct->information(0)) ? utf8_decode($FbitsProduct->information(0)->texto) : ''; ?></textarea>
+								</div>
+							</div>
+
+							<div class="control-group">
+								<label class="control-label" for="focusedInput">Dimensões</label>
+								<div class="controls">
+								  <span class="span3">
+									  <div class="input-append">
+											Peso: <input id="peso" name="peso" size="5" type="number" style="width: 100px;" required="required" value="<?php echo ($FbitsProduct->getWeight() > 0) ? $FbitsProduct->getWeight() : '550'; ?>"><span class="add-on">g.</span>
+									  </div>
+									</span>
+									<span class="span3">
+									  <div class="input-append">
+											Altura: <input id="altura" name="altura" size="5" type="text" style="width: 100px;" required="required" value="0<?php echo $FbitsProduct->getHeight(); ?>"><span class="add-on">cm.</span>
+									  </div>
+									</span>
+									<span class="span3">
+									  <div class="input-append">
+											Comprimento: <input id="comprimento" name="comprimento" size="5" type="text" style="width: 100px;" required="required" value="0<?php echo $FbitsProduct->getLength(); ?>"><span class="add-on">cm.</span>
+									  </div>
+									</span>
+									<span class="span3">
+									  <div class="input-prepend">
+											Largura: <input id="largura" name="largura" size="5" type="text" style="width: 100px;" required="required" value="0<?php echo $FbitsProduct->getWidth(); ?>"><span class="add-on">cm.</span>
+									  </div>
+									</span>
+								</div>
+							</div>
+
+							<!-- <div class="control-group">
+								<label class="control-label" for="focusedInput">Exibir no site</label>
+								<div class="controls">
+								  <select id="exibirNoSite" name="exibirNoSite">
+										<option value="0" <?php if (!$FbitsProduct->isVisible()) echo 'selected'; ?>>Não</option>
+										<option value="1" <?php if ($FbitsProduct->isVisible()) echo 'selected'; ?>>Sim</option>
+									</select>
+								</div>
+							</div> -->
+
+						</div>
+						<div class="span6">
+							<?php
+							$k = 0;
+							$vinculo = false;
+							foreach ($SaciProduct->colors() as $color) {
+								$trueColor = $color->getTrueColor(); ?>
+
+								<legend class="prod-color-legend">
+									<!-- <input type="checkbox" checked="checked" name="cores[<?php echo $k; ?>][status]" value="true"> -->
+									<input type="hidden" name="cores[<?php echo $k; ?>][cor_saci]" value="<?php echo $color->getColor(); ?>">
+									<span class="label label-prod-color label-prod-color-<?php echo $color->getTrueColor(); ?>"></span>
+									<span style="flex-grow: 1"><?php echo $color->getColor(); ?> / 
+										<select id="produto-status" name="cores[<?php echo $k; ?>][cor]" style="font-size: 10px;height: 16px;border: solid 1px #e0e0e0;width: 100px">
+											<option>Não identificada</option>
+											<option value="amarelo" <?php if($trueColor === 'amarelo') echo "selected"; ?>>AMARELO</option>
+											<option value="azul" <?php if($trueColor === 'azul') echo "selected"; ?>>AZUL</option>
+											<option value="branco" <?php if($trueColor === 'branco') echo "selected"; ?>>BRANCO</option>
+											<option value="cinza" <?php if($trueColor === 'cinza') echo "selected"; ?>>CINZA</option>
+											<option value="colorido" <?php if($trueColor === 'colorido') echo "selected"; ?>>COLORIDO</option>
+											<option value="dourado" <?php if($trueColor === 'dourado') echo "selected"; ?>>DOURADO</option>
+											<option value="laranja" <?php if($trueColor === 'laranja') echo "selected"; ?>>LARANJA</option>
+											<option value="marrom" <?php if($trueColor === 'marrom') echo "selected"; ?>>MARROM</option>
+											<option value="nude" <?php if($trueColor === 'nude') echo "selected"; ?>>NUDE</option>
+											<option value="preto" <?php if($trueColor === 'preto') echo "selected"; ?>>PRETO</option>
+											<option value="prata" <?php if($trueColor === 'prata') echo "selected"; ?>>PRATA</option>
+											<option value="verde" <?php if($trueColor === 'verde') echo "selected"; ?>>VERDE</option>
+											<option value="vermelho" <?php if($trueColor === 'vermelho') echo "selected"; ?>>VERMELHO</option>
+											<option value="rosa" <?php if($trueColor === 'rosa') echo "selected"; ?>>ROSA</option>
+											<option value="roxo" <?php if($trueColor === 'roxo') echo "selected"; ?>>ROXO</option>
+											<option value="vinho" <?php if($trueColor === 'vinho') echo "selected"; ?>>VINHO</option>
+										</select>
+									</span>
+									<div style="float: right;">
+										<!-- <span class="label label-success">Disponível</span>
+										<span class="label label-warning">Ponta de estoque</span>
+										<span class="label label-inverse">Esgotado</span> -->
+									</div>
+								</legend>
+								<span style="margin-bottom: 20px;display: inline-block;">
+									<!-- <input type="hidden" name="cores[<?php echo $k; ?>][grade][0][idVinculoExterno]" value="<?php echo $vinculo; ?>">
+									<input type="hidden" name="cores[<?php echo $k; ?>][grade][0][idPaiExterno]" value="">
+									<input type="hidden" name="cores[<?php echo $k; ?>][grade][0][qtd]" value="0">
+									<input type="hidden" name="cores[<?php echo $k; ?>][grade][0][sku]" value="<?php echo $SaciProduct->getInternalCode(); ?>"> -->
+									<?php	
+									$parent = true;
+									foreach ($SaciProduct->colorStock($color->getColor()) as $size => $qtd) {
+									if($qtd === 0) {
+										$label = 'default';
+									} else if ($qtd === 1) {
+										$label = 'warning';
+									} else {
+										$label = 'success';
+									}
+
+									$sku = $SaciProduct->getSkuFromColorAndSize($color->getColor(), $size);
+									$idPaiExterno = ($parent === true) ? $sku : $idPaiExterno;
+									$vinculo = ($vinculo === false) ? $SaciProduct->getInternalCode() : $vinculo; ?>
+										<input type="hidden" name="cores[<?php echo $k; ?>][grade][<?php echo $size; ?>][produtoVarianteId]" value="<?php echo @$variants[$sku]; ?>">
+										<input type="hidden" name="cores[<?php echo $k; ?>][grade][<?php echo $size; ?>][idVinculoExterno]" value="<?php echo $SaciProduct->getInternalCode(); ?>">
+										<input type="hidden" name="cores[<?php echo $k; ?>][grade][<?php echo $size; ?>][idPaiExterno]" value="<?php echo $idPaiExterno; ?>">
+										<input type="hidden" name="cores[<?php echo $k; ?>][grade][<?php echo $size; ?>][qtd]" value="<?php echo $qtd; ?>">
+										<input type="hidden" name="cores[<?php echo $k; ?>][grade][<?php echo $size; ?>][sku]" value="<?php echo $sku; ?>">
+										<label for="exibir_<?php echo $k; ?>_<?php echo $size; ?>" class="label mini-label label-<?php echo $label; ?>">
+											<input style="float: left" type="checkbox" <?php if (count($photos[$color->getColor()]) > 0) echo 'checked'; ?> name="cores[<?php echo $k; ?>][grade][<?php echo $size; ?>][exibirNoSite]" value="1" id="exibir_<?php echo $k; ?>_<?php echo $size; ?>">
+											<?php echo $size; ?>: <?php echo $qtd; ?>
+										</label>
+							<?php 
+								$parent = false;
+							} ?>
+							</span>
+							<div class="fotos">
+								<?php 
+								if (count($photos[$color->getColor()]) > 0) {
+									foreach ($photos[$color->getColor()] as $k => $photo) {
+										$photoSrc = $grafico . $SaciProduct->getInternalCode() . '/' . $color->getColor() . '/' . $photo;
+										$img = file_get_contents($photoSrc);
+										$base64 = base64_encode($img); ?>
+
+									<label for="photos_<?php echo $idPaiExterno; ?>_<?php echo $k; ?>" class="prod-photo-container">
+										<input type="checkbox" checked id="photos_<?php echo $idPaiExterno; ?>_<?php echo $k; ?>" name="uploadPhotos[<?php echo $idPaiExterno; ?>][<?php echo $k ?>]" value='1'>
+										<input type="hidden" checked id="photos_<?php echo $idPaiExterno; ?>_<?php echo $k; ?>" name="base64Photos[<?php echo $idPaiExterno; ?>][<?php echo $k ?>]" value="<?php echo $base64; ?>">
+										<img class="prod-photo" src="<?php echo $photoSrc; ?>">
+									</label>
+								<?php 
+									}
+								} else { ?>
+									<div class="alert alert-error">
+										<strong>Ops!</strong> Nenhuma foto encontrada. Salve as fotos em: <br>
+										//192.168.36.4/grafico/@FOTOS/tratadas
+									</div>
+								<?php } ?>
+							</div>
+						<?php
+							$k++;
+						} ?>
+						</div>
+					</div>
+					<div class="form-actions">
+					  <button type="submit" class="btn btn-info btn-large load-modal">Salvar</button>
+					  <a href="<?php echo Cupcake::url(); ?>ecommerce/produtos" type="reset" class="btn">Cancel</a>
+					</div>
+				</fieldset>
+			</form>
+			</div>
+		</div>
+	</div>
+<?php } ?>

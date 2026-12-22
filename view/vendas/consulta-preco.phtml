@@ -1,0 +1,115 @@
+<?php
+Cupcake::showComponent("header-bootstrap"); ?>
+<nav class="navbar navbar-light bg-light" style="margin-bottom:15px;">
+  <div class="container-fluid" style="display:flex; align-items: center;justify-content: space-between;">
+	<a class="navbar-brand" href="#">
+		<img alt="Brand" src="server/php/files/logo_cliente.gif" height="25px">
+	</a>
+	<a class="navbar-brand" href="#">
+		<img alt="Brand" src="server/php/files/logostiloa.png" height="25px; margin-left:25px;">
+	</a>
+  </div>
+</nav>
+
+<div class="container">
+	<div class="row no-print">
+		<div class="col-lg-12">
+			<?php if (isset($_POST['codigo-barras']) && !isset($result[0])) { ?>
+				<div class="alert alert-warning alert-dismissible show" role="alert">
+					<strong>Ops!</strong> O código de barras <b><?php echo $_POST["codigo-barras"]; ?></b> Não foi encontrado... na loja <b><?php echo $_POST["loja"] ?></b> :(
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+			<?php } elseif(isset($_GET['alert']) === true) { ?>
+				<div class="alert alert-success alert-dismissible show" role="alert">
+					<strong>\o/</strong> <?php echo $_GET['alert'] ?> :)
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+			<?php } ?>
+			
+			<form id="form-consulta" enctype="multipart/form-data" action="<?php echo Cupcake::url(); ?>consulta-preco" method="post">
+			<fieldset>
+			<div class="container">
+				<div class="row" style="display:flex; align-items:center;">
+					<div class="control-group col-lg-4" style="margin-bottom:25px;">
+						<label class="control-label" for="loja">Loja:</label>
+						<input required="required" placeholder="Seleciona a loja" value="<?php echo (isset($_POST['loja'])) ? $_POST['loja'] : @$_GET['loja']; ?>" name="loja" type="number" class="form-control form-control-sm">
+					</div>
+					<div class="control-group col-lg-6" style="margin-bottom:25px;">
+						<label class="control-label" for="barcode">Código de barras:</label>
+						<input placeholder="Bipe um código de barras" required="required" id="codigo-barras" name="codigo-barras" type="text" id="codigo-barras" autofocus="autofocus"  class="form-control form-control-sm">
+					</div>
+					<div class="control-group col-lg-2">
+						<button type="submit" style="width:100%;" class="btn btn-info load-modal">Consultar</button>
+					</div>
+				</div>
+				<script>
+					$(document).ready(function() {
+						$('#codigo-barras').focus();
+					});
+				</script>
+			</div>
+			</fieldset>
+			</form>
+		</div>
+	</div>
+</div>
+<?php if (isset($_POST['codigo-barras']) && isset($result[0])) { ?>
+<div class="container">
+	<div class="row no-print">
+		<div class="col-lg-12">
+			<legend style="margin-bottom:25px; border-bottom: solid 1px #C0C0C0;"><small>Consulta de produtos</small></legend>
+			
+			<form class="form-horizontal" id="form-consulta" enctype="multipart/form-data" action="<?php echo Cupcake::url(); ?>estoque/adiciona-fila-etiqueta" method="post">
+			<input type="hidden" name="loja" value="<?php echo @$result[0]['loja']; ?>">
+			<input type="hidden" name="code" value="<?php echo @$result[0]['barra']; ?>">
+			<input type="hidden" name="fila" value="<?php echo $fila; ?>">
+			<fieldset>
+				<table class="table table-striped" style="font-size: .7rem">
+					<tr><td>
+						Loja: <strong><big><?php echo $result[0]['loja']; ?></big></strong>	
+					</td></tr>	
+					<tr><td>
+						Código do produto: <strong><big><?php echo substr($result[0]['barra'], 0, 6); ?></big></strong>	
+					</td></tr>
+					<tr><td>
+						Descrição: <strong><big><?php echo $result[0]['descricao']; ?></big></strong>	
+					</td></tr>
+					<tr><td>
+						Grade: <strong><big><?php echo $result[0]['grade']; ?></big></strong>	
+					</td></tr>
+					<tr><td>
+						Valor de: <strong><big>R$ <?php echo number_format((float) $result[0]['preco_inicial'], 2, ',', '.'); ?></big></strong>
+					</td></tr>
+					<tr><td>
+						Valor cartão: <strong><big>R$ <?php echo number_format((float) $result[0]['preco_cartao'], 2, ',', '.'); ?></big></strong>
+					</td></tr>
+					<tr><th>
+						Valor por: <strong><big><big><big>R$ <?php echo number_format((float) $result[0]['preco'], 2, ',', '.'); ?></big></big></big></strong>
+					</th></tr>
+					<tr><td>
+						Estoque: <strong><big><?php echo (int) $result[0]['qtd']; ?></big></strong>
+					</td></tr>
+				</table>
+				<div class="col-lg-12">
+					<legend style="margin-bottom:25px;border-bottom: solid 1px #C0C0C0;"><small>Enviar para fila de etiquetas do tipo:</small></legend>
+				</div>
+				<div class="control-group col-lg-2" style="margin-bottom:10px;">
+					<button type="submit" style="width:100%;" class="btn btn-info load-modal">Acrílico</button>
+				</div>
+				<?php if($fila != "go_100_menos" && $fila != "go_100_mais") { ?> 
+					<div class="control-group col-lg-2" style="margin-bottom:25px;">
+						<a href="<?php echo Cupcake::url(); ?>estoque/adiciona-fila-etiqueta?outlet=1&loja=<?php echo $_POST['loja']; ?>&code=<?php echo $_POST['codigo-barras']; ?>&fila=<?php echo $filaOutlet; ?>" type="submit" style="width:100%;" class="btn btn-warning load-modal">Outlet</a>	
+					</div>
+				<?php } ?>
+					
+				</div>
+			</fieldset>
+			</form>
+		</div>
+	</div>
+</div>
+<?php } ?>

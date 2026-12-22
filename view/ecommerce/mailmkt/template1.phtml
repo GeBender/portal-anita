@@ -1,0 +1,66 @@
+<?php
+$spotLabelStyle = 'font-size: 10px;line-height: 20px;font-weight: 700;border-radius: 3px;display: block; text-align: center;text-transform: uppercase;padding: 0px 10px;';
+$spotA = 'line-height: 20px;font-size: 11px;color: #474646;font-family: Arial, Helvetica, sans-serif;text-transform: uppercase;font-weight: 600;display: block; text-align:center;text-decoration: none;max-width:180px;'; ?>
+
+				<table align="center" border="0" cellpadding="0" cellspacing="0" id="Tabela_banner" style="font-family: arial;" width="600" style="margin-top: 15px;">
+				  <tbody>
+				    <tr>
+				      <td><a target="_BLANK" href="<?php echo (isset($_GET['link_banner'])) ? $_GET['link_banner'] :'#'; ?>"><img width="600" style="width: 600px;" src="<?php echo (isset($_GET['banner'])) ? $_GET['banner'] :'https://via.placeholder.com/600x300'; ?>"  style="margin-top: 10px;margin-bottom: 20px;"></a></td>
+				    </tr>
+				  </tbody>
+				</table>
+
+				<table align="center" border="0" cellpadding="0" cellspacing="0" height="" id="Tabela_03" style="font-family: arial; margin-bottom: 10px; margin-top: 10px;" width="600">
+				  <tbody>
+				  	<?php $k = 0; ?>
+				  	<?php for($i=0; $i<3;$i++) { ?>
+				    <tr>
+				    	<?php for($j=0; $j<3;$j++) { ?>
+				    		<td style="text-align: center">
+				    			<div>
+						    		<?php if (is_array($spots[$k]) === true) { ?>
+						    			<a href="<?php echo $spots[$k]['link']; ?>">
+						    			<div style="width: 180px; height: 180px; background-image:url(<?php echo $spots[$k]['foto']; ?>);background-repeat:no-repeat; background-position: center;padding-top: 15px;margin-top: -15px;">
+							    			<?php if ($spots[$k]['freteGratis']) { ?><div style="<?php echo $spotLabelStyle; ?> background: #a3b332;color: #fff;width: 85px;margin-bottom: 3px;float: right;clear: both;"><?php echo utf8_decode("Frete Grátis *"); ?></div><?php } ?>
+												<?php if ($spots[$k]['lancamento']) { ?><div style="<?php echo $spotLabelStyle; ?> background: #fc0;color: #fff;width: 70px;float: right;clear: both;margin-bottom: 3px;"><?php echo utf8_decode("Lançamento"); ?></div><?php } ?>
+							    			<?php if ($spots[$k]['desconto'] > 0) { ?><div style="<?php echo $spotLabelStyle; ?> background: #f32c2c;color: #fff;width: 50px;float: right;clear: both;margin-bottom: 3px;"><?php echo $spots[$k]['desconto']; ?>% off</div><?php } ?>
+							    		</div></a>
+											
+							    		<div><a style="<?php echo $spotA; ?>min-height: 40px;" href="<?php echo $spots[$k]['link']; ?>"><?php echo utf8_decode($spots[$k]['nome']); ?></a></div>
+							    		<div><a style="<?php echo $spotA; ?>" href="<?php echo $spots[$k]['link']; ?>"><?php echo $spots[$k]['maxParcelas']; ?> x de R$ <?php echo $spots[$k]['minParcela']; ?></a></div>
+							    		<div><a style="<?php echo $spotA; ?> text-transform: initial;font-weight: initial;color: #666666;font-size: 11px;" href="<?php echo $spots[$k]['link']; ?>">
+							    			<?php if($spots[$k]['desconto'] > 0) { ?>De&nbsp;<span style="text-decoration:line-through;">R$ <?php echo $spots[$k]['precode']; ?></span>&nbsp;&nbsp;por&nbsp;<?php } ?>R$ <?php echo $spots[$k]['precopor']; ?></a></div>
+							    		<div style="background: <?php echo $_GET['cor_btn_cta'] ?>;padding: 3px 0px;width: 90px;margin: 4px 45px;border-radius: 3px;"><a style="<?php echo $spotA; ?>color: <?php echo $_GET['cor_txt_cta'] ?> ;" href="<?php echo $spots[$k]['link']; ?>"><?php echo $_GET['cta']; ?></a></div>
+						    		<?php } else { ?>
+							    		<a href="#">
+						    			<div style="width: 180px; height: 180px; background-image:url(https://via.placeholder.com/600x300);background-repeat:no-repeat; background-position: center;padding-top: 15px;margin-top: -15px;">
+							    			<div style="<?php echo $spotLabelStyle; ?> background: #a3b332;color: #fff;width: 85px;margin-bottom: 3px;float: right;clear: both;"><?php echo utf8_decode("Frete Grátis *"); ?></div>
+												<div style="<?php echo $spotLabelStyle; ?> background: #fc0;color: #fff;width: 70px;float: right;clear: both;margin-bottom: 3px;"><?php echo utf8_decode("Lançamento"); ?></div>
+							    			<div style="<?php echo $spotLabelStyle; ?> background: #f32c2c;color: #fff;width: 50px;float: right;clear: both;margin-bottom: 3px;"><?php echo $spots[$k]['desconto']; ?>% off</div>
+							    		</div></a>
+											
+							    		<div><a style="<?php echo $spotA; ?>min-height: 40px;" href="#">nome do produto</a></div>
+							    		<div><a style="<?php echo $spotA; ?>" href="#">10 x de R$ 99,99</a></div>
+							    		<div><a style="<?php echo $spotA; ?> text-transform: initial;font-weight: initial;color: #666666;font-size: 11px;" href="#">
+							    			De&nbsp;<span style="text-decoration:line-through;">R$ 1.099,99</span>&nbsp;&nbsp;por&nbsp;R$ 999,99</a></div>
+							    		<div style="background: #00AE7C;padding: 3px 0px;width: 90px;margin: 4px 45px;border-radius: 3px;"><a style="<?php echo $spotA; ?>color: #F2F2F2;" href="#">COMPRAR</a></div>
+							    	<?php } ?>
+					    		</div>
+					    	</td>
+				    	<?php $k++; ?>
+				    	<?php } ?>
+					    </tr>
+							<tr>
+					      <td align="center" bgcolor="#FFFFFF" style="height: 50px;">&nbsp;</td>
+					    </tr>
+				  	<?php } ?>
+				  </tbody>
+				</table>
+
+				<script type="text/javascript">
+					$(document).ready(function() {
+						header = '<?php echo str_replace("\n\r", "", $header); ?>';
+						$('#html-textarea').val(header+$('#template-container').html()+'</body></html>');
+						closeModal();
+					});
+				</script>

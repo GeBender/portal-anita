@@ -1,0 +1,87 @@
+<?php
+extract(Cupcake::$vars);
+$migalhas = array('Compras' => '#');
+require_once 'view/components/migalhas.phtml';
+
+$lista = Cupcake::get('lista');
+$CupcakeTab = isset($request["CupcakeTab"]) ? $request["CupcakeTab"] : false;
+$ComprasController = Cupcake::usesController("Compras"); ?>
+
+<script>var CupcakeTab = '<?php echo $CupcakeTab; ?>';</script>
+<span style="float: right;" class="right">
+	<!-- <a class="btn btn-small btn-info btn-print" href="#"><i class="icon icon-white icon-print no-print"></i> <span class="hidden-phone">Imprimir</span></a> -->
+	<a class="btn btn-small btn-success pop-nav" href="<?php echo Cupcake::url(); ?>app/compra_pedido.php?per=138"><i class="icon icon-white icon-add"></i> <span class="hidden-phone">Inserir</span></a>
+</span>
+<?php
+Cupcake::showComponent("compras.BuscaCompras");
+
+extract(Cupcake::$vars);
+if(!count($_GET) && !count(Cupcake::$params)) { ?>
+<div class="row-fluid">
+	<div class="span12">
+		<div class="well center">
+			<span class="icon32 icon-blue icon-search"></span>
+			<h2 class="blue">Faça uma busca no formulário acima,</h2><h3 class="blue">para facilitar o seu trabalho :)</h3>
+		</div>
+	</div>
+</div>
+<?php } else { ?>
+
+<div class="row-fluid sortable">
+	<div class="box span12" <?php if(@$print) echo 'style="border:none;-webkit-border-radius: 0px;-webkit-box-shadow: 0 0 0px;margin:0px"'; ?>>
+		<div class="box-header well no-print" data-original-title>
+			<h2 style="margin-right: 10px;">Compras</h2>
+			<!-- <span class="label label-default">L10&nbsp;<span style="float: inherit;font-size: inherit;" class="close">&nbsp;&nbsp;X</span></span> -->
+			<div class="box-icon">
+<!-- 				<a href="#" class="btn btn-setting btn-round"><i class="icon-cog"></i></a> -->
+<!-- 				<a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a> -->
+			</div>
+		</div>
+
+		<div class="box-content">
+			<ul class="nav nav-tabs no-print" id="myTab">
+				<li class="active"><a class="cupcake-tab-navigation" href="#pedidos-compra"><i class="icon-folder-open"></i> Pedidos</a></li>
+				<li><a class="cupcake-tab-navigation" href="#fornecedores"><i class="icon-briefcase"></i> Fornecedores</a></li>
+				<li><a class="cupcake-tab-navigation" href="#lojas"><i class="icon-home"></i> Lojas</a></li>
+				<li><a id="li-departamentos" class="cupcake-tab-navigation" href="#departamentos"><i class="icon-tags"></i> Departamentos</a></li>
+				<li><a class="cupcake-tab-navigation" href="#compradores"><i class="icon-user"></i> Compradores</a></li>
+				<li><a class="cupcake-tab-navigation" href="#meses"><i class="icon-calendar"></i> Meses</a></li>
+			</ul>
+			<div id="myTabContent" class="tab-content">
+				<div class="cupcake-tab-pane tab-pane active" id="pedidos-compra">
+				<?php if(!$CupcakeTab || $CupcakeTab == "#pedidos-compra") {
+					Cupcake::showComponent("compras.listaCompras");
+				} ?>
+				</div>
+				<div class="cupcake-tab-pane tab-pane" id="fornecedores">
+				<?php if($CupcakeTab == "#fornecedores") {
+				    Cupcake::showComponent("compras.listaComprasPorFornecedores");
+				} ?>
+				</div>
+				<div class="cupcake-tab-pane tab-pane" id="lojas">
+				<?php if($CupcakeTab == "#lojas") {
+	 				Cupcake::showComponent("compras.listaComprasPorLojas");
+				} ?>
+				</div>
+				<div class="cupcake-tab-pane tab-pane" id="departamentos">
+				<?php if($CupcakeTab == "#departamentos") {
+				    Cupcake::showComponent("compras.listaComprasPorDepartamento");
+				} ?>
+				</div>
+				<div class="cupcake-tab-pane tab-pane" id="compradores">
+				<?php if($CupcakeTab == "#compradores") {
+					Cupcake::showComponent("compras.listaComprasPorCompradores");
+				} ?>
+				</div>
+				<div class="cupcake-tab-pane tab-pane" id="meses">
+				<?php if($CupcakeTab == "#meses") {
+					Cupcake::showComponent("compras.listaComprasPorMeses");
+				} ?>
+				</div>
+			</div>
+
+		</div>
+	</div><!--/span-->
+</div><!--/row-->
+
+<?php } ?>

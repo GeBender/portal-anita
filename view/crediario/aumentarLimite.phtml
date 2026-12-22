@@ -1,0 +1,51 @@
+<?php
+$migalhas = array("Cartão" => "crediario", (isset($cliente) === true) ? ucwords(strtolower($cliente['nome'])) : 'Aumentar Limite' => '#');
+require_once 'view/components/migalhas.phtml'; ?>
+
+<div class="row-fluid">
+    <div class="box span12">
+    	<div class="box-header well">
+    		<h2 style="min-width: 150px;"><i class="icon-search"></i> Aumentar Limite</h2>
+    	</div>
+
+        <div class="box-content">
+    	   <form class="form-horizontal" method="get" id="form-busca-para-credito" action="<?php echo Cupcake::here(); ?>">
+           <fieldset>
+           <div class="control-group" id="group-cpf">
+				<div class="controls center">
+				    <div class="input-prepend input-append">
+					   <span style="padding: 8px; padding-top: 9px;" class="add-on">CPF</span><input name="cpf" required="required" style="height:27px;font-size: 17px;" placeholder="___.___.___-__" value="<?php echo isset($cpf) ? NoInjection::xss($cpf) : false; ?>" class="input focused" id="busca-cpf" type="text"><span id="btn-busca-para-credito" class="btn btn-large btn-info">Buscar</span>
+				    </div>
+					<?php if($_GET["cpf"]) { ?>
+					<div class="box-content">
+						<?php if($nome) { ?><h3><?php echo utf8_decode($nome); ?></h3><?php } ?>
+						<?php if($cartao) { ?><h4><?php echo utf8_decode($cartao); ?></h4><br><br><?php } ?>
+
+						<h3><?php echo utf8_decode($resultado); ?></h3>
+						<h4><?php echo utf8_decode($mensagem); ?></h4>
+						<h4><?php echo utf8_decode($regra); ?></h4><br><br>
+
+						<?php if($percentual) { ?><h3>Percentual aplicado: <?php echo utf8_decode($percentual); ?>%</h3><?php } ?>
+						<?php if($novo) { ?><h3>Novo limite: R$ <?php echo number_format($novo, 2, ',', '.'); ?></h3><?php } ?>
+					</div>
+					<?php } ?>
+				</div>
+
+
+			</div>
+			</fieldset>
+			</form>
+    	</div>
+    </div>
+</div>
+
+<script>
+	$(document).ready(function() {
+		$('#busca-cpf').focus();
+		$('#busca-cpf').select();
+
+		$('#btn-busca-para-credito').click(function() {
+			$('#form-busca-para-credito').submit();
+		});
+	});
+</script>

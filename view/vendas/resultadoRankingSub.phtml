@@ -1,0 +1,107 @@
+<?php
+$migalhas = array(
+        'Resultado do ranking de Sub-gerentes' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+
+$ordenado = 'icon-black icon-arrowthick-s';
+$ordenar = 'icon-carat-1-s';
+?>
+
+<div class="row-fluid center" style="margin-bottom: 15px;">
+    <div class="span4">
+        <a class="btn btn-small btn-info left" href="?mes=<?php echo $mesAnterior; ?>&ano=<?php echo $anoAnterior; ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo $meses[$mesAnterior]; ?> <?php echo $anoAnterior; ?></a>
+    </div>
+    <div class="span4">
+        <span class="center"><h3 style="margin-bottom: 10px;">Resultado do ranking de sub-gerentes <small> / <?php echo $mesAno; ?></small></h3></span>
+    </div>
+    <div class="span4">
+        <a class="btn btn-small btn-info right" href="?mes=<?php echo $proximoMes ?>&ano=<?php echo $proximoAno?>"><?php echo $meses[$proximoMes]; ?> <?php echo $proximoAno; ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+    </div>
+</div>
+
+<div class="box" style="display: inline-table;width: 100%;margin-top: 30px;">
+    <div class="box-content" style="margin-top:-45px;">
+
+    <ul class="nav nav-tabs">
+<!--       <li <?php if ($grupo === '0') { ?>class="active"<?php } ?>><a href="<?php echo Cupcake::url(); ?>vendas/resultado-ranking-sub/0/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Todas</a></li> -->
+       <li <?php if ($grupo === '1,5') { ?>class="active"<?php } ?>><a href="<?php echo Cupcake::url(); ?>vendas/resultado-ranking-sub/1,5/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Anita Shoes</a></li>
+       <li <?php if ($grupo === '2,6') { ?>class="active"<?php } ?>><a href="<?php echo Cupcake::url(); ?>vendas/resultado-ranking-sub/2,6/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Stilo A</a></li>
+       <li <?php if ($grupo === '3') { ?>class="active"<?php } ?>><a href="<?php echo Cupcake::url(); ?>vendas/resultado-ranking-sub/3/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">E-commerce</a></li>
+    </ul>
+
+        <table id="table-ranking" class="table table-ranking table-bordered" style="border: none; margin-top: 15px;">
+            <thead>
+                <tr style="background-color:#EBEBEB;">
+                    <th style="text-align: center;">Loja</th>
+                    <th style="text-align: center;">Salário base</th>
+                    <th style="text-align: center;">Adic. Confiaça</th>
+                    <th style="text-align: center;">Ranking</th>
+                <?php foreach ($metasTipo as $k => $metaTipo) {
+                    if ($metaTipo['tipo'] !== 'configuracao') { ?>
+                    <th nowrap="nowrap" style="text-align: center;"><?php echo $metaTipo['nome']; ?></th>
+                <?php   }
+                    } ?>
+                    <th nowrap="nowrap" style="text-align: center;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php
+            $i = 0;
+            $bonusPosicao = array(1 => 20, 2 => 10, 3 => 5);
+            foreach($lojas as $loja) {
+                if (in_array($loja['saci_id'], $lojasDiretoria) === false && key_exists($loja['saci_id'], $lojasSub) === true) {
+                    $i++;
+                    $salarioTotal = @$salarios[$loja['saci_id']];
+                    $confianca = ((@$salarios[$loja['saci_id']] * 40) / 100);
+                    $salarioTotal += $confianca; ?>
+                <tr>
+                    <td style="vertical-align: middle; text-align: center;" ><b><font class="clear"><span style="clear: both;"><?php echo $loja['emp_sigla']; ?></span></b></td>
+                    <td style="text-align: center; ">R$ <?php echo number_format(@$salarios[$loja['saci_id']], 2, ',', '.'); ?></td>
+                    <td style="text-align: center; "><i class="icon-thumbs-up"></i> + 40,00%<br/>R$ <?php echo number_format( $confianca, 2, ',', '.'); ?></td>
+                    <td style="text-align: center; "><?php if (isset($bonusPosicao[$i]) === true) { $salarioTotal += (@$salarios[$loja['saci_id']] * ($bonusPosicao[$i]/100)); ?><i class="icon-thumbs-up"></i> <?php echo $i; ?>º lugar:<br/>+ <?php echo number_format($bonusPosicao[$i], 0, ',', '.'); ?>% (R$ <?php     echo number_format((@$salarios[$loja['saci_id']] * ($bonusPosicao[$i]/100)), 2 , ',', '.') . ')'; } ?></td>
+
+                <?php foreach ($metasTipo as $k => $metaTipo) {
+                        $ok = false;
+                        $bonus = 0;
+                        if ($metaTipo['tipo'] !== 'configuracao') {
+                            if ($loja[$metaTipo['id']]['proporcao'] < 0 ) {
+                                $ok = ($metaTipo['direcao'] === 'DESC') ? false : true;
+                            } elseif ($loja[$metaTipo['id']]['proporcao'] > 0) {
+                                $ok = ($metaTipo['direcao'] === 'DESC') ? true : false;
+                            }
+
+                            if ($metaTipo['id'] === '1' && $loja[$metaTipo['id']]['proporcao'] >= 10) {
+                                $supermeta = true;
+                                $bonusSM = ((@$salarios[$loja['saci_id']] * 10) / 100);
+                                $salarioTotal += $bonusSM;
+                            } else {
+                                $supermeta = false;
+                            }
+
+                            if($ok === true) {
+                                $bonus = ((@$salarios[$loja['saci_id']] * $metaTipo['label_sub']) / 100);
+                                $salarioTotal += $bonus;
+                            } ?>
+                        <td nowrap="nowrap" style="text-align: center;">
+                            <?php if ($ok === true ) { ?><i class="icon-thumbs-up"></i> + <?php if ($metaTipo['remuneracao_tipo'] === 'absoluta') echo 'R$ '; echo number_format($metaTipo['label_sub'], 2, ',', '.'); if ($metaTipo['remuneracao_tipo'] === 'proporcional') echo '%'; ?><?php } if ($bonus > 0) { ?><br/>(R$ <?php echo number_format($bonus, 2, ',', '.');?>)<?php  } ?>
+                            <?php if ($supermeta === true) { ?><br><span data-rel="tooltip" title="Supermeta de venda alacançada" class="icon-star"></span>+ 10% (R$ <?php echo number_format($bonusSM, 2, ',', '.'); ?>) <?php } ?>
+                        </td>
+
+                <?php   }
+                    } ?>
+                    <td style="text-align: center"><b>R$ <?php echo number_format($salarioTotal, 2, ',', '.'); ?></b></td>
+                </tr>
+        <?php
+                }
+            } ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row=row-fluid" style="padding: 25px;">
+    <div class="span12 right">
+    <a class="btn btn-large btn-success" href="?exportar=1&mes=<?php echo $mes; ?>&ano=<?php echo $ano; ?>"> <i class="fa fa-file-excel-o"></i> Exportar</a>
+    </div>
+</div>

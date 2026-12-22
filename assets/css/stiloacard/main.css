@@ -1,0 +1,321 @@
+.height-100 {
+  height: 100%;
+}
+
+.master-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.meta2 {
+  font-size: 1.3rem;
+  color: #2a2f2a;
+  margin-top: 70px;
+  margin-bottom: 70px;
+  padding: 10px 50px;
+}
+
+.login-container {
+  background: url("/assets/images/stiloacard/bg-2.png");
+  background-repeat: repeat;
+  position: relative;
+  font-family: "Inter", sans-serif;
+  width: 100%;
+  height: 470px;
+}
+.login-container .img {
+  width: 100%;
+  height: 470px;
+}
+@media (max-width: 768px) {
+  .login-container .img {
+    display: none;
+  }
+}
+.login-container .img img {
+  width: 100%;
+  height: 470px;
+}
+.login-container .container-fields {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 768px) {
+  .login-container .container-fields {
+    position: static;
+  }
+}
+.login-container .container-fields .logo {
+  width: 200px;
+  margin-top: 22px;
+}
+@media (max-width: 768px) {
+  .login-container .container-fields .logo {
+    width: 260px;
+  }
+}
+.login-container .container-fields .logo img {
+  max-width: 100%;
+  height: auto;
+}
+.login-container .container-fields .line-login {
+  display: flex;
+  justify-content: flex-end;
+  height: 100%;
+}
+@media (max-width: 768px) {
+  .login-container .container-fields .line-login {
+    padding: 15px;
+    justify-content: center;
+  }
+}
+.login-container .container-fields .line-login .title {
+  font-size: 1.5rem;
+}
+@media (max-width: 768px) {
+  .login-container .container-fields .line-login .title {
+    font-size: 1.2rem;
+  }
+}
+.login-container .container-fields .line-login .subtitle {
+  color: #2a2f2a;
+  font-weight: 900;
+  font-size: 2.5rem;
+}
+@media (max-width: 768px) {
+  .login-container .container-fields .line-login .subtitle {
+    font-size: 1.8rem;
+  }
+}
+.login-container .container-fields .wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.login-container .container-fields .wrapper input::placeholder {
+  text-align: center;
+}
+.login-container .container-fields .wrapper .field,
+.login-container .container-fields .wrapper .button {
+  margin-top: 22px;
+  width: 100%;
+  outline: none;
+  border: none;
+  font-weight: 500;
+}
+.login-container .container-fields .wrapper .button {
+  color: #fff;
+  padding: 8px;
+  border-radius: 5px;
+  background-image: linear-gradient(to right, #fd644f 41%, #f48232 60%, #f18e27 80%);
+}
+
+.pg-retorno.container-fields {
+  position: static !important;
+}
+.pg-retorno.container-fields .logo {
+  margin-top: 0;
+  margin-bottom: 22px;
+}
+.pg-retorno.container-fields .wrapper {
+  align-items: flex-start !important;
+  padding: 15px 0;
+}
+.pg-retorno.container-fields .wrapper .title,
+.pg-retorno.container-fields .wrapper .subtitle {
+  text-align: start !important;
+}
+.pg-retorno.container-fields .img {
+  width: 100%;
+}
+.pg-retorno.container-fields .img img {
+  width: 100%;
+}
+.pg-retorno.container-fields .research-cpf, .research-cpf {
+  background-color: #1986cc;
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 5px;
+  font-size: 1.7rem;
+  text-transform: uppercase;
+  margin-top: 30px;
+  text-decoration: none;
+}
+@media (max-width: 768px) {
+  .pg-retorno.container-fields .research-cpf, .research-cpf {
+    font-size: 1.4rem;
+  }
+}
+
+.pg-pagamento {
+  padding-top: 42px;
+  padding-bottom: 32px;
+  background-color: #e4e1e0;
+  min-height: 100vh;
+}
+.pg-pagamento .receipt-container {
+  display: flex;
+  justify-content: center;
+}
+.pg-pagamento .receipt-container .wrapper {
+  background-image: url("/assets/images/stiloacard/bg-recibo.png");
+  background-repeat: no-repeat;
+  height: 100%;
+  background-position: top;
+  background-size: 100% 100%;
+  padding-top: 62px;
+  padding-bottom: 62px;
+  /*border-bottom: 6px dashed #fcfbfa;*/
+}
+.pg-pagamento .receipt-container .wrapper .logo {
+  margin: 0 auto;
+  max-width: 200px;
+}
+.pg-pagamento .receipt-container .wrapper .logo img {
+  max-width: 100%;
+  height: auto;
+}
+.pg-pagamento .receipt-container .wrapper .client,
+.pg-pagamento .receipt-container .wrapper .values {
+  font-family: "Inter", sans-serif;
+  text-align: center;
+}
+.pg-pagamento .receipt-container .wrapper .client .meta,
+.pg-pagamento .receipt-container .wrapper .values .meta {
+  font-size: 1.3rem;
+  color: #2a2f2a;
+  text-transform: uppercase;
+  margin-top: 72px;
+}
+@media (max-width: 768px) {
+  .pg-pagamento .receipt-container .wrapper .client .meta,
+.pg-pagamento .receipt-container .wrapper .values .meta {
+    font-size: 0.9rem;
+  }
+}
+.pg-pagamento .receipt-container .wrapper .client .name,
+.pg-pagamento .receipt-container .wrapper .values .name {
+  color: #2a2f2a;
+  font-weight: 900;
+  font-size: 2.5rem;
+}
+
+@media (max-width: 768px) {
+  .pg-pagamento .receipt-container .wrapper .client .name,
+.pg-pagamento .receipt-container .wrapper .values .name {
+    font-size: 1.5rem;
+  }
+}
+.pg-pagamento .receipt-container .wrapper .values {
+  display: flex;
+  width: 100%;
+}
+.pg-pagamento .receipt-container .wrapper .values .cols {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+}
+.pg-pagamento .receipt-container .wrapper .code-container {
+  max-width: 100%;
+  text-align: center;
+}
+.pg-pagamento .receipt-container .wrapper .code-container .number-code {
+  font-family: "Inter", sans-serif;
+  color: #2a2f2a;
+  margin: 52px 0 22px 0;
+}
+.pg-pagamento .receipt-container .wrapper .code-container .code {
+  margin-bottom: 32px;
+}
+.pg-pagamento .receipt-container .wrapper .code-container .code img {
+  max-width: 90%;
+}
+.pg-pagamento .receipt-container .wrapper .actions {
+  display: flex;
+  width: 100%;
+}
+.pg-pagamento .receipt-container .wrapper .actions .cols {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+}
+.pg-pagamento .receipt-container .wrapper .actions .cols img {
+  margin-right: 32px;
+}
+@media (max-width: 768px) {
+  .pg-pagamento .receipt-container .wrapper .actions .cols img {
+    width: 45px;
+  }
+}
+.pg-pagamento .receipt-container .wrapper .actions .cols span {
+  font-family: "Inter", sans-serif;
+  color: #2a2f2a;
+  font-weight: 900;
+  font-size: 1.8em;
+  /*@media (max-width: 768px) {
+    & {
+      font-size: 1.3em;
+    }
+  }*/
+}
+@media (max-width: 992px) {
+  .pg-pagamento .receipt-container .wrapper .actions .cols span {
+    font-size: 1.3em;
+  }
+}
+
+/*# sourceMappingURL=main.css.map */
+
+.hide {
+  display: none !important;
+}
+
+.print-text {
+  padding: 2rem;
+  margin-left: 2rem;
+  margin-right: 2rem;
+  margin-top: 2rem;
+  border: solid 1px #000000;
+  text-align: left !important;
+}
+
+@media print
+{    
+  .pg-pagamento .receipt-container .wrapper  {
+    padding-top: 0px !important;
+    padding-bottom: 0px !important;
+  }
+  .container {
+      max-width: 100%;
+      width: 100%;
+      padding-left: 0px;
+      padding-right: 0px;
+      margin-left: 0px;
+      margin-right: 0px;
+  }
+
+  
+    .no-print, .no-print *
+    {
+        display: none !important;
+    }
+
+    .print-flex, .print-flex *
+    {
+        display: flex !important;
+    }
+
+    .print, .print *
+    {
+        display: block !important;
+    }
+}

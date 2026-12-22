@@ -1,0 +1,18 @@
+<div class="no-print">
+	<ul class="breadcrumb">
+		<li>
+			<a href="index.php">Início!</a>
+		</li>
+<?php 	if(count($migalhas)) {
+			$i = 1;
+			foreach($migalhas as $migalha => $link) { ?>
+				<li><a href="<?php echo ($link != "#") ? Cupcake::url(). $link : "#"; ?>"><?php echo $migalha; ?></a>
+<?php			if($i < count($migalhas)) { ?>
+
+<?php 				$i++;
+				} ?>
+				</li>
+<?php 		}
+		} ?>
+	</ul>
+</div>

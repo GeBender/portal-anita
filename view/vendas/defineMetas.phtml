@@ -1,0 +1,107 @@
+<?php
+$migalhas = array(
+        $titulo => '#'
+);
+require_once 'view/components/migalhas.phtml';
+
+$ordenado = 'icon-black icon-arrowthick-s';
+$ordenar = 'icon-carat-1-s';
+
+?>
+
+<div class="row-fluid center" style="margin-bottom: 15px;">
+    <div class="span4">
+        <a class="btn btn-small btn-info left" href="?mes=<?php echo $mesAnterior; ?>&ano=<?php echo $anoAnterior; ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo $meses[$mesAnterior]; ?> <?php echo $anoAnterior; ?></a>
+    </div>
+    <div class="span4">
+        <span class="center"><h3 style="margin-bottom: 10px;"><?php echo $titulo; ?> <small> / <?php echo $mesAno; ?></small></h3></span>
+    </div>
+    <div class="span4">
+        <a class="btn btn-small btn-info right" href="?mes=<?php echo $proximoMes ?>&ano=<?php echo $proximoAno?>"><?php echo $meses[$proximoMes]; ?> <?php echo $proximoAno; ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+    </div>
+</div>
+
+<div class="row-fluid">
+	<div class="span12">
+
+	<form class="form-horizontal ajax-form" method="post" action="<? echo Cupcake::url(); ?>vendas/salva-metas">
+	<fieldset>
+	<input type="hidden" name="mes" value="<?php echo $mes; ?>">
+	<input type="hidden" name="ano" value="<?php echo $ano; ?>">
+
+        <table id="table-ranking" class="table table-ranking table-bordered" style="border: none;">
+            <thead>
+                <tr style="background-color:#EBEBEB;">
+                    <th style="border-top: solid 1px; border-left: solid 1px;text-align: center;">Loja</th>
+                    <th nowrap="nowrap" style="border-top: solid 1px; border-right: solid 1px; text-align: center;">Dias de venda</th>
+                <?php foreach ($metasTipo as $k => $metaTipo) { ?>
+                    <th nowrap="nowrap" style="border-top: solid 1px; <?php if(($k + 1) === count($metasTipo)) { ?>border-right: solid 1px;<?php } ?> text-align: center;"><?php echo $metaTipo['nome']; ?></th>
+                <?php } ?>
+                </tr>
+            </thead>
+            <tbody>
+            <?php
+            $i = 0;
+            $j = 0;
+            $mask = array();
+            foreach($lojas as $loja) {
+				$j++; ?>
+                <tr>
+                    <td style="background-color:#EBEBEB; border-left: solid 1px;vertical-align: middle; text-align: center;" ><b><font class="clear"><span style="clear: both;"><?php echo $loja['emp_sigla']; ?></span></b></td>
+                    <td style="border-right:solid 1px border-left: solid 1px; text-align: center; font-size: 10px;vertical-align: middle;">
+                        <input class="autoselect" name="diasDeVenda[<?php echo $loja['saci_id']; ?>]" type="number" style="width: 50px;" value="<?php echo @$loja['diasDeVenda']; ?>">
+                    </td>
+                <?php
+                $contaMeta = 0;
+                foreach ($metasTipo as $k => $metaTipo) {
+					$contaMeta++;
+                    if (@$loja[$metaTipo['id']]['meta'] !== 0) {
+                        $metaValue = number_format(@$loja[$metaTipo['id']]['meta'], $metaTipo['float'], ',', '.');
+                    } else {
+                        $metaValue = number_format($loja['metasPadrao'][$metaTipo['id']], (int) $metaTipo['float'], ',', '.');
+                    }
+                    $i++;
+                    ($metaTipo['id'] === '2') ? $help = '<span class="icon icon-info right" data-rel="tooltip" title="Considerando <b>' . @$funcionarios[$loja['saci_id']] . '</b> colaboradores nesta loja."></span>' : $help = false; ?>
+                    <td style="<?php if(($k + 1) === count($metasTipo)) { echo 'border-right:solid 1px'; ?>;<?php } ?>border-left: solid 1px; text-align: center; font-size: 10px;"><span data-rel="tooltip" title="<?php echo $metaTipo['nome'] ?> - <?php echo $loja['emp_sigla']; ?>" class="icon icon-triangle-s left"></span>
+                        <div class="input-prepend input-append">
+                            <?php $tab = ($contaMeta>1) ? ((count($lojas)*($contaMeta-1))+1+($j-1)) : $j; ?>
+                            <?php if ($metaTipo['float'] === '2' && $metaTipo['tipo'] === 'absoluta') { ?><span class="add-on">R$</span><?php } ?><input class="autoselect" tabindex="<?php echo $tab; ?>" name="metas[<?php echo $loja['saci_id']; ?>][<?php echo $metaTipo['id'] ?>]" id="meta<?php echo $i;?>" type="<?php echo ($metaTipo['float'] === '0') ? 'number' : 'text'; ?>" style="width: <?php  if ($metaTipo['tipo'] === 'absoluta') echo '75'; else echo '50'; ?>px;" value="<?php echo $metaValue; ?>"><?php if ($metaTipo['tipo'] === 'proporcional') { ?><span class="add-on">%</span><?php } ?>
+                        </div>
+                    </td>
+                	<?php
+                		if ($metaTipo['float'] !== '0') {
+                            $mask[$i] = true;
+                        }
+                    } ?>
+
+                </tr>
+        <?php       } ?>
+                <tr>
+                    <td colspan="23" style="border-bottom: solid 1px;border-right: solid 1px;border-left: solid 1px;background: #BBBBBB; height: 0px;"></td>
+                </tr>
+            </tbody>
+        </table>
+
+      <div class="form-actions" style="text-align: center;">
+		<button type="submit" class="btn-large btn-info load-modal"><i class="icon icon-white icon-check"></i> <?php echo $salvar; ?></button>
+		<button class="btn">Cancelar</button>
+	  </div>
+
+    </fieldset>
+    </form>
+
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+//    	$('.autoselect').onblur().select();
+    <?php
+    for($j=1; $j<=$i; $j++)
+    {
+        if (isset($mask[$j]) ===  true) { ?>
+        $('#meta<?php echo $j; ?>').maskMoney({symbol:"",decimal:",",thousands:"."});
+    <?php }
+        } ?>
+	});
+</script>
+

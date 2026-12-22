@@ -1,0 +1,95 @@
+<?php
+$migalhas = array(
+        'Ranking' => 'vendas',
+        'Seguros' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid center">
+
+    <div class="span12" id="main-span">
+        <legend style="text-align: left;">Relatório de Seguros<span class="btn btn-default right no-print" id="btn-print-span"><i class="fa fa-print"></i> Imprimir</span></legend>
+        <div class="box-content box-nav-tab">
+            <ul class="nav nav-tabs">
+                <li><a class="no-print" href="<?php echo Cupcake::url(); ?>vendas/consultar-seguro?loja=<?php echo $rankingMes->getLojaId(); ?>&mes=<?php echo $rankingMes->getMesAnterior(); ?>&ano=<?php echo $rankingMes->getAnoDoMesAnterior(); ?>">
+                    <i class="icon icon-arrowthick-w"></i> <?php echo $rankingMes->getMesAnteriorAbreviado() . ' / ' . $rankingMes->getAnoDoMesAnterior(); ?>
+                </a></li>
+                <li class="active"><a href="#"><?php echo $rankingMes->getMesAbreviado() . ' / ' . $rankingMes->getAno(); ?></a></li>
+                <li><a href="<?php echo Cupcake::url(); ?>vendas/consultar-seguro?loja=<?php echo $rankingMes->getLojaId(); ?>&mes=<?php echo $rankingMes->getProximoMes(); ?>&ano=<?php echo $rankingMes->getAnoDoProximoMes(); ?>">
+                    <?php echo $rankingMes->getProximoMesAbreviado() . ' / ' . $rankingMes->getAnoDoProximoMes(); ?> <i class="icon icon-arrowthick-e"></i>
+                </a></li>
+                <li class="pull-right"><span class="btn no-print" style="margin-top: -8px;" id="btn-search"><i class="fa fa-search"></i></span></li>
+                <li class="pull-right"><select id="select-loja" style="margin-bottom: -2px; margin-top: -10px; height: 18px; border-radius: 4px;" class="">
+                    <option value="">Loja</option>
+                    <?php foreach ($lojas as $k => $loja) { ?>
+                        <option <?php if($rankingMes->getLojaId() == $k) echo "selected"; ?> value="<?php echo $k; ?>"><?php echo $loja; ?>
+                    <?php } ?>
+                </select></li>
+                <li class="pull-right">ao dia: <input id="input-dia-fim" value="<?php echo $diaFim; ?>" type="number" min="1" max="<?php echo $maxDia; ?>" id="input-day-ini" style="margin-bottom: -2px; margin-top: -10px; margin-right: 10px; width: 35px;"></li>
+                <li class="pull-right">Do dia: <input id="input-dia-ini" value="<?php echo $diaIni; ?>" type="number" min="1" max="<?php echo $maxDia; ?>" id="input-date2" style="margin-bottom: -2px; margin-top: -10px; margin-right: 10px; width: 35px;"></li>
+            </ul>
+        </div>
+        <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+                <?php if (count($seguros) > 0) { ?>
+                <table class="table table-bordered table-planejamento-anual">
+                    <thead>
+                    </thead>
+                        <th>Emissão</th>
+                        <th>Sub-produto</th>
+                        <th>Proposta</th>
+                        <th>CPF</th>
+                        <th>Cliente</th>
+                        <th>Loja</th>
+                        <th>Vendedor</th>
+                    <tbody>
+                    </tbody>
+                        <?php foreach ($seguros as $doDia) {
+                                foreach ($doDia as $seguro) { ?>
+                                <tr>
+                                    <td><?php echo substr($seguro[2], 6).'/'.substr($seguro[2], 4, 2).'/'.substr($seguro[2], 0, 4); ?></td>
+                                    <td><?php echo $seguro[4]; ?></td>
+                                    <td><?php echo $seguro[5]; ?></td>
+                                    <td><?php echo $seguro[6][0].$seguro[6][1].$seguro[6][2].'.'.$seguro[6][3].$seguro[6][4].$seguro[6][5].'.'.$seguro[6][6].$seguro[6][7].$seguro[6][8].'-'.$seguro[6][9].$seguro[6][10]; ?></td>
+                                    <td><?php echo $seguro[7]; ?></td>
+                                    <td><?php echo $seguro[0]; ?></td>
+                                    <td><?php echo $seguro[1]; ?></td>
+                                </tr>
+                        <?php       }
+                                }
+                        } else { ?>
+                            <tr><td colspan="7">
+                                <div class="alert alert-error">
+                                    <h3 style="text-align: center;">Faça uma busca válida <small>utilizando os campos acima para listar os seguros</small></h3>
+                                </div>
+                            </td></tr>
+                </table>
+                <?php } ?>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateFilter() {
+        window.location.href = '<?php echo Cupcake::url(); ?>vendas/consultar-seguro?mes=<?php echo $rankingMes->getMes(); ?>&ano=<?php echo $rankingMes->getAno(); ?>&loja='+$('#select-loja').val()+'&diaIni='+$('#input-dia-ini').val()+'&diaFim='+$('#input-dia-fim').val();    
+    }
+    $(document).ready(function() {
+        $('#select-loja').change(function() {
+            updateFilter();
+        });
+        $('#input-dia-ini').change(function() {
+            updateFilter();
+        });
+        $('#input-dia-fim').change(function() {
+            updateFilter();
+        });
+        $('#btn-search').change(function() {
+            updateFilter();
+        });
+        $('#btn-print-span').click(function() {
+            printDiv('main-span','<?php echo Cupcake::url(); ?>');
+        });
+    });
+</script>

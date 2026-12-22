@@ -1,0 +1,62 @@
+Loja;Salário base;Adic. Confiança;<?php 
+foreach ($metasTipo as $k => $metaTipo) {
+    if ($metaTipo['tipo'] !== 'configuracao') {
+        echo $metaTipo['nome'] . ";";
+    }
+}
+echo "Total\n";
+$i = 0;
+$bonusPosicao = array(1 => 20, 2 => 10, 3 => 5);
+foreach($lojas as $loja) {
+    if (in_array($loja['saci_id'], $lojasDiretoria) === false && key_exists($loja['saci_id'], $lojasSub) === true) {
+        $i++;
+        $salarioTotal = @$salarios[$loja['saci_id']];
+        $confianca = ((@$salarios[$loja['saci_id']] * 40) / 100);
+        $salarioTotal += $confianca;
+        echo $loja['emp_sigla'] . ";";
+        echo "R$ ".number_format(@$salarios[$loja['saci_id']], 2, ',', '.').";";
+        echo "| OK | + 40,00% | R$ " . number_format( $confianca, 2, ',', '.') . ";";
+        foreach ($metasTipo as $k => $metaTipo) {
+            $ok = false;
+            $bonus = 0;
+            if ($metaTipo['tipo'] !== 'configuracao') {
+                if ($loja[$metaTipo['id']]['proporcao'] < 0 ) {
+                    $ok = ($metaTipo['direcao'] === 'DESC') ? false : true;
+                } elseif ($loja[$metaTipo['id']]['proporcao'] > 0) {
+                    $ok = ($metaTipo['direcao'] === 'DESC') ? true : false;
+                }
+
+                if ($metaTipo['id'] === '1' && $loja[$metaTipo['id']]['proporcao'] >= 10) {
+                    $supermeta = true;
+                    $bonusSM = ((@$salarios[$loja['saci_id']] * 10) / 100);
+                    $salarioTotal += $bonusSM;
+                } else {
+                    $supermeta = false;
+                }
+
+                if($ok === true) {
+                    $bonus = ((@$salarios[$loja['saci_id']] * $metaTipo['label_sub']) / 100);
+                    $salarioTotal += $bonus;
+                }
+                if ($ok === true ) {
+                    echo "| OK | ";
+                    if ($metaTipo['remuneracao_tipo'] === 'absoluta') {
+                        echo 'R$ ';
+                    }
+                    echo number_format($metaTipo['label_sub'], 2, ',', '.');
+                    if ($metaTipo['remuneracao_tipo'] === 'proporcional') {
+                        echo '%';
+                    }  
+                }
+                if ($bonus > 0) { 
+                    echo " | (R$ ".number_format($bonus, 2, ',', '.') . ")";
+                }
+                if ($supermeta === true) {
+                    echo " | \o/ + 10% (R$ " . number_format($bonusSM, 2, ',', '.') . ")";
+                }
+                echo ";";
+            }
+        }
+        echo "R$ " . number_format($salarioTotal, 2, ',', '.') . "\n";
+    }
+}

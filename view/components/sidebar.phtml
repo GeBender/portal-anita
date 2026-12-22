@@ -1,0 +1,29 @@
+<?php
+if(!Cupcake::get('no_visible_elements')) { ?>
+	<!-- left menu starts -->
+
+	<div class="main-menu-span main-menu-aberto no-print">
+
+		<div class="well nav-collapse sidebar-nav">
+		<i class="icon32 icon-blue icon-carat-1-w right fecha-menu"></i>
+<?php 	foreach($menu as $grupo => $itens) {
+			if(Auth::check("menu".$grupo)) { ?>
+		<ul class="nav nav-tabs nav-stacked main-menu">
+				<li class="nav-header hidden-tablet"><?php echo $grupo ?></li>
+<?php 			foreach($itens as $item => $attrs) { ?>
+					<li>
+					   <a <?php if (@$attrs["target"]) { ?>target="<?php echo $attrs["target"]; ?>"<?php } ?> class="nav-a <?php echo @$attrs["class"]; ?> link-menu" <?php echo @$attrs["extra"]; ?> href="<?php echo $attrs["link"]; ?>">
+					       <i style="margin-right:3px;" class="block-left <?php echo $attrs["icon"]; ?>"></i><span class="hidden-tablet"> <?php echo $item; ?></span>
+					   </a>
+				    </li>
+<?php			} ?>
+		</ul>
+<?php 		}
+		} ?>
+		</div><!--/.well -->
+	</div><!--/span-->
+	<!-- left menu ends -->
+
+	<!-- <div id="content" class="span10"> -->
+	<!-- content starts -->
+<?php } ?>

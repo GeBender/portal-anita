@@ -1,0 +1,204 @@
+<?php
+$migalhas = array('Movimentação de produtos' => '#', 'Pedido '.Cupcake::$params[0] => '#');
+require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid sortable no-print">
+    <div class="box span12">
+        <div class="span">
+            <div class="box-content">
+                <div class="left" style="margin-top: 17px; margin-left: 5px; margin-bottom: 15px; font-weight: normal;">
+    				Pedido nº <b><?php echo Cupcake::$params[0]; ?></b><br>
+    				Data da compra: <b>12/12/1212</b><br/>
+    				Data da entrega: <b>12/12/1212</b>
+                </div>
+    			<div class="right" style="margin-top: 17px; margin-right: 5px; margin-bottom: 15px; font-weight: normal;">
+    				Marca: <b>lagaa lagala</b><br/>
+    				Comprador: <b>lagaa lagala</b><br/>
+    				Lojas: <b>12, 12, 14</b>
+    			</div>
+    		</div>
+    	</div>
+
+		<div class="box-content">
+			<ul class="nav nav-tabs" id="myTab">
+				<li class="active"><a href="#loja-10">Loja 10</a></li>
+				<li><a href="#loja-11">Loja 11</a></li>
+				<li><a href="#loja-12">Loja 12</a></li>
+			</ul>
+
+			<div id="myTabContent" class="tab-content">
+				<div class="tab-pane active" id="loja-10">
+					<table class="table table-bordered ">
+                        <thead>
+                            <tr style="height: 40px;">
+                                <th>Intranet</th>
+        						<th>Saci</th>
+<!--         						<th>Valores</th> -->
+        						<th>Estoque</th>
+        						<th>Pedidos</th>
+        						<th>Últ. recebimento</th>
+        						<th>Transferências</th>
+        						<th>Movimentações</th>
+        					</tr>
+        				</thead>
+        				<tbody>
+        				    <tr style="height: 40px;" class="sdddd">
+        						<td>
+            						<div class="row-fluid">
+                                        <div class="left"><img src="http://192.168.100.2/portal/app/server/php/files/thumbnail/SAM_3346.JPG" style="width: 100px; margin-bottom: 0px !important; margin: 4px;" class="thumbnail"></div>
+                                        <div class="left listData" style="margin-top: 7px;" data-rel="edit-link-0">
+                                            Referência: <b>615150</b><br>
+                                            Cores: <b>601-gym red/ white</b><br>
+                                            Modelos: <b>tenis son of force</b><br>
+                                            Venda: <b>R$ 120,00</b><br/>
+        						            Fábrica: <b>R$ 60,00</b><br/>
+                                        </div>
+                                    </div>
+        						</td>
+        						<td>
+        						  Código <b>123456</b><br/>
+        						  Descrição: <b>TENIS FULANO DE TAL</b><br/>
+        						  Cor: <b>COLORI</b><br/>
+        						  Referência: <b>123456xyz</b><br/>
+        						  Venda: <b>R$ 120,00</b><br/>
+        						  Fábrica: <b>R$ 60,00</b><br/>
+        						</td>
+<!--         						<td> -->
+
+<!--         						</td> -->
+        						<td>5</td>
+        						<td>12</td>
+        						<td>
+        						  Data: <b>12/12/12</b><br/>
+        						  Qtd: <b>12</b><br/>
+        						</td>
+        						<td>3 => 12</td>
+        						<td>
+        						 <table class="table table-condensed">
+            						  <tr><td>04/15</td><td>0</td></tr>
+            						  <tr><td>03/15</td><td>1</td></tr>
+            						  <tr><td>02/15</td><td>3</td></tr>
+            						  <tr><td>01/15</td><td>0</td></tr>
+            						  <tr><td>12/14</td><td>2</td></tr>
+            						  <tr><td>11/14</td><td>2</td></tr>
+            						  <tr><td><b>Total</b></td><td><b>8</b></td></tr>
+        						  </table>
+        						</td>
+        					</tr>
+        				    <tr style="height: 40px;" class="sdddd">
+        						<td>
+            						<div class="row-fluid">
+                                        <div class="left"><img src="http://192.168.100.2/portal/app/server/php/files/thumbnail/SAM_3346.JPG" style="width: 100px; margin-bottom: 0px !important; margin: 4px;" class="thumbnail"></div>
+                                        <div class="left listData" style="margin-top: 7px;" data-rel="edit-link-0">
+                                            Referência: <b>615150</b><br>
+                                            Cores: <b>601-gym red/ white</b><br>
+                                            Modelos: <b>tenis son of force</b><br>
+                                            Venda: <b>R$ 120,00</b><br/>
+        						            Fábrica: <b>R$ 60,00</b><br/>
+                                        </div>
+                                    </div>
+        						</td>
+        						<td>
+        						  Código <b>123456</b><br/>
+        						  Descrição: <b>TENIS FULANO DE TAL</b><br/>
+        						  Cor: <b>COLORI</b><br/>
+        						  Referência: <b>123456xyz</b><br/>
+        						  Venda: <b>R$ 120,00</b><br/>
+        						  Fábrica: <b>R$ 60,00</b><br/>
+        						</td>
+<!--         						<td> -->
+
+<!--         						</td> -->
+        						<td>5</td>
+        						<td>12</td>
+        						<td>
+        						  Data: <b>12/12/12</b><br/>
+        						  Qtd: <b>12</b><br/>
+        						</td>
+        						<td>3 => 12</td>
+        						<td>
+        						  <table class="table table-condensed">
+            						  <tr><td>04/15</td><td>0</td></tr>
+            						  <tr><td>03/15</td><td>1</td></tr>
+            						  <tr><td>02/15</td><td>3</td></tr>
+            						  <tr><td>01/15</td><td>0</td></tr>
+            						  <tr><td>12/14</td><td>2</td></tr>
+            						  <tr><td>11/14</td><td>2</td></tr>
+            						  <tr><td><b>Total</b></td><td><b>8</b></td></tr>
+        						  </table>
+        						</td>
+        					</tr>
+        				</tbody>
+        				<tfoot>
+        				    <th colspan="2" style="text-align: right;">Totais</th>
+        				    <th>10</th>
+        				    <th>24</th>
+        				    <th>24</th>
+        				    <th>24</th>
+        				    <th>
+        				        <table class="table table-condensed">
+            						  <tr><td>04/15</td><td>0</td></tr>
+            						  <tr><td>03/15</td><td>1</td></tr>
+            						  <tr><td>02/15</td><td>3</td></tr>
+            						  <tr><td>01/15</td><td>0</td></tr>
+            						  <tr><td>12/14</td><td>2</td></tr>
+            						  <tr><td>11/14</td><td>2</td></tr>
+            						  <tr><td>Total</td><td>8</td></tr>
+        						  </table>
+        				    </th>
+        				</tfoot>
+        			</table>
+				</div>
+				<div class="tab-pane" id="loja-11">
+					<table class="table table-bordered table-striped table-condensed">
+                        <thead>
+                            <tr style="height: 40px;">
+                                <th>Mês</th>
+        						<th>Comprado</th>
+        						<th>Recebido</th>
+        						<th>Meta de venda</th>
+        						<th>Vendido</th>
+        						<th>Aproveitamento</th>
+        					</tr>
+        				</thead>
+        				<tbody>
+        				    <tr style="height: 40px;" class="sdddd">
+        						<td>Mês</td>
+        						<td>Comprado</td>
+        						<td>Recebido</td>
+        						<td>Meta de venda</td>
+        						<td>Vendido</td>
+        						<td>Aproveitamento</td>
+        					</tr>
+        				</tbody>
+        			</table>
+				</div>
+				<div class="tab-pane" id="loja-12">
+					<table class="table table-bordered table-striped table-condensed">
+                        <thead>
+                            <tr style="height: 40px;">
+                                <th>Mês</th>
+        						<th>Comprado</th>
+        						<th>Recebido</th>
+        						<th>Meta de venda</th>
+        						<th>Vendido</th>
+        						<th>Aproveitamento</th>
+        					</tr>
+        				</thead>
+        				<tbody>
+        				    <tr style="height: 40px;" class="sdddd">
+        						<td>Mês</td>
+        						<td>Comprado</td>
+        						<td>Recebido</td>
+        						<td>Meta de venda</td>
+        						<td>Vendido</td>
+        						<td>Aproveitamento</td>
+        					</tr>
+        				</tbody>
+        			</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

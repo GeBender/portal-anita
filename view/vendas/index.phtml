@@ -1,0 +1,325 @@
+<?php
+$migalhas = array(
+    'Ranking' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+
+$detalhado = array(1, 6, 7, 22);
+$ordenado = 'icon-black icon-arrowthick-s';
+$ordenar = 'icon-carat-1-s'; ?>
+<div class="row-fluid center" style="margin-bottom: 15px;">
+    <div class="span4">
+        <a class="btn btn-small btn-info left" href="?mes=<?php echo $mesAnterior; ?>&ano=<?php echo $anoAnterior; ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo $meses[$mesAnterior]; ?> <?php echo $anoAnterior; ?></a>
+    </div>
+    <div class="span4">
+        <span class="center">
+            <h3 style="margin-bottom: 10px;">Ranking geral de lojas <small> / <?php echo $mesAno; ?></small></h3>
+        </span>
+    </div>
+    <div class="span4">
+        <a class="btn btn-small btn-info right" href="?mes=<?php echo $proximoMes ?>&ano=<?php echo $proximoAno ?>"><?php echo $meses[$proximoMes]; ?> <?php echo $proximoAno; ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+    </div>
+</div>
+
+
+<div class="row-fluid center">
+    <div class="span12" style="display: table;">
+
+        <div class="box-content box-nav-tab">
+            <ul class="nav nav-tabs">
+                <li class="<?php echo ($grupo === "0") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/0/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Todas</a></li>
+                <li class="<?php echo ($grupo === "1,5") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/1,5/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Anita</a></li>
+                <li class="<?php echo ($grupo === "1") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/1/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Anita MS</a></li>
+                <li class="<?php echo ($grupo === "5") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/5/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Anita MT</a></li>
+                <li class="<?php echo ($grupo === "2,6") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/2,6/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Stilo A</a></li>
+                <li class="<?php echo ($grupo === "2") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/2/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Stilo A MS</a></li>
+                <li class="<?php echo ($grupo === "6") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/6/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Stilo A MT</a></li>
+                <li class="<?php echo ($grupo === "3") ? "active" : ""; ?>"><a href="<?php echo Cupcake::url(); ?>vendas/index/3/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>">Site</a></li>
+            </ul>
+        </div>
+
+        <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+                <table id="table-ranking" class="table table-ranking table-bordered" style="border: none; margin-top: 15px;">
+                    <thead>
+                        <tr style="background-color:#EBEBEB;">
+                            <th style="border-top: solid 1px; border-left: solid 1px;text-align: center;" colspan="3"><a href="<?php echo Cupcake::here(); ?>">Ranking<i class="icon <?php echo (!isset($_GET['ordem'])) ? $ordenado : $ordenar; ?> right"></i></a></th>
+                            <?php foreach ($metasTipo as $k => $metaTipo) {
+                                if ($metaTipo['tipo'] !== 'configuracao') { ?>
+                                    <th nowrap="nowrap" style="border-top: solid 1px; <?php if (($k + 1) === count($metasTipo)) { ?>border-right: solid 1px;<?php } ?> text-align: center;" colspan="2">
+                                        <!-- Head: Tipo de meta -->
+                                        <a data-rel="tooltip" title="Ordenar por esta coluna." href="<?php echo Cupcake::here(); ?>?ordem=<?php echo $metaTipo['id']; ?>&mes=<?php echo @$_GET['mes']; ?>&ano=<?php echo @$_GET['ano']; ?>">
+                                            <?php echo ($grupo === '2,6' && $metaTipo['nome_2']) ? $metaTipo['nome_2'] : $metaTipo['nome']; ?><i class="icon <?php if (isset($_GET['ordem'])) {
+                                                                                                                                                                    echo ($_GET['ordem'] == $metaTipo['id']) ? $ordenado : $ordenar;
+                                                                                                                                                                } else echo $ordenar; ?> right"></i></a>
+                                    </th>
+                            <?php   }
+                            } ?>
+                            <!-- <th style="border-top: solid 1px; border-right: solid 1px; text-align: center;" colspan="2">Inad. 12 m</th> -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="height: 13px;background-color:#EBEBEB;">
+                            <td style="border-bottom: solid 1px; text-align: center; border-left: solid 1px; font-size: 11px; padding: 0px;" colspan="3">Remuneração</td>
+                            <?php foreach ($metasTipo as $k => $metaTipo) {
+                                // dbg($metaTipo);
+                                if ($metaTipo['tipo'] !== 'configuracao') { ?>
+                                    <td style="border-bottom: solid 1px; <?php if (($k + 1) === count($metasTipo)) { ?>border-right: solid 1px;<?php } ?> text-align: center; font-size: 11px; padding: 0px;" colspan="2">
+                                        <!-- Head: Remuneração -->
+                                        <?php //if (!(in_array('31', $lojasGerente) === false && in_array('32', $lojasGerente) === false)) {
+                                        //                            echo $metaTipo['label']; 
+                                        ?>
+                                        <?php //} else
+                                        if (Cupcake::$userSession["tp_usr_nome"] === 'Sub-gerente') { ?>
+                                            <?php echo $metaTipo['label_sub']; ?>%
+                                        <?php } else { ?>
+                                            <?php echo (($grupo === '2,6' || $grupo === '2' || $grupo === '6') && ($metaTipo['remuneracao_2'] === "0" || (int) $metaTipo['remuneracao_2'] > 0)) ? $metaTipo['remuneracao_2'] : $metaTipo['remuneracao']; ?>%
+                                            <?php if ($metaTipo['id'] === '1') echo ' - SUPERMETA + 5%'; ?>
+                                        <?php } ?>
+                                    </td>
+                            <?php   }
+                            } ?>
+                            <td style="border-bottom: solid 1px; text-align: center; font-size: 11px; padding: 0px;" colspan="2"></td>
+                        </tr>
+                        <?php $i = 0;
+                        $bonusPosicao = array(1 => '20%', 2 => '10%', 3 => '5%');
+                        $bonus = '';
+                        $daTrofeu = array('0' => 3, '1' => 3, '5' => 3, '1,5' => 3, '2' => 1, '6' => 1, '2,6' => 1, '3' => 0);
+                        $menorAtualizacao = time();
+                        foreach ($lojas as $j => $loja) {
+                            if (in_array($loja['saci_id'], $lojasDiretoria) === false || (in_array($loja['saci_id'], $lojasDiretoria) === true && in_array($loja['saci_id'], $lojasGerente))) {
+                                $i++;
+                                $totalLojas = count($lojas);
+                                if ($loja['posicao'] <= $daTrofeu[$grupo] && $loja['posicao'] > 0) {
+                                    $color = 'blue';
+                                    $trofeu = '<span class="icon-distintivos trofeu' . $loja['posicao'] . '"></span>';
+                                    $bonus = '<br/>' . $bonusPosicao[$loja['posicao']];
+                                } elseif ($loja['posicao'] > (count($lojas) - $daTrofeu[$grupo])) {
+                                    $color = 'red';
+                                    $trofeu = '';
+                                    $bonus = '';
+                                } else {
+                                    $color = 'black';
+                                    $trofeu = '';
+                                    $bonus = '';
+                                }
+                                $border = 'solid 3px #404040';
+                                //                 if (in_array($loja['saci_id'], $lojasDiretoria) ===  false) { 
+                        ?>
+                                <tr <?php if (in_array($loja['saci_id'], $lojasGerente) ===  true) { ?>style="background-color: #EBEBEB;" <?php } ?>>
+
+                                    <td rowspan="2" style="background-color:#EBEBEB; border-left: solid 1px;vertical-align: middle; text-align: center;<?php if (in_array($loja['saci_id'], $lojasGerente) === true) { ?> border-left: <?php echo $border; ?>;border-top: <?php echo $border; ?>;<?php } ?>">
+                                        <!-- IDENTIFICAÇÃO DA LOJA -->
+                                        <b>
+                                            <font class="clear" color="<?php echo $color; ?>"><?php echo $trofeu ?><span style="clear: both;"><?php echo $loja['emp_sigla']; ?></span><span style="color: black; font-size: 10px;"><?php echo $bonus; ?></span>
+                                        </b>
+                                    </td>
+
+                                    <td nowrap="nowrap" style="background-color:#EBEBEB;text-align: center; font-size: 10px;<?php if (in_array($loja['saci_id'], $lojasGerente) === true) { ?> border-top: <?php echo $border; ?>;<?php } ?>">
+                                        <!-- PONTOS -->
+                                        <b>
+                                            <font color="<?php echo $color; ?>"><?php echo $loja['pontos']; ?> pts.</font>
+                                        </b>
+                                    </td>
+
+                                    <td style="background-color:#EBEBEB;text-align: right; font-size: 10px;<?php if (in_array($loja['saci_id'], $lojasGerente) === true) { ?> border-top: <?php echo $border; ?>;<?php } ?>">
+                                        <!-- POSIÇÃO -->
+                                        <?php echo (in_array($loja['saci_id'], $lojasGerente) == true) ? 'Meta' : 'Posição'; ?>
+                                    </td>
+
+                                    <?php foreach ($metasTipo as $k => $metaTipo) {
+                                        ((int) @$loja[$metaTipo['id']]['udata'] < $menorAtualizacao && (int) @$loja[$metaTipo['id']]['udata'] > 0) ? $menorAtualizacao = (int) @$loja[$metaTipo['id']]['udata'] : false;
+                                        if ($metaTipo['tipo'] !== 'configuracao') {
+                                            ($loja[$metaTipo['id']]['posicao'] < 4) ? $medalha = '<span class="icon-distintivos medalha' . $loja[$metaTipo['id']]['posicao'] . ' left"></span>' : $medalha = false;
+                                            ($metaTipo['id'] === '1' && $loja[$metaTipo['id']]['proporcao'] >= 10) ? $superMeta = '<span data-rel="tooltip" title="Supermeta! +Bônus de 10%" class="icon icon-orange icon-star-on left"></span>' : $superMeta = false;
+                                            (@$lotacao[$loja['saci_id']]['saldo'] < 0) ? $icoLotacao = 'icon-red' : $icoLotacao = '';
+                                            ($metaTipo['id'] === '2') ? $help = '<span class="icon icon-info right ' . $icoLotacao . '" data-rel="tooltip" title="Considerando <b>' . @number_format($lotacao[$loja['saci_id']]['executado'], 0, '', '') . '</b> colaboradores nesta loja."></span>' : $help = false; ?>
+                                            <?php
+                                            $extra = '';
+                                            if (in_array($loja['saci_id'], $lojasGerente) === true) {
+                                                if (in_array($metaTipo['id'], $detalhado) === true) {
+                                                    $extra = 'class="link-detalha" data-rel="' . $metaTipo['id'] . '/' . $loja['saci_id'] . '?mes=' . $mes . '&ano=' . $ano . '"';
+                                                } else if ($metaTipo['id'] === '2') {
+                                                    $extra = 'class="link-detalha-pop" data-rel="' . $metaTipo['id'] . '/' . $loja['saci_id'] . '?mes=' . $mes . '&ano=' . $ano . '"';
+                                                }
+                                                @$metasTipo[$k]['totalMetas'] += $loja[$metaTipo['id']]['meta'];
+                                                @$metasTipo[$k]['totalAbsolutos'] += $MetasRanking->getMetaAbsoluta($loja[$metaTipo['id']]);
+                                            ?>
+
+                                                <td <?php echo $extra; ?> style="border-left: solid 1px; text-align: center; font-size: 10px;<?php if (in_array($loja['saci_id'], $lojasGerente) === true) { ?> border-top: <?php echo $border; ?>;<?php } ?>">
+                                                    <!-- META -->
+                                                    <span data-rel="tooltip" title="<?php echo $metaTipo['nome'] ?> - <?php echo $loja['emp_sigla']; ?>" class="icon icon-triangle-s left"></span><?php echo (isset($loja[$metaTipo['id']]['meta']) === true) ? ($metaTipo['tipo'] === 'absoluta') ? number_format($loja[$metaTipo['id']]['meta'], $metaTipo['float'], ',', '.') : $loja[$metaTipo['id']]['meta'] . '%'
+                                                                                                                                                                                                        //                             .'<br>RealBase: '.number_format($MetasRanking->getRealizadoBase($loja[$metaTipo['id']]), 2, ',', '.') . '<br>' .
+
+                                                                                                                                                                                                        . '<br>(' . number_format($MetasRanking->getMetaAbsoluta($loja[$metaTipo['id']]), is_integer(@$loja[$metaTipo['id']]['absoluto']) ? 0 : 2, ',', '.') . ')'
+                                                                                                                                                                                                        //                             'abs: '.number_format(@$loja[$metaTipo['id']]['absoluto'], 2, ',', '.') . '<br>'
+                                                                                                                                                                                                        : '<font color="grey">Não definida</font>'; ?>
+                                                </td>
+                                            <?php } ?>
+                                            <td <?php echo $extra; ?> <?php if (!(in_array($loja['saci_id'], $lojasGerente) == true)) echo 'colspan="2"'; ?> style="<?php if (($k + 1) === count($metasTipo)) {
+                                                                                                                                                                        echo 'border-right:';
+                                                                                                                                                                        echo (in_array($loja['saci_id'], $lojasGerente) === true) ? $border : 'solid 1px'; ?>;<?php } ?> text-align: center; font-size: 10px;<?php if (in_array($loja['saci_id'], $lojasGerente) === true) { ?> border-top: <?php echo $border; ?>;<?php } ?>">
+                                                <!-- POSIÇÃO -->
+                                                <?php echo $medalha . $superMeta; ?><?php echo $help; ?><?php echo $loja[$metaTipo['id']]['posicao']; ?>º
+                                            </td>
+
+                                    <?php   }
+                                    } ?>
+                                </tr>
+                                <tr <?php if (in_array($loja['saci_id'], $lojasGerente) === true) { ?>style="background-color: #EBEBEB;" <?php } ?>>
+
+                                    <td nowrap="nowrap" style="background-color:#EBEBEB;text-align: center; font-size: 11px;">
+                                        <b>
+                                            <font color="<?php echo $color; ?>"><?php echo $loja['posicao']; ?>º lugar</font>
+                                        </b>
+                                    </td>
+
+                                    <td style="background-color:#EBEBEB;text-align: right; font-size: 11px;">Realizado</td>
+
+                                    <?php foreach ($metasTipo as $k => $metaTipo) {
+                                        $extra = '';
+                                        $plus = '';
+                                        if (in_array($loja['saci_id'], $lojasGerente) === true) {
+                                            if (in_array((int) $metaTipo['id'], [2, 5, 14, 22], true)) {
+                                                $extra = 'class="link-detalha-pop" data-rel="' . $metaTipo['id'] . '/' . $loja['saci_id'] . '?mes=' . $mes . '&ano=' . $ano . '"';
+                                                $plus = '<span style="float: left;margin-left: -17px;margin-top: -17px;" class="icon icon-plus" data-rel="tooltip" title="Relatório detalhado"></span>';
+                                            } else if (in_array($metaTipo['id'], $detalhado) === true) {
+                                                $extra = 'class="link-detalha" data-rel="' . $metaTipo['id'] . '/' . $loja['saci_id'] . '?mes=' . $mes . '&ano=' . $ano . '"';
+                                                $plus = '<span style="float: left;margin-left: -17px;margin-top: -17px;" class="icon icon-plus" data-rel="tooltip" title="Relatório detalhado"></span>';
+                                            }
+                                        }
+
+                                        if ($metaTipo['tipo'] !== 'configuracao') {
+                                            if (in_array($loja['saci_id'], $lojasGerente) === true) { ?>
+
+                                                <td <?php echo $extra; ?> style="border-left: solid 1px;text-align: center; font-size: 11px;"><b>
+                                                        <!-- REALIZADO -->
+                                                        <!-- <?php print_r($loja[$metaTipo['id']]); ?> -->
+                                                        <?php
+                                                        $metaRealizada = (is_array($loja[$metaTipo['id']]['realizado']) === true) ? $loja[$metaTipo['id']]['realizado']['proporcional'] : $loja[$metaTipo['id']]['realizado'];
+                                                        @$metasTipo[$k]['totalRealizados'] += $metaRealizada;
+                                                        @$metasTipo[$k]['totalDesempenho'] += $loja[$metaTipo['id']]['proporcao'];
+                                                        @$metasTipo[$k]['totalAbsoluto'] += @$loja[$metaTipo['id']]['absoluto'];
+                                                        if ($metaTipo['tipo'] === 'absoluta') {
+                                                            // if($metaTipo["id"] == "1") { 
+                                                            //     $loja[$metaTipo['id']]['realizado'] += $vendasSite[$j];
+                                                            // }
+                                                            echo (!is_nan($loja[$metaTipo['id']]['realizado'])) ? number_format($loja[$metaTipo['id']]['realizado'], $metaTipo['float'], ',', '.') : "0";
+                                                        } elseif (is_integer(@$loja[$metaTipo['id']]['absoluto'])) {
+                                                            echo (!is_nan($loja[$metaTipo['id']]['realizado'])) ? number_format($loja[$metaTipo['id']]['realizado'], $metaTipo['float'], ',', '.') : "0";
+                                                            echo '%' . '<br></b>(' . @$loja[$metaTipo['id']]['absoluto'] . ')';
+                                                        } else {
+                                                            echo (!is_nan($metaRealizada)) ? number_format($metaRealizada, $metaTipo['float'], ',', '') . '%' : '0%';
+                                                            echo '<br></b>(' . number_format(@$loja[$metaTipo['id']]['absoluto'], 2, ',', '.') . ')';
+                                                        } ?></b></td>
+                                            <?php } ?>
+                                            <td <?php echo $extra; ?> <?php if (!(in_array($loja['saci_id'], $lojasGerente) === true)) echo 'colspan="2"'; ?> style="<?php if (($k + 1) === count($metasTipo)) {
+                                                                                                                                                                            echo 'border-right:';
+                                                                                                                                                                            echo (in_array($loja['saci_id'], $lojasGerente) === true) ? $border : 'solid 1px'; ?>;<?php } ?>text-align: center; font-size: 11px;">
+                                                <font color="<?php if ($loja[$metaTipo['id']]['proporcao'] < 0) echo ($metaTipo['direcao'] === 'DESC') ? 'red' : 'blue';
+                                                                elseif ($loja[$metaTipo['id']]['proporcao'] > 0) echo ($metaTipo['direcao'] === 'DESC') ? 'blue' : 'red';
+                                                                else echo 'blue'; ?>">
+                                                    <!-- DESEMPENHO -->
+                                                    <?php echo $plus; ?>
+                                                    <?php // Desempenho 
+                                                    ?><?php echo (!is_nan($loja[$metaTipo['id']]['proporcao'])) ? number_format($loja[$metaTipo['id']]['proporcao'], $metaTipo['float'], ',', '') : 0; ?>%
+                                                </font>
+                                            </td>
+                                    <?php   }
+                                    } ?>
+                                </tr>
+                                <tr>
+                                    <td colspan="<?php echo ((count($metasTipo) * 2) + 3); ?>" style="border-bottom: solid 1px;border-right: solid 1px;border-left: solid 1px;background: #BBBBBB; height: 0px;<?php if (in_array($loja['saci_id'], $lojasGerente) === true) { ?> border-bottom: <?php echo $border; ?>;border-right:<?php echo $border; ?>;border-left:<?php echo $border; ?><?php } ?>"></td>
+                                </tr>
+                            <?php
+                            }
+                        }
+                        if (count($lojasGerente) > 1) {
+
+                            foreach ($lojas as $key => $loja) {
+                                if (!in_array($loja['saci_id'], $lojasGerente)) {
+                                    unset($lojas[$key]);
+                                }
+                            } ?>
+                            <tr style="background-color:#EBEBEB;">
+                                <th style="border-top: solid 3px #404040; border-left: solid 3px #404040;border-right: solid 1px;text-align: center;" colspan="3">Totais</th>
+                                <?php foreach ($metasTipo as $k => $metaTipo) {
+                                    if ($metaTipo['tipo'] !== 'configuracao') { ?>
+                                        <td nowrap="nowrap" style="border-top: solid 3px #404040; border-right: solid 1px; <?php if (($k + 1) === count($metasTipo)) { ?>border-right: solid 3px #404040;<?php } ?> text-align: center;" colspan="2"><b><?php echo $metaTipo['nome']; ?></b></td>
+                                <?php   }
+                                } ?>
+                            </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color:#EBEBEB;">
+                            <td colspan="3" style="text-align: right;border-right: solid 1px;border-left: solid 3px #404040;font-size: 11px;">Metas</td>
+                            <?php foreach ($metasTipo as $k => $metaTipo) {
+                                $plus = '';
+                                unset($detalhado[1]);
+                                $extra = '';
+                                $plus = '';
+                                $meta = $MetasRanking->getMetaTotal($metaTipo, $lojas);
+                                $realizado = $MetasRanking->getRealizadoTotal($metaTipo, $lojas);
+                                $proporcao = ($meta > 0) ? ((($realizado - $meta) * 100) / $meta) : 0; ?>
+                                <td <?php echo $extra; ?> style="text-align: center;font-size: 11px;">
+                                    <?php echo (!is_nan($meta)) ? number_format($meta, $metaTipo['float'], ',', '.') : 0;
+                                    if ($metaTipo['tipo'] !== 'absoluta') echo '%';
+                                    if ($metaTipo['tipo'] === 'proporcional') {
+                                        $decimais = ($metaTipo["id"] == 22) ? 0 : 2; ?>
+                                        <br>(<?php echo number_format($metasTipo[$k]['totalAbsolutos'], $decimais, ',', '.'); ?>)
+                                    <?php } ?>
+                                </td>
+                                <td <?php echo $extra; ?> rowspan="2" style="vertical-align:middle; border-right:solid 1px;text-align: center;font-size: 11px;<?php if (($k + 1) === count($metasTipo)) { ?>border-right: solid 3px #404040;<?php } ?>">
+                                    <?php echo $plus; ?>
+                                    <font color="<?php if ($proporcao < 0) echo ($metaTipo['direcao'] === 'DESC') ? 'red' : 'blue';
+                                                    elseif ($proporcao > 0) echo ($metaTipo['direcao'] === 'DESC') ? 'blue' : 'red';
+                                                    else echo 'black'; ?>">
+                                        <?php echo (!is_nan($proporcao)) ? number_format($proporcao, 2, ',', '.') : 0; ?>%
+                                    </font>
+                                </td>
+                            <?php } ?>
+
+                        </tr>
+                        <tr style="background-color:#EBEBEB;">
+                            <td colspan="3" style="text-align: right;border-right: solid 1px;border-left: solid 3px #404040;font-size: 11px;">Realizados</td>
+                            <?php foreach ($metasTipo as $k => $metaTipo) {
+                                if ($metaTipo["id"] == "1") {
+                                    $realizado = ((float) $MetasRanking->getRealizadoTotal($metaTipo, $lojas) - (float) $totalSite);
+                                } else {
+                                    $realizado = $MetasRanking->getRealizadoTotal($metaTipo, $lojas);
+                                } ?>
+
+                                <td <?php echo $extra; ?> style="text-align: center;font-size: 11px;">
+                                    <b><?php echo (!is_nan($realizado)) ? number_format($realizado, $metaTipo['float'], ',', '.') : 0;
+                                        if ($metaTipo['tipo'] !== 'absoluta') echo '%'; ?></b>
+                                    <?php if ($metaTipo['tipo'] === 'proporcional') {
+                                        $decimais = ($metaTipo["id"] == 22) ? 0 : 2; ?>
+                                        <br>(<?php echo number_format(@$metasTipo[$k]['totalAbsoluto'], $decimais, ',', '.'); ?>)
+                                    <?php } ?>
+                                </td>
+                            <?php } ?>
+                        </tr>
+                        <tr>
+                            <td colspan="<?php echo ((count($metasTipo) * 2) + 3); ?>" style="background-color:#BBBBBB;border-bottom: solid 3px #404040;border-right: solid 3px #404040;border-left: solid 3px #404040;height: 0px;"></td>
+                        </tr>
+                    <?php } ?>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('.link-detalha').click(function() {
+            window.location.href = '<?php echo Cupcake::url(); ?>vendas/metas-detalhadas/' + $(this).attr('data-rel');
+        });
+        $('.link-detalha-pop').click(function() {
+            popPeq('<?php echo Cupcake::url(); ?>vendas/metas-detalhadas/' + $(this).attr('data-rel'));
+        });
+    });
+</script>
+<br /><?php //echo '* dados ' . $tipoRender; 
+        ?>
+<br />Atualizado: <?php echo date('d/m/Y - H:i', $menorAtualizacao); ?> h.

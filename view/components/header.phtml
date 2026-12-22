@@ -1,0 +1,107 @@
+<!DOCTYPE HTML>
+<html lang="pt-br">
+<head>
+	<!--
+		Charisma v1.0.0
+
+		Copyright 2012 Muhammad Usman
+		Licensed under the Apache License v2.0
+		http://www.apache.org/licenses/LICENSE-2.0
+
+		http://usman.it
+		http://twitter.com/halalit_usman
+	-->
+	
+	<meta http-equiv="Content-Type" content="text/html;"/>
+	<title><?php echo (Cupcake::get('titulo')) ? Cupcake::get('titulo') : Cupcake::$conf["adm_titulo"]; ?></title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<meta NAME="Author" CONTENT="CPD - Anita Shoes, GeBender, Muhammad Usman"/>
+	<meta name="description" content="Intranet corporativa - Anita shoes."/>
+
+	<?php echo (Cupcake::get('extraHead_a')) ? Cupcake::get('extraHead_a') : false; ?>
+
+	<!-- Charisma -->
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/css/bootstrap.min.css"/>
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/bootstrap-spacelab.css"/>
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/bootstrap-responsive.min.css"/>
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/charisma-app.css"/>
+	<style type="text/css">
+		body {
+			padding-bottom: 40px;
+		}
+		/*div   { page-break-inside:avoid; }*/
+
+		@media print
+		{
+		  /*div   { page-break-inside:avoid; }
+		  div   { page-break-inside:avoid; }*/
+		  table { page-break-after:auto }
+		  tr    { page-break-inside:avoid; page-break-after:auto }
+		  td    { page-break-inside:avoid; page-break-after:auto }
+		  thead { display:table-header-group }
+		  tfoot { display:table-footer-group }
+		  a:link { text-decoration: none; }
+			a:visited { text-decoration: none; }
+		  a[href]:after { content: none !important; }
+			.no-print { display: none; visibility: hidden; }
+		}
+
+		.sidebar-nav {
+			padding: 9px 0;
+		}
+	</style>
+
+<!-- 	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/bootstrap-responsive.css"/>
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/charisma-app.css"/> -->
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/charisma/css/jquery-ui-1.8.21.custom.css"/>
+<!-- 	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/fullcalendar.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/fullcalendar.print.css' media='print'/> -->
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/chosen-uniform-colorbox-cleditor.css'/>
+<!-- 	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/uniform.default.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/colorbox.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/jquery.cleditor.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/jquery.noty.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/noty_theme_default.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/elfinder.min.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/elfinder.theme.css'/>
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/jquery.iphone.toggle.css'/> -->
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/opa-icons.css'/>
+	<link href="<?php echo Cupcake::url(); ?>assets/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+
+	<!-- The HTML5 shim, for IE6-8 support of HTML5 elements -->
+	<!--[if lt IE 9]>
+	  <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+	<![endif]-->
+
+	<!-- Cupcake -->
+<!-- 	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/uploadify.css'/> -->
+	<link type="text/css" rel='stylesheet' href='<?php echo Cupcake::url(); ?>assets/charisma/css/dataTables.css'/>
+
+	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/css/cupcake.css?v=<?php echo time(); ?>"/>
+<!-- 	<link type="text/css" rel='stylesheet' href="<?php echo Cupcake::url(); ?>assets/css/loadingModal.css"/>
+    <link type="text/css" rel="stylesheet" href="<?php echo Cupcake::url(); ?>assets/css/lightbox.css" media="screen"/> -->
+
+	<?php echo (Cupcake::get('extraHead_b')) ? Cupcake::get('extraHead_b') : false; ?>
+
+	<link rel="shortcut icon" href="<?php echo Cupcake::url(); ?>server/php/files/favicon.ico"/>
+	<link rel="apple-touch-icon" href="http://i.imgur.com/WZvsb.png"/>
+	<script type="text/javascript" src="<?php echo Cupcake::url(); ?>assets/js/jquery-2.1.1.min.js"></script>
+	<script type="text/javascript" src="<?php echo Cupcake::url(); ?>assets/js/chart-utils.js"></script>
+
+</head>
+
+<body>
+
+	<div class="modal fade" id="alertDefault" style="display: inline-table">
+		<div class="modal-header" style="padding-bottom: 30px;padding-top: 30px;">
+			<button type="button" class="close" data-dismiss="modal" style="margin-top: -28px;">x</button>
+			<span class="span-alert">
+			<h3 style="margin-left: 15px;" class="left" id="alertDefaultBody">Aviso importante</h3>
+			</span>
+		</div>
+		<div class="modal-footer">
+			<a href="#" class="btn" id="dismiss-cupcake-alert" data-dismiss="modal">Fechar</a>
+		</div>
+	</div>
+
+	<div id="body-content">

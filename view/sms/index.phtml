@@ -1,0 +1,147 @@
+<?php
+$migalhas = array("Listas de SMS" => "#");
+require_once 'view/components/migalhas.phtml';
+if (isset($alert) === true) { ?>
+    <script>
+        $(document).ready(function() {
+            CupcakeAlert('<?php echo $alert; ?>');
+        });
+    </script>
+<?php } ?>
+<script>
+    $(document).ready(function() {
+        $('.form-horizontal').submit(function() {
+            closeModal();
+        })
+    });
+</script>
+
+<div class="row-fluid no-print">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="icon-list"></i> Inadimplentes</h2>
+			<div class="box-icon">
+				<a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+				<a href="#" class="btn btn-close btn-round"><i class="icon-remove"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content">
+			<div class="row-fluid">
+				<div class="span6">
+				    <form class="form-horizontal" action="<?php echo Cupcake::url(); ?>parcelas-do-crediario/sms-inadimplentes" method="post">
+				    <fieldset>
+				        <legend>Gerar lista de inadimplentes</legend>
+				            <div class="control-group">
+							  <label class="control-label" for="typeahead">Vencimentos de </label>
+							  <div class="controls">
+								<input required="required" type="date" name="dataIni" value="<?php echo date('Y-m-d', (time()-(86400*5))); ?>" class="input">
+							  </div>
+							</div>
+				            <div class="control-group">
+							  <label class="control-label" for="typeahead">Até </label>
+							  <div class="controls">
+								<input required="required" type="date" name="dataFim" value="<?php echo date('Y-m-d', (time()-(86400*5))); ?>" class="input">
+							  </div>
+							</div>
+				            <div class="control-group">
+							  <label class="control-label" for="typeahead">Valores de </label>
+							  <div class="controls">
+								<input placeholder="00,00" type="text" id="valorIni" name="valorIni" value="" class="input">
+							  </div>
+							</div>
+				            <div class="control-group">
+							  <label class="control-label" for="typeahead">Até </label>
+							  <div class="controls">
+								<input placeholder="00,00" type="text" id="valorFim" name="valorFim" value="" class="input">
+							  </div>
+							</div>
+							<script>
+            				    $(document).ready(function() {
+            						$('#valorIni').maskMoney({symbol:"",decimal:",",thousands:"."});
+            						$('#valorFim').maskMoney({symbol:"",decimal:",",thousands:"."});
+            				    });
+        				    </script>
+<!-- 				            <div class="control-group"> -->
+<!-- 							  <label class="control-label" for="typeahead">Mensagem </label> -->
+<!-- 							  <div class="controls"> -->
+<!-- 							     <div class="add-on">Crediário ANITA: Olá <i>Fulano, ...</i></div> -->
+<!-- 								<textarea rows="4" required="required" name="msg">não identificamos seu pagamento, evite inclusão em orgão de proteção ao crédito quitando o débito: 67 3389-4270</textarea> -->
+<!-- 							  </div> -->
+<!-- 							</div> -->
+				            <div class="control-group">
+							  <div class="controls">
+								<button type="submit" class="btn btn-info load-modal"><i class="icon icon-white icon-search"></i> Gerar lista</button>
+							  </div>
+							</div>
+
+					   </fieldset>
+				    </form>
+				</div>
+				<div class="span6">
+				    <form class="form-horizontal" target="_BLANK" enctype="multipart/form-data" action="<?php echo Cupcake::url(); ?>parcelas-do-crediario/registra-sms-inadimplentes" method="post">
+				    <input type="hidden" name="print" value="1">
+				    <fieldset>
+				        <legend>Registrar arquivo de retorno</legend>
+<!-- 				            <div class="control-group"> -->
+<!-- 							  <label class="control-label" for="typeahead">Data do envio</label> -->
+<!-- 							  <div class="controls"> -->
+<!-- 								<input required="required" type="date" class="input" value="<?php echo date('Y-m-d'); ?>"> -->
+<!-- 							  </div> -->
+<!-- 							</div> -->
+				            <div class="control-group">
+							  <label class="control-label" for="typeahead">Arquivo de retorno</label>
+							  <div class="controls">
+								<input required="required" name="retorno" type="file">
+							  </div>
+							</div>
+				            <div class="control-group">
+							  <div class="controls">
+								<button type="submit" class="btn btn-info load-modal"><i class="icon icon-white icon-sent"></i> Enviar arquivo</button>
+							  </div>
+							</div>
+
+					   </fieldset>
+				    </form>
+
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>
+<?php
+if (isset($retorno) === true) {
+    if (count($retorno) > 0) { ?>
+    <script>
+        $(document).ready(function() {
+            //CupcakeAlert('<?php echo count($retorno); ?> envios de SMS registrados.');
+        	window.print();
+        });
+    </script>
+<?php } ?>
+<div class="row-fluid printable">
+
+					<div class="box-header well">
+						<h2><i class="icon-comment"></i> Log do erros ao enviar cobrança por SMS</h2><br/>&nbsp;
+					</div>
+
+					<table style="width: 100%; margin-top: 15px;">
+					<thead><tr>
+					   <th style="text-align: left;">Cliente</th>
+					   <th style="text-align: left;">CPF</th>
+					   <th style="text-align: left;">Telefone</th>
+					   <th style="text-align: left;">Erro</th>
+					</tr></thead>
+								<?php foreach ($retorno as $cliente) {
+								    if ($cliente['retorno'] !== '1') { ?>
+								    <tr>
+								        <td style="padding: 10px;">(<?php echo $cliente['numero_cliente']?>) <?php echo $cliente['nome']; ?></td>
+								        <td><?php echo $cliente['cpf'];?></td>
+								        <td>(<?php echo $cliente['ddd']; ?>) <?php echo $cliente['celular']; ?></td>
+        								<td><span class="label label-important"><?php echo $cliente['retornoMsg']; ?></span></td></tr>
+								<?php }
+								} ?>
+								</table>
+                    </div>
+<?php } ?>

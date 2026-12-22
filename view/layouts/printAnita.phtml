@@ -1,0 +1,22 @@
+<?php
+require_once 'view/components/header.phtml';
+?>
+		<div style="float: left;"><img style="margin-bottom: 10px;" src="<?php echo Cupcake::url(); ?>server/php/files/<?php echo Cupcake::$conf["logo"]; ?>"/></div>
+		<div style="float:right; text-align: right;">
+			<b><?php echo (Cupcake::get('titulo')) ? Cupcake::get('titulo') : Cupcake::$conf["adm_titulo"]; ?><br>
+			Em <?php echo date("d/m/Y à\s H:i"); ?> h.</b>
+		</div>
+
+		<hr style="clear: both;">
+
+<?php
+Requirer::render('view.'.$content);
+?>
+<script>
+$(document).ready(function(){
+	$('.no-print').hide();
+	window.print();
+})
+</script>
+<hr style="clear: both;">
+<p class="pull-left center">&copy Tobelli Comércio de Calçados Ltda - <?php echo date('Y')?></p>

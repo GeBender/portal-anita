@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="br">
+
+<head>
+    <title>Dia das Mães - Stilo A Calçados</title>
+    <meta charset="utf-8">
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <style>
+    body {
+            font-family: 'Open Sans', 'Helvetica', sans-serif;
+            color: #000;
+            padding: 0;
+            margin: 0;
+            line-height: 1.428;
+        }
+    img {
+	  width: 100%;
+	  text-align: center;
+	  float: center;
+	}
+	p {
+	text-align: center;
+	}
+    </style>
+    <!-- CSS only -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
+</head>
+
+<body>
+<p><a href="../assets/images/regulamento.pdf">Regulamento</a></p>
+<p><button type="button" type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Consulte seus cupons</button></p>
+
+<img src="../assets/images/diadasmaes.jpg"><br>
+<p><a href="../assets/images/regulamento.pdf">Regulamento</a></p>
+
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Digite o CPF</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3">
+                <label for="exampleInputEmail1" class="form-label">CPF</label>
+                <input type="text" id="the-cpf" class="form-control" id="cpf" aria-describedby="" placeholder="Digite seu CPF">
+        
+              </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+          <button type="button" id="btn-consultar" class="btn btn-primary">Consultar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="exampleModal2" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Confira abaixo os seus cupons</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3" id="cupons-container">
+                
+            </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+<script src=" https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- JavaScript Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+<script>
+    $('#btn-consultar').click(function() {
+        $.ajax({
+            url: '/consulta-cupons-natal',
+            type: 'GET',
+            data: {
+                cpf: $('#the-cpf').val()
+            },
+            success: function(data) {
+                if(data) {
+                    $('#cupons-container').html(data);
+                } else {
+                    console.log('dsfsdfd')
+                    $('#cupons-container').html('<h6>Você não tem cupons cadastrados :(</h6>');
+                }
+                $('#exampleModal').modal('hide')
+                $('#exampleModal2').modal('show')
+            },
+            error: function(result, status, xhr){
+                console.log(result, status, xhr)
+                $('#cupons-container').html('<h6>Você não tem cupons cadastrados :(</h6>');
+                $('#exampleModal').modal('hide')
+                $('#exampleModal2').modal('show')
+                
+            }
+        });
+    });
+</script>
+
+</html>

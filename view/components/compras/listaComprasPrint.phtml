@@ -1,0 +1,34 @@
+	<h1 style="font-size: 12px; margin-bottom: 10px;">Pedidos de compra, sem agrupamento</h1>
+	
+		Mostrando </span><b><?php echo number_format($lista->getPageSize(), "0", "", "."); ?></b> registro(s) de <b><?php echo number_format($lista->getTotal(), "0", "", "."); ?></b><br/>
+		Listando do <b><?php echo number_format($lista->getFirstRow(), "0", "", "."); ?>º</b> ao <b><?php echo number_format($lista->getLastRow(), "0", "", "."); ?>º</b>
+		<?php if($labelFiltros = $ComprasController->getLabelFiltros($fornecedores, $compradores, $lojas, $grupos, false)) { ?><br/><b>Filtros: </b><?php echo $labelFiltros; ?><?php } ?>
+	
+
+	<table class="table bordered" style="margin-top: 10px">
+	<thead>	
+		<tr>
+			<th>Nº</th>
+			<th>Talão</th>
+			<th>Comprador</th>
+			<th>Entrega</th>
+			<th>Fornecedor</th>
+			<th>Status</th>
+			<th>Etiqueta</th>
+		</tr>
+	</thead>
+	<tbody>
+	<?php foreach($lista->result as $k => $compra) { ?>
+	<tr>
+		<td><?php echo $compra["ped_id"]; ?></td>
+		<td><?php echo $compra["ped_talao"]; ?></td>
+		<td><?php echo $compradores[$compra["usr_id"]]; ?></td>
+		<td><?php echo date("d-m-Y", $compra["ped_data_entrega"]); ?></td>
+		<td><?php echo isset($fornecedores[$compra["marca_id"]]) ? $fornecedores[$compra["marca_id"]] : false; ?></td>
+		<td><?php echo $compra["ped_status"]; ?></td>
+		<td><?php if($compra["ped_etiqueta"]) { ?>Pendente<?php } ?></td>
+	</tr>
+	
+	<?php } ?>
+	</tbody>
+	</table>

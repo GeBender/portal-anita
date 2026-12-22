@@ -1,0 +1,219 @@
+<?php
+$migalhas = array('Liquidação' => '#');
+require_once 'view/components/migalhas.phtml';
+
+$FormHelper = Cupcake::usesHelper("form");
+if(!isset($ped_data_entrega_1) && !$FormHelper->wasPosted("liquidacao-form") && !count(Cupcake::$params)) {
+    $ped_data_entrega_1 = date("Y-m-01", (time() - (86400 * 180)));
+}
+?>
+
+<div class="row-fluid no-print">
+    <div class="box span12">
+
+        <?php if ($FormHelper->wasPosted("liquidacao-form") === false) { ?>
+        <div class="box-header well">
+            <h2><i class="icon-filter"></i> Selecione:</h2>
+            <div class="box-icon">
+                <a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+            </div>
+        </div>
+
+        <div class="box-content">
+            <form class="form-horizontal" method="post" id="liquidacao-form" action="<?php echo Cupcake::url()."vendas/liquidacao"; ?>">
+            <fieldset>
+            <input type="hidden" name="formId" value="liquidacao-form">
+
+            <div class="row-fluid">
+                <div class="span6">
+                    <div class="control-group">
+                        <label class="control-label" for="busca-grupos">Centros de lucro:</label>
+                        <div class="controls"><?php echo $FormHelper->Select($attr = array("values" => $cls, "selecteds" => isset($grupo_ids) ? $grupo_ids : array(), "name"=>"grupo_ids[]", "data-placeholder"=>"Todos os centros de lucro&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;", "id"=>"busca-grupos", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-fornecedores">Fornecedores:</label>
+                        <div class="controls"><?php echo $FormHelper->Select(array("values" => $fornecedores, "selecteds" => isset($fornecedor_ids) ? $fornecedor_ids : array(), "name"=>"fornecedor_ids[]", "data-placeholder"=>"Todos os fornecedores", "id"=>"busca-fornecedores", "class"=>"chosen-select", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                </div>
+
+                <div class="span6">
+                    <div class="control-group">
+                        <label class="control-label" for="busca-lojas">Lojas:</label>
+                        <div class="controls"><?php echo $FormHelper->Select(array("values" => $lojas, "selecteds" => isset($emp_ids) ? $emp_ids : array(), "name"=>"emp_ids[]", "data-placeholder"=>"Todas as lojas", "id"=>"busca-lojas", "class"=>"chosen-select", "multiple"=>"multiple", "data-rel"=>"chosen")); ?></div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-data-entrega1">Entrada até:</label>
+                        <div class="controls"><input name="ped_data_entrega_1" type="date" class="input-small" id="busca-data-entrega1" value="<?php echo (isset($ped_data_entrega_1)) ? $ped_data_entrega_1 : false; ?>" style="min-width: 115px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" id="busca-compras" class="btn btn-info"><i class="icon icon-white icon-search"></i>&nbsp;&nbsp;Buscar</button>
+                <button type="reset" class="btn"><i class="icon icon-darkgray icon-bullet-off"></i> Reiniciar busca</button>
+            </div>
+
+            </fieldset>
+            </form>
+        </div>
+
+        <?php } else { ?>
+        <div class="box-header well">
+            <h2><i class="icon-fire"></i> Liquidáveis:</h2>
+            <div class="box-icon">
+                <a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+            </div>
+        </div>
+
+        <div class="box-content">
+            <form class="form-horizontal" method="post" id="form-busca-compras" action="<?php echo Cupcake::url()."vendas/liquidar"; ?>">
+            <fieldset>
+            <div class="row-fluid">
+                <div class="span12">
+                    <table id="data-table" style="margin-top: 10px; margin-bottom: 10px;" class="table table-bordered ">
+                        <thead>
+                        <tr>
+                            <th class="center"><input id="check-todos" type="checkbox"/></th>
+                            <th>
+                                <select id="select-header" style="width: 160px;">
+                                    <option value="">Liquidar selecionados</option>
+                                    <option value="10">- 10%</option>
+                                    <option value="20">- 20%</option>
+                                    <option value="30">- 30%</option>
+                                    <option value="40">- 40%</option>
+                                    <option value="50">- 50%</option>
+                                    <option value="60">- 60%</option>
+                                    <option value="70">- 70%</option>
+                                    <option value="livre">Valor livre</option>
+                                </select>
+                                <div class="input-prepend input-append" style="display: none;" id="valor-header">
+									<span class="add-on">R$</span><input class="input-small valor-livre" type="text"><span class="btn btn-info add-on">&nbsp;<i class="icon icon-white icon-save"></i>&nbsp;</span>
+								</div>
+                            </th>
+                            <th>Entrada</th>
+                            <th>Estoque</th>
+                            <th>Preços</th>
+                            <th>Liquidar</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                      <?php
+                      $j=0;
+                      for ($i = 0; $i<15; $i++) {
+                          $j++; ?>
+                            <tr>
+                                <td class="center"><input class="check-liquida" type="checkbox" /></td>
+                                <td>
+                                    <img src="http://192.168.100.2/portal/app/server/php/files/16%20%28124%29.png" style="display:block; overflow:hidden; float:left; width: 100px; margin-bottom: 0px !important; margin: 4px;" class="thumbnail">
+                                   <span style="display: block; overflow: hidden;float: left;">
+                                       <b>Sandalia usaflex 115r3923 50 c mes pr</b><br/>
+                                       <span class="muted">Código interno <b>172563</b><br/>
+                                       Referência: <b>115R3923 50 C MES</b></span>
+                                   </span>
+                                </td>
+                                <td>12/03/2014</td>
+                                <td>
+                                    Entrada: 50<br/>
+                                    Estoque: 100
+                                </td>
+                                <td>
+                                    Custo: R$ 60,03<br/>
+                                    Venda: R$ 139,90
+                                </td>
+                                <td>
+                                    <select data-rel="<?php echo $j; ?>" class="input-small select-row" style="margin-bottom: 7px; width: 120px;">
+                                        <option value="">Selecione</option>
+                                        <option value="10">- 10%</option>
+                                        <option value="20">- 20%</option>
+                                        <option value="30">- 30%</option>
+                                        <option value="40">- 40%</option>
+                                        <option value="50">- 50%</option>
+                                        <option value="60">- 60%</option>
+                                        <option value="70">- 70%</option>
+                                        <option value="livre">Valor livre</option>
+                                    </select><br/>
+                                    <div style="clear: both;display: none;" class="input-prepend input-append valor-row-<?php echo $j; ?>">
+									   <span class="add-on">R$</span><input style="width: 50px" class="input-small valor-livre" type="text"><span class="btn btn-info add-on">&nbsp;<i class="icon icon-white icon-save"></i>&nbsp;</span>
+								    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="center"><input class="check-liquida" type="checkbox" /></td>
+
+                                <td>
+                                    <img src="http://192.168.100.2/portal/app/server/php/files/8%20%28303%29.png" style="display:block; overflow:hidden; float:left; width: 100px; margin-bottom: 0px !important; margin: 4px;" class="thumbnail">
+                                    <span style="display: block; overflow: hidden;float: left;">
+                                       <b>Tamanco usaflex 115i1494 14 c flo pr</b><br/>
+                                       <span class="muted">Código interno: <b>172586</b><br/>
+                                       Referência: <b>115I1494 14 C FLO</b></span>
+                                   </span>
+                                </td>
+                                <td>12/03/2014</td>
+                                <td>
+                                    Entrada: 50<br/>
+                                    Estoque: 100
+                                </td>
+                                <td>
+                                    Custo: R$ 60,03<br/>
+                                    Venda: R$ 139,90
+                                </td>
+                                <td>
+                                <?php $j++; ?>
+                                    <select data-rel="<?php echo $j; ?>" class="input-small select-row" style="margin-bottom: 7px; width: 120px;">
+                                        <option value="">Selecione</option>
+                                        <option value="10">- 10%</option>
+                                        <option value="20">- 20%</option>
+                                        <option value="30">- 30%</option>
+                                        <option value="40">- 40%</option>
+                                        <option value="50">- 50%</option>
+                                        <option value="60">- 60%</option>
+                                        <option value="70">- 70%</option>
+                                        <option value="livre">Valor livre</option>
+                                    </select><br/>
+                                    <div style="clear: both;display: none;" class="input-prepend input-append valor-row-<?php echo $j; ?>">
+									   <span class="add-on">R$</span><input style="width: 50px" class="input-small valor-livre" type="text"><span class="btn btn-info add-on">&nbsp;<i class="icon icon-white icon-save"></i>&nbsp;</span>
+								    </div>
+                                </td>
+                            </tr>
+                            <?php } ?>
+                        </tbody>
+                     </table>
+                </div>
+            </div>
+            </fieldset>
+            </form>
+        </div>
+        <?php } ?>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+    	$('.valor-livre').maskMoney({symbol:"",decimal:",",thousands:"."});
+        $('#select-header').change(function() {
+            if($(this).val() === 'livre') {
+                $('#valor-header').show();
+            } else {
+            	$('#valor-header').hide();
+            }
+        });
+
+        $('.select-row').change(function() {
+            if($(this).val() === 'livre') {
+                $('.valor-row-'+$(this).attr('data-rel')).show();
+            } else {
+            	$('.valor-row-'+$(this).attr('data-rel')).hide();
+            }
+        });
+
+        $('#check-todos').click(function() {
+            if ($(this).attr('checked') === 'checked') {
+                $('.check-liquida').attr('checked', 'checked');
+                $('.check-liquida').parent().addClass('checked');
+            } else {
+            	$('.check-liquida').removeAttr('checked');
+            	$('.check-liquida').parent().removeClass('checked');
+            }
+        });
+    });
+</script>

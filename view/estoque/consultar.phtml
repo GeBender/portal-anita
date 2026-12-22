@@ -1,0 +1,213 @@
+<?php
+$migalhas = array("Estoque" => "#", 'Gerar Precos' => '#');
+require_once 'view/components/migalhas.phtml'; ?>
+
+<div class="row-fluid">
+	<form class="form-horizontal" method="get" id="form-busca-para-credito" action="<?php echo Cupcake::url(); ?>estoque/consultar">
+    	<fieldset>
+			<div class="box span12">
+    	
+    			<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-search"></i> Consultar Estoque</h2></div>
+				<div class="box-content">
+        	
+        			<div class="row-fluid">
+						<div class="span4">
+
+			        		<div class="control-group">
+								<label class="control-label" for="focusedInput"><strong>Código interno</strong></label>
+								<div class="controls">
+									<input type="number" required="required" name="codigo" maxlength="6" value="<?php echo @$_GET['codigo']; ?>" class="form control form-control-lg">
+								</div>
+							</div>
+						</div>
+
+						<div class="span4">
+							<div class="control-group">
+								<label class="control-label" for="focusedInput">Cor Saci</label>
+								<div class="controls">
+									<input type="text" name="cor" value="<?php echo @$_GET['cor']; ?>" class="form control form-control-lg">
+								</div>
+							</div>
+						</div>
+
+						<div class="span4">
+						  <button type="submit" value="gerar-arquivo" class="btn btn-large btn-info">Consultar</button>
+						</div>
+
+
+					</div>
+    			</div>
+
+    		</div>
+		</fieldset>
+	</form>
+</div>
+
+<div class="row-fluid">
+    <div class="box span12">
+    	<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-map-marker"></i> Mapa do estoque</h2></div>
+    	<div class="box-content">
+        	<?php if (!isset($produto)) { ?> 
+    		<div class="alert alert-info">
+				<button type="button" class="close" data-dismiss="alert">×</button>
+				<h3>Faça uma consulta no formulário acima</h3>
+			</div>
+			<?php  } elseif(!$produto->getInternalCode()) { ?>
+				<div class="alert alert-danger">
+					<button type="button" class="close" data-dismiss="alert">×</button>
+					<h3>Produto não encontrado :(</h3>
+				</div>
+			<?php } else { ?>
+			<legend><?php echo $produto->nome_produto; ?> - código: <span style="font-size:75%"><?php echo $produto->getInternalCode(); ?> - R$ <?php echo number_format($produto->getPrice(), 2, ',', '.'); ?></span></small></legend>
+			<div class="box-content">
+				<ul class="nav nav-tabs" id="myTab">
+					<?php 
+					$i = 0;
+					foreach ($produto->colors() as $cor => $estoque) {
+						if (strtolower($cor) === strtolower(@$_GET['cor']) || !isset($_GET['cor'])) { ?>
+						<li style="font-weight: bold; font-size: 125%" class="<?php echo ($i === 0) ? 'active' : false; ?>"><a href="#cor<?php echo $i; ?>"><?php echo $cor; ?></a></li>
+					<?php 
+							$i++;
+						}
+					} ?>
+				</ul>
+				<div id="myTabContent" class="tab-content box-content">
+
+					<?php
+					$i = 0;
+					foreach ($produto->colors() as $cor => $estoque) {
+						if (strtolower($cor) === strtolower(@$_GET['cor']) || !isset($_GET['cor'])) { ?>
+						<div class="tab-pane <?php echo ($i === 0) ? 'active' : false; ?>" id="cor<?php echo $i ?>">
+							<h3>Lojas <small> - Selecione uma loja para ver o estoque</small></h3>
+							<div class="box-content">
+								<ul class="nav nav-tabs" id="myTab">
+								<?php 
+								$j = 0;
+								foreach ($produto->stores() as $loja => $estoqueLoja) { ?>
+									<li style="font-weight: bold; font-size: 125%" class="<?php echo ($j === 0) ? 'active' : false; ?>"><a href="#cor<?php echo $i; ?>loja<?php echo $loja; ?>"><?php echo $loja; ?></a></li>
+								<?php 
+									$j++;
+								} ?>
+								<li style="font-weight: bold; font-size: 125%" class=""><a href="#consolidado<?php echo $i; ?>">Site</a></li>
+								</ul>
+								<div id="myTabContent2" class="tab-content box-content">
+									<?php 
+									$j = 0;
+									$consolidado = [];
+									foreach ($produto->stores() as $loja => $estoqueLoja) { ?>
+										<div class="tab-pane <?php echo ($j === 0) ? 'active' : false; ?>" id="cor<?php echo $i; ?>loja<?php echo $loja ?>">
+											<div class="box-content" style="text-align: center; padding-top: 25px">
+												<span class="" style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;">Saci:</span>
+											<?php $l = 0;
+											 foreach ($produto->stock() as $stock) {
+											 	if($tipo === 'internal' || $sku == $stock->getSku()) {
+												if($stock->getStoreCode() === (string) $loja && $stock->getColor() === (string) $cor) {
+													$l++; ?>
+													<span style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;" class="label label-<?php echo $stock->getLabel(); ?>"><?php echo $stock->getSize(); ?>: <?php echo $stock->getQuantity(); ?></span>
+												<?php }
+													} ?>
+											<?php
+											 }
+											 if ($l === 0) { ?>
+												<div class="alert alert-info">
+													<button type="button" class="close" data-dismiss="alert">×</button>
+													<strong>Ops!</strong> Nada nesta loja...
+												</div>
+											 <?php } ?>
+											</div>
+										</div>
+									<?php
+										$j++;
+									 } ?>
+									 <div class="tab-pane" id="consolidado<?php echo $i; ?>">
+											<div class="box-content" style="text-align: center; padding-top: 25px">
+											<?php 
+											$sizes = [];
+											foreach ($produto->siteStock() as $stock) {
+												if($stock->getColor() === (string) $cor) {
+													$sizes[$stock->getSize()] = $stock;
+												}
+											}
+											ksort($sizes); ?>
+											<span class="" style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;width: 120px;text-align: right;">Saci:</span>
+											<?php foreach ($sizes as $stock) {
+													if($tipo === 'internal' || $sku == $stock->getSku()) { ?>
+												<span style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;" class="label label-<?php echo $stock->getLabel(); ?>"><?php echo $stock->getSize(); ?>: <?php echo $stock->getQuantity(); ?></span>
+											<?php 	}
+												} ?>
+											</div>
+
+											<div class="box-content" style="text-align: center; padding-top: 25px">
+												<span class="" style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;width: 120px;text-align: right;">Reservas:</span>
+												<?php 
+													$qtdReserved = [];
+													foreach ($sizes as $stock) {
+														if($tipo === 'internal' || $sku == $stock->getSku()) {
+														$qtdReserved[$stock->getSize()] = $reserved->countCodeBar($stock->getSku()); ?>
+												<span style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;" class="label label-<?php echo ((int) $qtdReserved[$stock->getSize()] > 0) ? 'important' : 'default'; ?>">
+													<?php echo $stock->getSize(); ?>: <?php echo $qtdReserved[$stock->getSize()]; ?>
+												</span>
+												<?php }
+													} ?>
+											</div>
+
+											<div class="box-content" style="text-align: center; padding-top: 25px">
+												<span class="" style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;width: 120px;text-align: right;">Quebras:</span>
+												<?php 
+													$qtdBroken = [];
+													foreach ($sizes as $stock) {
+														if($tipo === 'internal' || $sku == $stock->getSku()) {
+														$qtdBroken[$stock->getSize()] = $BrokenStockItemDAO->sumBrokenItems($stock->getSku()); ?>
+												<span style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;" class="label label-<?php echo ((int) $qtdBroken[$stock->getSize()] > 0) ? 'important' : 'default'; ?>">
+													<?php echo $stock->getSize(); ?>: <?php echo $qtdBroken[$stock->getSize()]; ?>
+												</span>
+												<?php }
+													} ?>
+											</div>
+
+											<div class="box-content" style="text-align: center; padding-top: 25px">
+												<span class="" style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;width: 120px;text-align: right;">Site:</span>
+												<?php foreach ($sizes as $stock) {
+													if($tipo === 'internal' || $sku == $stock->getSku()) {
+													$qtdSite = ($stock->getQuantity() - $qtdReserved[$stock->getSize()] - $qtdBroken[$stock->getSize()]);
+													$qtdSite = ($qtdSite < 0) ? 0 : $qtdSite; ?>
+												<span style="font-size:175%; display: block;float: left;padding:7px; margin-right: 5px;" class="label label-<?php echo $stock->getLabel($qtdSite); ?>">
+													<?php echo $stock->getSize(); ?>: <?php echo $qtdSite; ?>
+												</span>
+												<?php }
+													} ?>
+											</div>
+
+											<div class="box-content" style="text-align: right;padding-top: 25px;">
+												<a class="btn btn-info ajax-link load-modal" href="<?php echo Cupcake::url(); ?>estoque/atualiza-site/<?php echo $_GET['codigo']; ?>/<?php echo base64_encode($cor); ?>"><i class="fa fa-retweet"></i> Atualizar site</a>
+											</div>
+										</div>
+								</div>
+							</div>
+							
+						</div>
+					<?php 
+							$i++;
+						}
+					} ?>
+				</div>
+			</div>
+			<?php } ?>
+		</div>
+	</div>
+</div>
+<script>
+	$(document).ready(function() {
+		$('#loja').change(function() {
+			document.location.href = '<?php echo Cupcake::here(); ?>?loja='+$(this).val();
+		});
+
+		$('#btn-limpar').click(function() {
+			if($('#fila').val() == '') {
+				CupcakeAlert('Selecione uma fila para limpar');
+			} else {
+				window.location.href = '<?php echo Cupcake::url(); ?>estoque/limpa-etiquetas?loja='+$('#loja').val()+'&fila='+$('#fila').val();
+			}
+		});
+	});
+</script>

@@ -1,0 +1,108 @@
+<?php
+$migalhas = array('Conteúdo do portal' => 'conteudo');
+require_once 'view/components/migalhas.phtml';
+?>
+<div class="row-fluid sortable">
+	<div class="box span12">
+		<div class="box-header well" data-original-title>
+			<h2><i class="icon-user"></i> Novo Conteúdo</h2>
+		</div>
+		<div class="box-content">
+
+            <form enctype="multipart/form-data" class="form-horizontal" method="post" action="<?php echo Cupcake::url(); ?>portal-conteudo/salva-conteudo">
+                <fieldset>
+                    <input type="hidden" name="conteudo[id]" value="<?php echo @$conteudo['id']; ?>" />
+					<legend>Administração de conteúdo dos POPs</legend>
+
+								<div class="alert alert-block ">
+							<button type="button" class="close" data-dismiss="alert">×</button>
+							<h4 class="alert-heading">Dicas:</h4>
+							<p>
+								- Antes de enviar o arqivo, renomeie afim de retirar acentos, cedilhas, espaços e outros caracteres especiais. Um bom nome de arquivo é: <b>nome-do-arquivo.pdf</b><br>
+								- Quando atualizar um arquivo evite utilizar o mesmo nome do anterior, para evitar problemas de cache, utilize por exemplo <b>nome-do-arquivo1.pdf</b>
+							</p>
+						</div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">Arquivo </label>
+                        <div class="controls">
+                            <input type="file" name="link" class="input-conteudo input-xlarge" />
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">Link </label>
+                        <div class="controls">
+                            <input value="<?php echo @$conteudo['link']; ?>" name="conteudo[link]" type="text" class="input-conteudo input-xlarge" />
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">Setor </label>
+                        <div class="controls">
+                        	<select name="conteudo[setor]" required="required" class="typeahead input-conteudo input-xlarge">
+                                <option value="">Selecione</option>
+                                <option <?php if(@$conteudo["setor"] == "Documentos") echo "selected"; ?>>Documentos</option>
+                                <option <?php if(@$conteudo["setor"] == "Links") echo "selected"; ?>>Links</option>
+                                <option <?php if(@$conteudo["setor"] == "Manuais") echo "selected"; ?>>Manuais</option>
+                                <option <?php if(@$conteudo["setor"] == "POPs") echo "selected"; ?>>POPs</option>
+                            </select>
+                        </div>
+                    </div>
+					<div class="control-group">
+				        <label class="control-label" for="typeahead">Sub-setor </label>
+					    <div class="controls">
+						    <select name="conteudo[sub_setor]" class="typeahead input-conteudo input-xlarge">
+                                <option value="">Selecione</option>
+                                <optgroup label="Documentos">
+                                    <option value="Certidão e Documentos Fiscais" <?php if(@$conteudo["sub_setor"] == "Certidão e Documentos Fiscais") echo "selected"; ?>>Certidão e Documentos Fiscais</option>
+                                    <option value="StiloA Card" <?php if(@$conteudo["sub_setor"] == "StiloA Card") echo "selected"; ?>>StiloA Card</option>
+                                </optgroup>
+                                <option value="" <?php if(@$conteudo["setor"] == "Links" and @$conteudo["sub_setor"] == "") echo "selected"; ?>>Links</option>
+                                <optgroup label="Manuais">
+                                    <option value="Equipamentos" <?php if(@$conteudo["sub_setor"] == "Equipamentos") echo "selected"; ?>>Equipamentos</option>
+                                    <option value="Procedimentos" <?php if(@$conteudo["sub_setor"] == "Procedimentos") echo "selected"; ?>>Procedimentos</option>
+                                </optgroup>
+                                <optgroup label="POPs">
+                                    <option value=".RH - Informativos" <?php if(@$conteudo["sub_setor"] == ".RH - Informativos") echo "selected"; ?>>.RH - Informativos</option>
+                                    <option value=".RH / DP" <?php if(@$conteudo["sub_setor"] == ".RH / DP") echo "selected"; ?>>.RH / DP</option>
+                                    <option value=".Treinamento Diário" <?php if(@$conteudo["sub_setor"] == ".Treinamento Diário") echo "selected"; ?>>.Treinamento Diário</option>
+                                    <option value="Almoxarifado" <?php if(@$conteudo["sub_setor"] == "Almoxarifado") echo "selected"; ?>>Almoxarifado</option>
+                                    <option value="Devolução" <?php if(@$conteudo["sub_setor"] == "Devolução") echo "selected"; ?>>Devolução</option>
+                                    <option value="Financeiro" <?php if(@$conteudo["sub_setor"] == "Financeiro") echo "selected"; ?>>Financeiro</option>
+                                    <option value="Malote" <?php if(@$conteudo["sub_setor"] == "Malote") echo "selected"; ?>>Malote</option>
+                                    <option value="Mesa de Crédito" <?php if(@$conteudo["sub_setor"] == "Mesa de Crédito") echo "selected"; ?>>Mesa de Crédito</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+					<div class="control-group">
+                        <label class="control-label" for="typeahead">Título </label>
+                        <div class="controls">
+                            <input value="<?php echo @$conteudo['label']; ?>" required="required" name="conteudo[label]" type="text" class="input-conteudo input-xlarge" />
+                        </div>
+                    </div>
+					<div class="control-group">
+                        <label class="control-label" for="typeahead">Ícone </label>
+                        <div class="controls">
+                            <input value="<?php echo @$conteudo['icone']; ?>" name="conteudo[icone]" type="text" class="input-conteudo input-xlarge" > <a href="http://fontawesome.io/icons/" target="_BLANK"><i class="fa fa-flag"></i></a>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">Status </label>
+                        <div class="controls">
+                            <select required="required" name="conteudo[status]" class="input-conteudo input-xlarge">
+                            	<option value="">Selecione</option>
+                            	<option <?php if (@$conteudo['status'] === 'Ativo') echo 'Selected'; ?>>Ativo</option>
+                            	<option <?php if (@$conteudo['status'] === 'Inativo') echo 'Selected'; ?>>Inativo</option>
+                            </select>
+                        </div>
+                    </div>
+
+					<div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Salvar conteúdo</button>
+                        <button type="reset" class="btn">Cancel</button>
+					</div>
+			  </fieldset>
+			</form>
+        </div>
+    </div><!--/span-->
+</div><!--/row-->

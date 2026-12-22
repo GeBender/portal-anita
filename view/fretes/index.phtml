@@ -1,0 +1,105 @@
+<?php
+
+$migalhas = array("Fretes, preços e prazos" => "#");
+require_once 'view/components/migalhas.phtml';
+
+Cupcake::showComponent("fretes.buscaPrecosEPrazos");
+//Requirer::file("view.components.fretes.buscaPrecosEPrazos"); ?>
+<!-- 
+<div class="row-fluid">
+	<div class="box span12">
+
+		<div class="box-header well">
+			<h2><i class="icon-cog"></i> Gerador</h2>
+			<div class="box-icon">
+				<a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+				<a href="#" class="btn btn-close btn-round"><i class="icon-remove"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content">
+			<div class="row-fluid">
+				<div class="span6">
+					<form class="form-horizontal" method="post" id="form-busca-compras" action="<?php echo Cupcake::url()."compras/listar"; ?>">
+						<fieldset>
+							<input type="hidden" name="formId" value="busca-rapida-compras">
+							<legend>Adicionar regra</legend>
+							<div class="control-group">
+								<label class="control-label" for="appendedPrependedInput">Especificações: </label>
+								<div class="controls">
+									<div class="input-prepend input-append">
+<?php 								$attr = array("values" => array("Fixar", "Aumentar", "Diminuir"), "class"=>"input-small", "empty"=>" ", "name"=>"regra", "id"=>"regraPP", "required"=>"required");
+			 							echo $FormHelper->Select($attr); ?><span class="add-on"> o </span><?php
+			 							$attr = array("values" => array("Prazo"=>"Prazo", "Sedex"=>"Sedex", "E-sedex"=>"E-sedex", "PAC"=>"PAC"), "class"=>"input-small", "empty"=>" ", "name"=>"tipo", "id"=>"tipoPP", "required"=>"required");
+										echo $FormHelper->Select($attr); ?><span class="add-on"> em </span><input class="input-small float" name="valor" id="valorPP" type="text" required="required"><?php
+										$attr = array("values" => array("dias"=>"dia(s)", "porcento"=>"porcento %", "reais"=>"Reais R$"), "class"=>"input-small", "empty"=>" ", "name"=>"tipoInidade", "id"=>"tipoInidadePP", "required"=>"required");
+										echo $FormHelper->Select($attr); ?>
+									</div>
+								</div>
+							</div>
+							<div class="control-group">
+								<label class="control-label" for="busca-fornecedores">para a(s) localidade(s):</label>
+								<div class="controls">
+<?php 								$attr = array("values" => $localidades, "name"=>"locaisPP", "id"=>"busca-localidades", "class"=>"chosen-select", "data-placeholder"=>"Selecione uma ou mais localidades", "multiple"=>"multiple", "data-rel"=>"chosen", "required"=>"required");
+	 								echo $FormHelper->Select($attr); ?>
+								</div>
+							</div>
+							<div class="form-actions">
+								<button type="submit" class="btn btn-mini btn-info nao-tem">Adicionar regra</button>
+								<button type="reset" class="btn btn-mini">Cancelar</button>
+							</div>
+
+						</fieldset>
+					</form>
+				</div>
+				<div class="span6">
+				<legend>Regras definidas</legend>
+				<table class="table table-striped">
+							  <thead>
+								  <tr>
+									  <th>Prioridade</th>
+									  <th>Regra</th>
+
+									  <th>Ações</th>
+								  </tr>
+							  </thead>
+							  <tbody>
+							  <?php foreach ($regras->result as $k => $regra) { ?>
+								<tr>
+									<td class="center"># <?php echo $k+1; ?></td>
+									<td><b><?php echo $regra["regra"]?></b> o <?php echo $regra["tipo"]; ?> <?php echo ($regra["servico"] != "todos") ? "do" : "de" ?> <b><?php echo $regra["servico"]; ?></b> em <b><?php echo $regra["valor"]; ?> <?php echo $regra["unidade"]; ?></b> para <b><?php echo $regra["localidade"]; ?></b></td>
+
+									<td class="center">
+										<div class="btn btn-info btn-mini nao-tem">Editar</div>
+										<div class="btn btn-danger btn-mini nao-tem">Apagar</div>
+									</td>
+								</tr>
+								<?php } ?>
+							  </tbody>
+						 </table>
+				<button type="submit" class=" btn btn-inverse nao-tem"><i class="icon icon-white icon-gear"></i> Aplicar todas as regras</button>
+				</div>
+			</div>
+			<div class="clearfix"></div>
+			<a href="<?php echo Cupcake::url()?>fretes/atualizar-tudo" data-rel="popover" data-content="Saiba que esta ação fará milhares de consultas aos correios e pode demorar até mesmo alguns dias." title="Atenção" class="btn btn-info load-modal"><i class="icon icon-white icon-refresh"></i> Atualizar tudo</a>
+
+			<a href="<?php echo Cupcake::url(); ?>fretes/salvar" target="_BLANK" data-rel="popover" data-content="é uma nobre virtude. Aproveite para exercitá-la após clicar neste botão. ;)" title="A paciência" class="btn btn-success"><i class="icon icon-white icon-xls"></i> Salvar preços e prazos</a>
+
+		</div>
+	</div>
+</div> -->
+
+<script>
+	$(document).ready(function() {
+		$('#tipoPP').change(function() {
+			if($(this).val() == 'Prazo') {
+				$("#tipoInidadePP option[value='reais']").hide();
+				$("#tipoInidadePP option[value='dias']").show();
+			} else {
+				$("#tipoInidadePP option[value='reais']").show();
+				$("#tipoInidadePP option[value='dias']").hide();
+			}
+		});
+//		$("#valorPP").mask("9?999999");
+	});
+</script>

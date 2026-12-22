@@ -1,0 +1,153 @@
+<?php
+$migalhas = array(
+        'Ranking' => 'vendas',
+        'Vendas por vendedor' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+
+?>
+
+<div class="row-fluid center" style="margin-bottom: 15px;">
+    <div class="span4">
+        <a class="btn btn-small btn-info left" href="?mes=<?php echo $mesAnterior; ?>&ano=<?php echo $anoAnterior; ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo $meses[$mesAnterior]; ?> <?php echo $anoAnterior; ?></a>
+    </div>
+    <div class="span4">
+        <span class="center"><h3 style="margin-bottom: 10px;">Vendas por vendedor <small> / <?php if($loja !== '0') { ?>Loja <?php echo $loja; } else { ?>Todas as lojas<?php } ?>, <?php echo $mesAno; ?></small></h3></span>
+    </div>
+    <div class="span4">
+        <a class="btn btn-small btn-info right" href="?mes=<?php echo $proximoMes ?>&ano=<?php echo $proximoAno?>"><?php echo $meses[$proximoMes]; ?> <?php echo $proximoAno; ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+    </div>
+</div>
+
+<div class="row-fluid center">
+    <div class="span12">
+        <table class="table table-bordered bootstrap-datatable datatable">
+            <thead>
+                <tr>
+                <?php $ordenado = 'icon-black icon-arrowthick-s';
+                      $ordenar = 'icon-carat-1-s';?>
+                    <th style="vertical-align: middle;">#</th>
+                    <th style="vertical-align: middle;">Vendedor(a)<i class="icon <?php echo ($ordem === 'vendedor') ? $ordenado : $ordenar; ?> right"></i></th>
+                    <th style="vertical-align: middle;width: 110px;" nowrap="nowrap">
+                        Transações<i class="icon <?php echo ($ordem === 'transacoes') ? $ordenado : $ordenar; ?> right"></i>
+                    </th>
+                    <th style="vertical-align: middle;width: 110px;" nowrap="nowrap">
+                        Itens<i class="icon <?php echo ($ordem === 'itens') ? $ordenado : $ordenar; ?> right"></i>
+                    </th>
+                    <th style="vertical-align: middle;width: 110px;" nowrap="nowrap">
+                        Itens por venda<i class="icon <?php echo ($ordem === 'itensVenda') ? $ordenado : $ordenar; ?> right"></i>
+                    </th>
+                    <th style="vertical-align: middle;">
+                        Ticket médio<i class="icon <?php echo ($ordem === 'ticketMedio') ? $ordenado : $ordenar; ?> right"></i>
+                    </th>
+                    </th>
+                    <th style="vertical-align: middle;">Valor<i class="icon <?php echo ($ordem === 'valor') ? $ordenado : $ordenar; ?> right"></i>
+                    </th>
+                    <th style="vertical-align: middle;">% Sobre venda da loja</th>
+                </tr>
+            </thead>
+            <tbody>
+      <?php $pos = 1;
+            $totalTransacoes = 0;
+            $totalItens = 0;
+            $totalVendas = 0;
+            foreach ($vendas as $venda) {
+
+                ($pos < 4) ? $medalha = '<span class="icon-distintivos medalha'.$pos.' right"></span>': $medalha = false;
+                ($pos < 4) ? $cor = 'rgb(73, 73, 186)' : $cor = ($pos > (count($vendas) - 3)) ? 'rgb(255, 104, 104)' : 'black';
+                $cor = 'black';
+
+                $totalVendas += $venda['valor'];
+                $valorMaisSite = ((float) $venda['valor'] + (float) $venda['site']);
+                $totalTransacoes += $venda['transacoes'];
+                $totalItens += $venda['itens']; ?>
+                <tr>
+                    <td style="color: <?php echo $cor; ?>"><?php echo $pos; ?>º <?php echo $medalha; ?></td>
+                    <td style="color: <?php echo $cor; ?>"><?php if($loja === '0') { ?>L<?php echo $venda['loja']; ?> - <?php } ?><?php echo ucwords(strtolower($venda['vendedor'])); ?></td>
+                    <td style="color: <?php echo $cor; ?>" class="center">
+                        <?php echo number_format($venda['transacoes'], 0, '', '.'); ?>
+                    </td>
+                    <td style="color: <?php echo $cor; ?>" class="center">
+                        <div style="display: none;"><?php echo $venda['itens']; ?></div>
+                        <?php echo $venda['itens']; ?>
+                    </td>
+                    <td style="color: <?php echo $cor; ?>" class="center">
+                        <div style="display: none;"><?php echo ((int) $venda['itens']/(int) $venda['transacoes']); ?></div>
+                        <?php echo number_format(((int) $venda['itens']/(int) $venda['transacoes']), 2, ',', '.'); ?>
+                    </td>
+                    <td style="color: <?php echo $cor; ?>" class="center">
+                        <div style="display: none;"><?php echo ((int) $valorMaisSite/(int) $venda['transacoes']); ?></div>
+                        R$ <?php echo number_format(((int) $valorMaisSite/(int) $venda['transacoes']), 2, ',', '.'); ?>
+                    </td>
+                    <td style="color: <?php echo $cor; ?>" class="center">
+                        <div style="display: none;"><?php echo (int) $valorMaisSite; ?></div>
+                        R$ <?php echo number_format($valorMaisSite, 2, ',', '.'); ?>
+                    </td>
+                    <td style="color: <?php echo $cor; ?>" class="center">
+                        <div style="display: none;"><?php echo (int) (($valorMaisSite*100)/$vendaTotal); ?></div>
+                        <?php echo number_format((($valorMaisSite*100)/$vendaTotal), 2, ',', '.'); ?>%
+                    </td>
+                    
+                </tr>
+        <?php   $pos++;
+            } ?>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td style="text-align: right;" colspan="2"><b>Totais:</b></td>
+                    <td style="text-align: center;">
+                        <b><?php echo $totalTransacoes; ?></b>
+                    </td>
+                    <td style="text-align: center;">
+                        <b><?php echo $totalItens; ?></b>
+                    </td>
+                    <td style="text-align: center;">
+                        <b><?php echo number_format(($totalItens / $totalTransacoes), 2, ',', '.'); ?></b>
+                    </td>
+                    <td style="text-align: center;">
+                        <b>R$ <?php echo number_format(($totalVendas / $totalTransacoes), 2, ',', '.'); ?></b>
+                    </td>
+                    <td style="text-align: center;">
+                        <b>R$ <?php echo number_format($totalVendas, 2, ',', '.'); ?></b>
+                    </td>
+                    <td style="text-align: center;">
+                        
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function() {
+    	$('.datatable').dataTable({
+        	"searching": false,
+        	"bPaginate": false,
+            "order": [0, 'asc'],
+            "pageLength": 25,
+    		"sDom": "<'row-fluid'<'span6'l><'span6'f>r>t<'row-fluid'<'span12'i><'span12 center'p>>",
+            "oLanguage": {
+    		  "sLengthMenu": "_MENU_ Registros por página",
+    		  "sSearch": "Buscar: ",
+    		  "sSortAscending": "Ordernar de forma crescente",
+    		  "sSortDescending": "Ordernar de forma decrescente",
+    		  "sEmptyTable": "Nada por aqui",
+              "sInfo": "Mostrando do _START_º ao _END_º de _TOTAL_ registros",
+              "sInfoEmpty": "",
+    		  "sInfoFiltered": ", filtrado(s) dentre _MAX_ registros",
+    		  "sDecimal": ",",
+    		  "sThousands": ".",
+    		  "sLoadingRecords": "Carregando...",
+    		  "sProcessing": "Carregando...",
+    		  "sZeroRecords": "Nenhum registro encontrado para esta busca",
+              "oPaginate": {
+                  "sFirst": "Primeiro",
+        		  "sLast": "Último",
+        		  "sNext": "Próximo",
+        		  "sPrevious": "Anterior",
+              },
+    		},"columnDefs": [{ "orderable": false, "targets": 6 },]} );
+    });
+</script>

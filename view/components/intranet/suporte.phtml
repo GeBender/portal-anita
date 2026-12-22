@@ -1,0 +1,123 @@
+<h3><i class="fa fa-envelope-o"></i> <small>Preencha o formulário abaixo para fazer sua solicitação ao CPD:</small></h3>
+<br/>
+<div style="display: none;" id="solicita-ok" class="alert alert-success" role="alert"><strong>Ok, </strong>sua solicitação foi enviada com sucesso!</div>
+<form class="form-horizontal suporte-form" method="post" action="<?php echo Cupcake::url(); ?>pede-suporte">
+    <fieldset>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box-content">
+
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">Solicitante: </label>
+                        <div class="controls">
+                            <input type="text" name="nome" style="width: 100%" required="required" class="input-large">
+                        </div>
+                     </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">E-mail: </label>
+                        <div class="controls">
+                            <input type="email" name="email" style="width:100%" required="required" class="input-large">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="typeahead">Ramal: </label>
+                        <div class="controls">
+                            <input type="text" name="ramal" style="width: 100%" required="required" class="input-large">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="control-group">
+                    <label class="control-label" for="typeahead">Loja: </label>
+                    <div class="controls">
+                        <select name="loja" style="width: 100%" required="required">
+                            <option value="">Selecione</option>
+                            <?php foreach($lojas as $k => $loja) { ?>
+                                <option value="<?php echo $loja; ?>"><?php echo $loja; ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="typeahead">Tipo: </label>
+                    <div class="controls">
+                        <select name="tipo" style="width: 100%" id="tipo-solicitacao" required="required">
+                            <option value="">Selecione</option>
+                            <?php foreach($solicitacoes as $k => $solicitacao) { ?>
+                                <option value="<?php echo $k; ?>"><?php echo $solicitacao['tipo']; ?></option>
+                            <?php } ?>
+                        </select>
+                            <?php foreach($solicitacoes as $k => $solicitacao) { ?>
+                                <input type="hidden" value="<?php echo $solicitacao['dica']; ?>" id="dica-<?php echo $k; ?>">
+                            <?php } ?>
+                            <?php foreach($solicitacoes as $k => $solicitacao) { ?>
+                                <input type="hidden" value="<?php echo $solicitacao['prazo']; ?>" id="prazo-<?php echo $k; ?>">
+                            <?php } ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="control-label" for="typeahead">Solicitação: </label>
+                <div class="controls">
+                    <div class="control-group">
+                        <div style="display: none;" id="dica-e-prazo" class="alert alert-danger" role="alert"><strong>Atenção: </strong><span id="span-dica"></span><br>
+                            <strong>Prazo: </strong><span id="span-prazo"></span>
+                        </div>
+                        <textarea name="solicitacao" rows="3" id="area-solicita" style="width:100%" required="required" class="input input-xlarge"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions col-md-12">
+                <button style="margin-left: 15px;" type="submit" class="btn btn-primary "><i class="fa fa-life-ring"></i> Abrir chamado</button>
+                <button type="reset" class="btn">Cancelar</button>
+            </div>
+        </div>
+    </fieldset>
+</form>
+
+<script>
+$('#tipo-solicitacao').change(function() {
+    if($(this).val() !== '') {
+        $('#dica-e-prazo').show();
+        if ($('#dica-'+$(this).val()).val() !== '') {
+            $('#span-dica').html($('#dica-'+$(this).val()).val());
+        } else {
+        	$('#span-dica').html('Coloque o máximo de informações para agilizar o atendimento.');
+        }
+        if ($('#prazo-'+$(this).val()).val() !== '') {
+            $('#span-prazo').html($('#prazo-'+$(this).val()).val());
+        } else {
+        	$('#span-prazo').html('A definir');
+        }
+        $('#area-solicita').focus();
+    } else {
+    	$('#dica-e-prazo').hide();
+    }
+    $('.suporte-form').submit(function() {
+        loadingModal();
+		type = $(this).attr('method').toUpperCase();
+		url = $(this).attr('action');
+		data = $(this).serialize();
+
+		$.ajax({
+			type: type,
+	  		url: url,
+	  		data: data,
+			success:function(data){
+			    closeModal();
+			    $('#dica-e-prazo').hide();
+			    $('#solicita-ok').show();
+			    $('.suporte-form').trigger("reset")
+			}
+		});
+		return false;
+	});
+
+});
+</script>

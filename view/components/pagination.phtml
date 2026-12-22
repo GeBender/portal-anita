@@ -1,0 +1,14 @@
+<?php //if ($lista->getPages() > 1) {
+$request['CupcakePage'] =  ($lista->getPage()-1); ?>
+<div class="pagination pagination-centered no-print">
+	<ul>
+		<li class="<?php echo ($lista->getPage() == 1) ? "active" : false; ?>" data-rel="<?php echo $lista->getPage()-1; ?>"><a href="<?php echo Cupcake::here() . '?navData=' . Criptonita::encode(serialize($request)); ?>">Anterior</a></li>
+		<?php for($i=$lista->getPaginateIni(); $i <= $lista->getPaginateEnd(); $i++) {
+		          $request['CupcakePage'] =  $i; ?>
+			<li class="<?php echo ($lista->getPage() == $i) ? "active" : false; ?>" data-rel="<?php echo $i; ?>"><a href="<?php echo Cupcake::here() . '?navData=' . Criptonita::encode(serialize($request)); ?>"><?php echo $i; ?></a></li>
+		<?php }
+		$request['CupcakePage'] =  ($lista->getPage()+1); ?>
+		<li class="<?php echo ($lista->getPage() == $lista->getPages()) ? "active" : false; ?>" data-rel="<?php echo $lista->getPage()+1; ?>"><a href="<?php echo Cupcake::here() . '?navData=' . Criptonita::encode(serialize($request)); ?>">Próxima</a></li>
+	</ul>
+</div>
+<?php //} ?>

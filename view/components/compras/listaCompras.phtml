@@ -1,0 +1,80 @@
+					<table class="table table-bordered table-striped table-condensed">
+					<thead>
+						<tr>
+							<th>
+								<?php if($labelFiltros = $ComprasController->getLabelFiltros($fornecedores, $compradores, $lojas, $cls)) { ?><div class="left" style="margin-top: 17px; margin-left:5px;font-weight: normal;"><b>Filtros: </b><?php echo $labelFiltros; ?></div><?php } ?>
+								<div class="right">
+									<div style="padding-right: 5px; font-weight: normal;">
+										Página <b><?php echo number_format($lista->getPage(), "0", "", "."); ?></b> de <b><?php echo number_format($lista->getPages(), "0", "", "."); ?></b><br/>
+										<span class="hidden-phone hidden-tablet">Mostrando </span><b><?php echo number_format($lista->getPageSize(), "0", "", "."); ?></b> registro(s) de <b><?php echo number_format($lista->getTotal(), "0", "", "."); ?></b><br/>
+										Listando do <b><?php echo number_format($lista->getFirstRow(), "0", "", "."); ?>º</b> ao <b><?php echo number_format($lista->getLastRow(), "0", "", "."); ?>º</b>
+									</div>
+								</div>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+<?php 			if(count($lista->result)) {
+					foreach($lista->result as $k => $compra) { ?>
+						<tr>
+							<td style="line-height: 19px;">
+								<div class="row-fluid">
+	<?php /*								<div class="left"><input name="lista-itens[]" data-content="<?php echo $compra["ped_id"]; ?>" data-value="<?php echo $compra["ped_id"]; ?>" class="checker checkboxList" type="checkbox" value="<?php echo $compra["ped_id"]; ?>" style="opacity: 0;"></div> */ ?>
+									<div class="left listData link-fake" data-rel="edit-link-<?php echo $k; ?>">
+										Compra nº <b><?php echo $compra["ped_id"]; ?></b><?php if($compra["ped_talao"]) { ?>, Talão: <b><?php echo $compra["ped_talao"]; ?></b><?php } ?><br>
+										Feito por: <b><?php echo @$compradores[$compra["usr_id"]]; ?></b><br/>
+										Entrega para: <b><?php echo date("d-m-Y", $compra["ped_data_entrega"]); ?></b><br/>
+										<b>Fornecedor:</b> <?php echo isset($fornecedores[$compra["marca_id"]]) ? $fornecedores[$compra["marca_id"]] : false; ?><br/>
+										<span class="label label-<?php echo $ComprasController->getStatusColorLabel($compra["ped_status"]); ?>"><?php echo $compra["ped_status"]; ?></span>
+										<?php if($compra["ped_etiqueta"]) { ?><span class="label label-inverse">Etiquetas pendentes</span><?php } ?>
+									</div>
+									<div class="right"> 
+		 								<?php if ($compra['ped_status'] === 'Cadastrado no Saci') {  ?><a class="btn btn-mini btn-inverse pop-nav" id="edit-link-<?php echo $k; ?>" href="<?php echo Cupcake::url(); ?>compra-grupos/movimentacao-pedido/<?php echo $compra["ped_id"]; ?>/?pop=1"><i class="icon icon-white icon-shuffle"></i> <span class="hidden-phone">Movimentação</span></a><?php } ?>
+		 								<a class="btn btn-mini btn-info pop-nav" id="edit-link-<?php echo $k; ?>" href="<?php echo Cupcake::url(); ?>app/compra_pedido.php?per=138&pop=1&id=<?php echo $compra["ped_id"]; ?>"><i class="icon-edit icon-white"></i> <span class="hidden-phone">Editar</span></a>
+										 <?php if($compra['ped_status'] == 'Pedido feito') { ?>
+										 	<a class="btn btn-mini btn-inverse ajax-link" id="sync-link-<?php echo $k; ?>" href="<?php echo Cupcake::url(); ?>app/sync_nerus.php?ped_id=<?php echo $compra["ped_id"]; ?>"> <span class="hidden-phone">Enviar para o Nerus</span></a>
+										<?php } ?>
+			 							<?php if($compra['ped_status'] != 'Em aberto' && $compra['ped_status'] != 'Cancelado') { ?> 
+			 								<a class="btn btn-mini pop-nav" href="<?php echo Cupcake::url(); ?>app/pop_print.php?pagina=compra_imprimir.php?per=138&id=<?php echo $compra["ped_id"]; ?>"><i class="icon-print"></i> <span class="hidden-phone">Imprimir</span></a>
+			 							<?php } ?>
+	<!-- 		 							<a class="btn btn-mini btn-danger" href="#"><i class="icon-trash icon-white"></i> <span class="hidden-phone">Deletar</span></a> -->
+									</div>
+								</div>
+							</td>
+						</tr>
+
+
+			<?php } ?>
+						<script>
+							$(document).ready(function() {
+								var $target = $('#box-busca-link').parent().parent().next('.box-content');
+								if($target.is(':visible')) {
+									$('i',$('#box-busca-link')).removeClass('icon-chevron-up').addClass('icon-chevron-down');
+								} else {
+									$('i',$('#box-busca-link')).removeClass('icon-chevron-down').addClass('icon-chevron-up');
+								}
+
+								$target.slideToggle();
+
+							});
+						</script>
+<?php 		} else { ?>
+			<tr>
+				<td style="line-height: 19px;">
+
+				<div class="row-fluid">
+	<div class="span12">
+		<div class="center" style="padding: 10px;">
+			<span class="icon32 icon-red icon-search"></span>
+			<h2 class="red">Nenhuma ocorrência para a busca,<small> mude os critérios e tente novamente.</small></h2>
+		</div>
+	</div>
+</div>
+
+				</td>
+			</tr>
+			<?php } ?>
+				</tbody>
+				</table>
+
+<?php 			require_once 'view/components/pagination.phtml';

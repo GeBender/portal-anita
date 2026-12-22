@@ -1,0 +1,76 @@
+<?php
+$migalhas = array(
+        'Ranking' => 'vendas',
+        'Giro 180 dias por centro de lucro' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+
+?>
+
+<div class="row-fluid center">
+    <div class="box span12">
+        <div class="box-header well" data-original-title> <h2 style="margin-bottom: 10px;">Giro 180 dias por centro de lucro <small> / <?php if($loja !== '0') { ?>Loja <?php echo $loja; } else { ?>Todas as lojas<?php } ?></small></h2></div>
+
+        <div class="box-content">
+        <table class="table table-bordered">
+					  		  <thead>
+								  <tr>
+									  <?php
+                                        $ordenado = 'icon-black icon-arrowthick-s';
+                                       $ordenar = 'icon-carat-1-s'; ?>
+									  <th>Centro de lucro</th>
+									  <th>Estoque</th>
+									  <th>Sem giro</th>
+									  <th>Custo médio</th>
+									  <th>Giro</th>
+									  <th>Detalhamento</th>
+								  </tr>
+							  </thead>
+							  <tbody>
+							  <?php
+							  $total = 0;
+							  $totalParado = 0;
+							  $valorTotal = 0;
+							  $valorTotalParado = 0;
+							  $custoMedio = 0;
+							  $custoMedioParado = 0;
+							  $i=0;
+							  foreach ($centrosDeLucro as $v) {
+							      if ($v['total'] > 0) { ?>
+								<tr>
+									<td><?php echo ucfirst(strtolower($v['nome'])); ?></td>
+									<td><?php echo number_format($v['total'], 0, '', '.'); ?> itens<br/>R$ <?php echo number_format($v['valorTotal'], 2, ',', '.'); ?></td>
+									<td <?php if ($i < 3 && $v['totalParado'] > 1) { ?> style="color: red;background-color: rgba(255, 0, 0, 0.11);font-weight: bold;"<?php } ?>><?php echo number_format($v['totalParado'], 0, '', '.'); ?> itens<br/>R$ <?php echo number_format($v['valorTotalParado'], 2, ',', '.'); ?></td>
+									<td>R$ <?php echo number_format($v['custoMedio'], 2, ',', '.'); ?><br/></td>
+									<td><?php echo number_format($v['giro180'], 2, ',', ''); ?>%</td>
+									<td>
+									   <a href="<?php echo Cupcake::url(); ?>vendas/marcas180/<?php echo $v['centroDeLucro']; ?>/<?php echo Cupcake::$params[1]; ?>" class="btn btn-small btn-info"><i class="icon icon-white icon-star-on"></i> Marcas</a>
+									</td>
+								</tr>
+						      <?php
+                                    $total += $v['total'];
+                                    $totalParado += $v['totalParado'];
+                                    $valorTotal += $v['valorTotal'];
+                                    $valorTotalParado += $v['valorTotalParado'];
+                                    $custoMedio += $v['custoMedio'];
+                                    $custoMedioParado += $v['custoMedioParado'];
+                                    $i++;
+                                }
+							 } ?>
+							  </tbody>
+							  <tfoot>
+							     <tr>
+									<td style="text-align: right;" ><b>Total:</b></td>
+									<td><b><?php echo number_format($total, 0, '', '.'); ?> itens<br/>R$ <?php echo number_format($valorTotal, 2, ',', '.'); ?></b></td>
+									<td><b><?php echo number_format($totalParado, 0, '', '.'); ?> itens<br/>R$ <?php echo number_format($valorTotalParado, 2, ',', '.'); ?></b></td>
+									<td><b>R$ <?php echo number_format(($custoMedio / count($centrosDeLucro)), 2 , ',', '.'); ?></b></td>
+									<td><b><?php echo number_format(100 - (($totalParado * 100) / $total), 2, ',', ''); ?>%</b></td>
+									<td>
+									   <a href="<?php echo Cupcake::url(); ?>vendas/marcas180/0/<?php echo Cupcake::$params[1]; ?>" data-rel="tooltip" data-original-title="Todos os centros de lucro" class="btn btn-small btn-success"><i class="icon icon-white icon-star-on"></i> Marcas</a>
+									</td>
+								</tr>
+							  </tfoot>
+						 </table>
+						 </div>
+						 </div>
+						 </div>

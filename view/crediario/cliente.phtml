@@ -1,0 +1,340 @@
+<div class="box span12">
+
+		<div class="box-header well">
+		<h2><i class="icon-eye-open"></i> Mesa de crédito: <small><?php echo ucwords(strtolower($cliente["nome"])); ?></small></h2>
+	</div>
+
+	<div class="box-content">
+
+		<ul class="nav nav-tabs" id="myTab">
+			<li class="active"><a href="#resumo">Resumo</a></li>
+			<li><a href="#documentos">Documentos</a></li>
+						</ul>
+
+						<div id="myTabContent" class="tab-content">
+							<div class="tab-pane active" id="resumo">
+								<div class="row-fluid">
+									<div class="span6">
+										<h4>Cliente</h4>
+										<table class="table table-bordered table-striped table-condensed">
+											<tr><td class="td-side-read" style="text-align: right;">Tipo:</td><td><span class="label label<?php if($cliente["tipo"] == "D") echo "-important"; elseif($cliente["tipo"] == "B" || $cliente["tipo"] == "A") echo "-success"; ?>"><?php echo $cliente["tipo"]; ?></span></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">CPF:</td><td><input  id="primeiro-campo" type="text" readonly="readonly" class="autofocus" style="background: transparent;border: none;width:100px;" value="<?php echo $cliente["doc_principal"]; ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Nascimento:</td><td><input type="text" readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;width:70px;" value="<?php echo $cliente["data_nascimento"]; ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">RG:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;width:80px;" value="<?php echo $cliente["rg"]; ?>"> <?php echo $cliente["rg_orgao"]; echo ($cliente["rg_uf"]) ? " / " . $cliente["rg_uf"] : false; ?></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Nome:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none; width: 95%;" value="<?php echo ucwords(strtolower($cliente["nome"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Sexo:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;width:70px;" value="<?php echo $cliente["sexo"]; ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Estado civil:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;width:100px;" value="<?php echo $cliente["estado_civil"]; ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Naturalidade:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["naturalidade"])); ?>"> <?php echo ($cliente["naturalidade_uf"]) ? "/ ".$cliente["naturalidade_uf"] : false; ?></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Nacionalidade:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["nacionalidade"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">CEP:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;width:40px;" value="<?php echo $cliente["cep_pt1"]; ?>">-<input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;width:30px;margin-left:5px;" value="<?php echo $cliente["cep_pt2"]; ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Endereço:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["endereco"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Complemento:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["complemento_endereco"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Bairro:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["bairro"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Cidade / UF:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["cidade"])); ?>"> / <?php echo $cliente["estado"]; ?></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Conjuge:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["nome_do_conjuge"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Nome do pai:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["nome_do_pai"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Nome da mãe:</td><td><input type="text"  readonly="readonly" class="autofocus just-copy-input" style="background: transparent;border: none;" value="<?php echo ucwords(strtolower($cliente["nome_da_mae"])); ?>"></td></tr>
+											<tr><td class="td-side-read" style="text-align: right;">Observações:</td><td><?php echo ($cliente["observacoes"]) ? $View->label($cliente["observacoes"], "info") : false; ?></td></tr>
+										</table>
+									</div>
+									<div class="span6">
+
+									<?php if($erro = $cliente["SPC"]->naoTemResposta()) { ?>
+										<div class="alert alert-error center">
+											<button type="button" class="close" data-dismiss="alert">×</button><span class="icon32 icon-red icon-alert"></span><br/><strong>Erro ao consultar SPC:</strong> <?php echo $erro; ?>
+										</div>
+									<?php } ?>
+									<?php if(isset($mock)) { ?>
+										<div class="alert alert-error center">
+											<button type="button" class="close" data-dismiss="alert">×</button><span class="icon32 icon-red icon-alert"></span><br/><strong>Atenção:</strong> Consulta ao SPC <b>"mocada"</b> para homologação com melhor desempenho!
+										</div>
+									<?php } ?>
+
+									<h4>Resumo dos crediários</h4>
+									<table class="table table-bordered table-striped table-condensed">
+										<tr>
+											<th>Em aberto</th>
+											<th>Liquidados</th>
+											<th>Registrados SPC</th>
+										</tr>
+										<tr>
+											<td><?php echo count($cliente["crediarios"][0]); ?></td>
+											<td><?php echo count($cliente["crediarios"][1]); ?></td>
+											<td><span class="label label<?php echo ($cliente["SPC"]->countRegistrosDoSolicitante() > 0) ? "-important" : "-success"; ?>"> <?php echo $cliente["SPC"]->countRegistrosDoSolicitante(); ?> </span></td>
+										</tr>
+									</table>
+
+									<h4>Protestáveis</h4>
+									<table class="table table-bordered table-striped table-condensed">
+										<thead>
+											<tr>
+												<th>Crediário</th>
+												<th>Parcela(s)</th>
+												<th>Total</th>
+												<th>Compra - Vencimento</th>
+												<th>Registro SPC</th>
+												<th>Ações</th>
+											</tr>
+										</thead>
+										<?php
+										$temProtestavel = false;
+										foreach($cliente["crediarios"][0] as $crediario) { ?>
+<?php 										if($crediario["protestavel"]) {
+												$temProtestavel = true; ?>
+										<tr>
+											<td><?php echo $crediario["numero_loja"].".".$crediario["numero_contrato"]; ?></td>
+											<td><?php echo $View->labelList(implode($crediario["parecelasProtestaveis"], ","), ","); ?></td>
+											<td>R$ <?php echo number_format(($crediario["totalProtestavel"]/100), 2, ",", "."); ?></td>
+											<td><?php echo $crediario["data"]; ?> - <?php echo $crediario["ultimoVencimento"]; ?></td>
+											<td><?php if($crediario["SPC"]) { ?>R$ <?php echo $crediario["SPC"]->getValor(); ?> em <?php echo $crediario["SPC"]->getDataOcorrencia("d/m/y"); } else { ?>Não registrado<?php } ?></td>
+											<td><?php if(!$crediario["SPC"]) { ?><span class="label label-important">Registrar no SPC</span><?php } elseif($crediario["desatualizadoNoSPC"]) { ?><span class="label label-info">Atualizar</span><?php } else { ?><span class="label label-success">OK</span><?php } ?></td>
+										</tr>
+									<?php		//}
+											}
+										}
+										if(!$temProtestavel) { ?>
+										<tr><td colspan="6"><div class="alert alert-success center"><span title=".icon32  .icon-green  .icon-check " class="icon32 icon-green icon-check"></span><br/><strong>Não existem</strong> parcelas protestáveis para este cliente.</div></td></tr>
+										<?php } ?>
+									</table>
+
+									<h4>Pagamentos recentes de protestados</h4>
+									<table class="table table-bordered table-striped table-condensed">
+										<thead>
+											<tr>
+												<th>Crediário</th>
+												<th>Parcela(s)</th>
+												<th>Protestável</th>
+												<th>Registro SPC</th>
+												<th>Ações</th>
+											</tr>
+										</thead>
+										<?php
+										$temPagamentoRecente = false;
+										foreach($cliente["crediarios"] as $crediarioStatus) {
+											foreach($crediarioStatus as $crediario) { ?>
+<?php 										if(isset($crediario["pagoRecente"])) {
+												$temPagamentoRecente = true; ?>
+										<tr>
+											<td><?php echo $crediario["numero_loja"].".".$crediario["numero_contrato"]; ?></td>
+											<td><?php echo $View->labelList(implode($crediario["parecelasPagasRecente"], ","), ","); ?></td>
+											<td><?php if($crediario["protestavel"]) { ?>R$ <?php echo number_format(($crediario["totalProtestavel"]/100), 2, ",", "."); ?> em <?php echo $crediario["ultimoVencimento"]; } else { ?>Não<?php } ?></td>
+											<td><?php if($crediario["SPC"]) { ?>R$ <?php echo $crediario["SPC"]->getValor(); ?> em <?php echo $crediario["SPC"]->getDataOcorrencia("d/m/y"); } else { ?>Não registrado<?php } ?></td>
+											<td><?php if(!$crediario["SPC"] && !$cliente["protestavel"] && $cliente["tipo"] == "D") { ?><span class="label label-important">Destravar cliente no SACI</span><?php } elseif($crediario["SPC"] && !$crediario["protestavel"]) { ?><span class="label label-important">Retirar do SPC</span><?php } elseif(!$crediario["SPC"] && $crediario["protestavel"]) { ?><span class="label label-important">Registrar do SPC</span><?php } else { ?><span class="label label-success">OK</span><?php } ?></td>
+										</tr>
+									<?php		}
+											}
+										}
+										if(!$temPagamentoRecente) { ?>
+										<tr><td colspan="6"><div class="alert alert-success center"><br/><strong>Não existem</strong> pagamentos recentes deste cliente.</div></td></tr>
+										<?php } ?>
+									</table>
+
+									<h4>Nossos registros no SPC</h4>
+									<table class="table table-bordered table-striped table-condensed">
+										<thead>
+											<tr>
+												<th>Crediário</th>
+												<th>Ocorrência</th>
+<!-- 												<th>Disponível</th> -->
+												<th>Valor</th>
+												<th>Situação</th>
+												<th>Ações</th>
+											</tr>
+										</thead>
+										<?php
+										foreach($cliente["meusRegistrosSPC"] as $spc) {
+											$protestavelSPC = false;
+											foreach ($cliente["crediarios"] as $crediarioSPC) {
+												if(@$crediarioSPC[$spc->getContratoSemParcela()]["protestavel"]) {
+													$protestavelSPC = true;
+												}
+											} ?>
+										<tr>
+											<td><?php echo $spc->getContrato(); ?></td>
+											<td><?php echo $spc->getDataOcorrencia("d/m/Y"); ?></td>
+<!-- 											<td><?php echo $spc->getDataDisponivel("d/m/Y"); ?></td> -->
+											<td><?php echo $spc->getValor(); ?></td>
+											<td><?php echo ($protestavelSPC) ? "Protestável" : "Não protestável"; ?></td>
+											<td><?php echo ($protestavelSPC) ? $View->label("Ok", "success") : $View->label("Retirar do SPC", "important"); ?></td>
+										</tr>
+									<?php
+										}
+										if(!count($cliente["meusRegistrosSPC"])) { ?>
+										<tr><td colspan="6"><div class="alert alert-success center"><strong>Não existem</strong> registros nossos no SPC deste cliente.</div></td></tr>
+										<?php } ?>
+									</table>
+
+									</div>
+								</div>
+							</div>
+
+							<div class="tab-pane" id="documentos">
+								<div class="row-fluid">
+									<div class="span6">
+
+									<h4>Documentos do cliente</h4>
+									<table class="table table-bordered table-striped table-condensed">
+										<tr>
+											<th>Documento</th>
+											<th>Imagem</th>
+											<th>Data</th>
+											<th>Observações</th>
+											<?php if (Cupcake::$userSession['tp_usr_nome'] === 'Mesa de crédito') { ?><th>Ações</th><?php } ?>
+										</tr>
+										<?php if(count($docs)) {
+											foreach ($docs as $doc) {
+										?>
+										<tr>
+											<td><?php echo $tipoDocs[$doc["tipo"]]; ?></td>
+											<td><a class="fancybox" href="<?php echo Cupcake::url(); ?>server/php/cli_docs/<?php echo $doc["imagem"]; ?>" title="<?php echo $tipoDocs[$doc["tipo"]]; ?>"><img src="<?php echo Cupcake::url(); ?>server/php/cli_docs/<?php echo $doc["imagem"]; ?>" width="100" class="thumbnail"></a></td>
+											<td>
+												<?php echo $View->dateToData($doc["data"], "d/m/y"); ?>
+<!-- 												<br/><span class="label label-success"> Ok </span> -->
+											</td>
+											<td><?php echo nl2br($doc["observacoes"]); ?></td>
+											<?php if (Cupcake::$userSession['tp_usr_nome'] === 'Mesa de crédito') { ?><td>
+<!-- 												<div class="btn btn-small btn-info" style="margin-bottom: 5px; width:53px;"> <i class="icon icon-white icon-edit"></i> Editar </div><br> -->
+												<a href="<?php echo Cupcake::url(); ?>documentos-do-cliente/deletar/<?php echo $doc["numero_cliente"]; ?>/<?php echo $doc["id"] ?>" class="btn btn-small btn-danger ajax-link load-modal"> <i class="icon icon-white icon-trash"></i><br/>Deletar</a>
+											</td><?php } ?>
+										</tr>
+										<?php }
+										} ?>
+									</table>
+
+									</div>
+									<div class="span6">
+									<script src="<?php echo Cupcake::url()?>assets/js/jquery.photobooth.js?v=<?php echo time(); ?>"></script>
+									<script type="text/javascript" charset="utf-8">
+									      $(function() {
+									        $('#booth').photobooth({
+									          width: 800,
+									          height: 600,
+									          background: '#FFFFFF',
+									          imgPlaceholder: '<?php echo Cupcake::url()?>assets/images/user-default.jpg'
+									        },
+									        function(control) {
+									          var capturing = false;
+									          $('#btn-go').click(function() {
+									            $('#booth').show();
+										        control.start();
+									            capturing = !capturing;
+									          });
+
+									          $('#btn-go2').click(function(e) {
+												e.preventDefault();
+									            control.snapshot();
+									          });
+
+									          $('#btn-go3').click(function() {
+									        	  $('#photoboot-thumb').attr('src', $('#photoboot-img').attr('src'));
+									        	  $('#thumb-new').html($('#both').html());
+									        	  $('#booth').hide();
+
+									          });
+
+									          $('#btn-go4').click(function() {
+										            $('#booth').show();
+											        control.start();
+										            capturing = !capturing;
+										      });
+									          $('#btn-go5').click(function() {
+									        	  $('#booth').hide();
+										      });
+
+									          $('#btn-stop').click(function() {
+									            control.stop();
+									          });
+									        },
+									        function() {
+									          alert('This browser does not support image capture.');
+									        });
+									      });
+
+									      $(document).ready(function() {
+										      $('#doc-cliente').submit(function(e) {
+											      e.preventDefault(0);
+											      if($('#photoboot-img').attr('src') == '<?php echo Cupcake::url()?>assets/images/user-default.jpg') {
+														CupcakeAlert('Capture uma imagem com a webcam antes de salvar');
+														return false;
+												  }
+												  loadModal();
+											      $('#base64Doc').val($('#photoboot-img').attr('src'));
+
+											      return true;
+											  });
+										  });
+									    </script>
+
+									<h4>Novo documento</h4>
+									<form class="form-horizontal ajax-form" method="post" action="<?php echo Cupcake::url()?>documentos-do-cliente/salvar" id="doc-cliente">
+									<fieldset>
+									<input type="hidden" name="base64Doc" id="base64Doc">
+									<input type="hidden" name="numeroCliente" id="numeroCliente" value="<?php echo $cliente["numero_cliente"]?>">
+									<table class="table table-bordered table-condensed">
+									<tr><td>
+										<div class="control-group">
+										  <label class="control-label" for="tipoDoc"><b>Tipo:</b></label>
+										  <div class="controls">
+											<select name="tipoDoc" required="required" id="tipoDoc">
+												<option value="">Selecione</option>
+												<option value="foto">Foto do cliente</option>
+												<option value="rg_frente">RG ou similares - frente</option>
+												<option value="rg_verso">RG ou similares - verso</option>
+												<option value="cpf">CPF</option>
+												<option value="conprovante_residencia">Comprovante de residência</option>
+												<option value="comprovante_renda">Comprovante de renda</option>
+												<option value="certidao_casamento">Certidão de casamento</option>
+												<option value="otros">Outros</option>
+											</select>
+										  </div>
+										</div>
+										</td></tr>
+										<tr><td align="center" style="text-align: center;">
+										<div style="display:none; position: absolute;left: 0px;top: 0px;z-index: 10000;width:100%;height:100%;background: white;" id="booth">
+											<div style="z-index:1; margin: 5px" class="btn btn-small btn-success" id="btn-go2"> <i class="icon icon-white icon-image"></i> Capturar imagem</div>
+											<div style="-index:2; margin: 5px;" class="btn btn-small btn-inverse" id="btn-go3"> <i class="icon icon-white icon-check"></i> Usar esta</div>
+											<div style="-index:2; margin: 5px;" class="btn btn-small" id="btn-go4"> <i class="icon icon-arrowrefresh-s"></i> Tentar novamente</div>
+											<div style="-index:2; margin: 5px;" class="btn btn-small" id="btn-go5"> <i class="icon icon-close"></i> Fechar</div>
+										</div>
+										<div class="control-group">
+										  <label class="control-label" for="observacoesDoc"><b>Imagem:</b></label>
+										  <div class="controls">
+											<div style="float:left;"><img id="photoboot-thumb" style="width: 200px;" src="<?php echo Cupcake::url()?>assets/images/user-default.jpg"></div><div style="margin: 5px;" class="left btn btn-small btn-success" id="btn-go"> <i class="icon icon-white icon-image"></i> Ligar webcam </div>
+										  </div>
+										</div>
+
+<!--       								<button class="btn btn-small" id="btn-stop">Stop!</button> -->
+										</td></tr>
+										<tr><td>
+
+										<div class="control-group">
+										  <label class="control-label" for="observacoesDoc">Observações</label>
+										  <div class="controls">
+											<textarea name="observacoesDoc" id="observacoesDoc"></textarea>
+										  </div>
+										</div>
+
+										<div class="form-actions">
+										  <button type="submit" class="btn btn-info">Salvar documento</button>
+										  <button type="reset" class="btn">Cancelar</button>
+										</div>
+									</td></tr>
+									</table>
+									</fieldset>
+									</form>
+
+									</div>
+								</div>
+							</div>
+						</div>
+
+
+	</div>
+</div>
+
+<script>
+$(document).ready(function() {
+	$('#primeiro-campo').select();
+	$('#primeiro-campo').focus();
+});
+</script>

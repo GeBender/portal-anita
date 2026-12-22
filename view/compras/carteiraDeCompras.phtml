@@ -1,0 +1,84 @@
+<?php
+$migalhas = array("Cartão" => "crediario", (isset($cliente) === true) ? ucwords(strtolower($cliente['nome'])) : 'Consultar Fatura' => '#');
+require_once 'view/components/migalhas.phtml'; ?>
+
+<div class="row-fluid">
+    <div class="box span12">
+    	<div class="box-header well">
+    		<h2 style="min-width: 150px;"><i class="icon-search"></i> Defina o perí­odo (Data de entrega)</h2>
+    	</div>
+
+        <div class="box-content">
+    	   <form class="form-horizontal" method="get" id="form-busca-para-credito" action="<?php echo Cupcake::here(); ?>">
+           <fieldset>
+           <div class="control-group" id="group-cpf">
+				<div class="controls center">
+				    <div class="input-prepend input-append">
+					   <span style="padding: 8px; padding-top: 9px;" class="add-on">De:</span>
+             <input name="start_date" required="required" style="height:27px;font-size: 17px;" value="<?php echo isset($start_date) ? NoInjection::xss($start_date) : date("Y-m-01"); ?>" class="input focused" id="busca-start_date" type="date">
+             <span style="padding: 8px; padding-top: 9px;" class="add-on">Até:</span>
+             <input name="end_date" required="required" style="height:27px;font-size: 17px;" value="<?php echo isset($end_date) ? NoInjection::xss($end_date) : date("Y-m-t"); ?>" class="input focused" id="busca-start_date" type="date">
+             <button type="submit" id="btn-busca-para-credito" class="btn btn-large btn-info">Buscar</button>
+				    </div>
+				</div>
+			</div>
+			</fieldset>
+			</form>
+    	</div>
+    </div>
+</div>
+
+<?php
+// print_r($departments);
+if($compras) { ?>
+  <div class="row-fluid"> 
+    <div class="box span12">
+      <div class="box-header well">
+        <h2 style="min-width: 150px;"><i class="icon-retweet"></i> Carteira de Compras</h2>
+      </div>
+
+      <div class="box-content">
+      <a href="<?php echo Cupcake::here(); ?>?start_date=<?= $start_date ?>&end_date=<?= $end_date ?>&exportar=1" target="_BLANK" class="btn btn-large btn-info">Exportar  <i class="fa fa-file-excel-o"></i></a>
+        <table class="table table-bordered table-striped table-condensed">
+          <tr>
+            <th>Ordem de Compra</th>
+            <th>Data de entrega</th>
+            <th>Departamento</th>
+            <th>Grupo</th>
+            <th>Subgrupo</th>
+            <th>Loja</th>
+            <th>Modelo</th>
+            <th>Fornecedor</th>
+            <th>Comprador</th>
+            <th>Itens</th>
+            <th>Valor de Custo</th>
+            <th>Valor de venda</th>
+            <th>Status</th>
+          </tr>
+          <tbody>
+            <?php foreach ($compras as $compra) { ?>
+              <tr>
+                <td><?php echo $compra["order_number"] ?></td>
+                <td><?php echo $compra["delivery_date"] ?></td>
+                <td><?php echo $departments[preg_replace('/0+$/', '', $compra["department"])] ?> (<?= $compra["department"] ?>)</td>
+                <td><?php echo $departments[preg_replace('/0+$/', '', $compra["group"])] ?> (<?= $compra["group"] ?>)</td>
+                <td><?php echo $departments[preg_replace('/0+$/', '', $compra["subgroup"])] ?> (<?= $compra["subgroup"] ?>)</td>
+                <td><?php echo $compra["store"] ?></td>
+                <td><?php echo $compra["model"] ?></td>
+                <td><?php echo $fornecedores[$compra["brand"]] ?></td>
+                <td><?php echo $compra["seller"] ?></td>
+                <td><?php echo $compra["items"] ?></td>
+                <td>R$ <?php echo number_format($compra["buy_price"], 2, ',', '.') ?></td>
+                <td>R$ <?php echo number_format($compra["sale_price"], 2, ',', '.') ?></td>
+                <td><?php echo $compra["status"] ?></td>
+              </tr>
+            <?php } ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<?php
+}
+?>
+

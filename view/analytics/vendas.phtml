@@ -1,0 +1,219 @@
+<?php
+$migalhas = array("Analytics" => "#", 'Vendas' => '#');
+require_once 'view/components/migalhas.phtml'; ?>
+
+<div class="row-fluid">
+    <form class="form-horizontal" method="get" id="form-analytics-vendas" action="<?php echo Cupcake::url(); ?>analytics/vendas">
+    	<fieldset>
+            <div class="box span12">
+                <div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-cog"></i> Configuração</h2></div>
+				<div class="box-content">
+        	
+        			<div class="row-fluid">
+						<div class="span4">
+
+			        		<div class="control-group">
+								<label class="control-label" for="focusedInput"><strong>Planejamento de</strong></label>
+								<div class="controls">
+									<input type="number" required="required" size="5" name="ano" maxlength="4" min="2000" max="<?php echo date("Y")+1 ?>" value="<?php echo $anoAtual; ?>" class="form control form-control">
+								</div>
+							</div>
+                            <div class="control-group">
+								<label class="control-label" for="focusedInput"><strong>Ano comparação 1</strong></label>
+								<div class="controls">
+									<input type="number" required="required" width="5" name="anoCompara1" maxlength="4" min="2000" max="<?php echo date("Y")-1 ?>" value="<?php echo $anoCompara1; ?>" class="form control form-control">
+								</div>
+							</div>
+                            <div class="control-group">
+								<label class="control-label" for="focusedInput"><strong>Ano comparação 2</strong></label>
+								<div class="controls">
+									<input type="number" required="required" size="5" name="anoCompara2" maxlength="4" min="2000" max="<?php echo date("Y")-1 ?>" value="<?php echo $anoCompara2; ?>" class="form control form-control">
+								</div>
+							</div>
+						</div>
+                        <div class="span4">
+                        <div class="control-group">
+								<label class="control-label" for="focusedInput"><strong>Lojas</strong></label>
+								<div class="controls">
+									<select multiple required="required" name="grupos[]" class="form control form-control">
+                                        <option value="1" <?php if(in_array("1", $_GET['grupos'])) echo "selected"; ?>>Anita MS</option>
+                                        <option value="5" <?php if(in_array("5", $_GET['grupos'])) echo "selected"; ?>>Anita MT</option>
+                                        <option value="2" <?php if(in_array("2", $_GET['grupos'])) echo "selected"; ?>>StiloA MS</option>
+                                        <option value="6" <?php if(in_array("6", $_GET['grupos'])) echo "selected"; ?>>StiloA MT</option>
+                                        <option value="7" <?php if(in_array("7", $_GET['grupos'])) echo "selected"; ?>>Schutz MS</option>
+                                        <option value="8" <?php if(in_array("8", $_GET['grupos'])) echo "selected"; ?>>Schutz MT</option>
+                                        <option value="3" <?php if(in_array("3", $_GET['grupos'])) echo "selected"; ?>>E-commerce</option>
+                                        <option value="4" <?php if(in_array("4", $_GET['grupos'])) echo "selected"; ?>>CD</option>
+                                    </select>
+								</div>
+							</div>
+                        </div>
+						<div class="span4">
+						  <button type="submit" value="gerar-arquivo" class="btn btn-large btn-info">Atualizar</button>
+						</div>
+					</div>
+    			</div>
+
+    		</div>
+		</fieldset>
+	</form>
+</div>
+
+<div class="row-fluid">
+    <div class="box span6">
+    	<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-line-chart"></i> Vendas</h2></div>
+    	<div class="box-content" >
+            <canvas id="chart-vendas"></canvas>
+		</div>
+	</div>
+    <div class="box span6">
+    	<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-line-chart"></i> Proporcional</h2></div>
+    	<div class="box-content" >
+            <canvas id="chart-vendas-percent"></canvas>
+		</div>
+	</div>
+</div>
+
+<div class="row-fluid">
+    <div class="box span12">
+    	<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-table"></i> Dados</h2></div>
+    	<div class="box-content">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>&nbsp;</th>
+                        <th>Janeiro</th>
+                        <th>Fevereiro</th>
+                        <th>Março</th>
+                        <th>Abril</th>
+                        <th>Maio</th>
+                        <th>Junho</th>
+                        <th>Julho</th>
+                        <th>Agosto</th>
+                        <th>Setembro</th>
+                        <th>Outubro</th>
+                        <th>Novembro</th>
+                        <th>Dezembro</th>
+                        <th>Acumulado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><?php echo $anoCompara2; ?></td>
+                        <?php foreach($compara2 as $row) { ?>
+                            <td>R$ <?php echo number_format($row, 0, ",", '.'); ?></td>
+                        <?php } ?>
+                        <td>R$ <?php echo number_format($acumulado["compara2"], 0, ',', '.'); ?></td>
+                    </tr>
+                    <tr>
+                        <td><?php echo $anoCompara1; ?></td>
+                        <?php foreach($compara1 as $row) { ?>
+                            <td>R$ <?php echo number_format($row, 0, ",", '.'); ?></td>
+                        <?php } ?>
+                        <td>R$ <?php echo number_format($acumulado["compara1"], 0, ',', '.'); ?></td>
+                    </tr>
+                    <tr>
+                        <td>Plano <?php echo $anoAtual; ?></td>
+                        <?php foreach($planejado as $row) { ?>
+                            <td>R$ <?php echo number_format($row, 0, ",", '.'); ?></td>
+                        <?php } ?>
+                        <td>R$ <?php echo number_format($acumulado["planejado"], 0, ',', '.'); ?></td>
+                    </tr>
+                    <tr>
+                        <td>Realizado <?php echo $anoAtual; ?></td>
+                        <?php foreach($ano as $row) { ?>
+                            <td>R$ <?php echo number_format($row, 0, ",", '.'); ?></td>
+                        <?php } ?>
+                        <td>R$ <?php echo number_format($acumulado["ano"], 0, ',', '.'); ?></td>
+                    </tr>
+                    <tr>
+                        <td>% Plano</td>
+                        <?php foreach($diferenca as $row) { ?>
+                            <td><?php echo number_format($row, 2, ",", '.'); ?>%</td>
+                        <?php } ?>
+                        <td><?php echo number_format($acumulado["diferenca"], 2, ',', '.'); ?>%</td>
+                    </tr>
+                    <tr>
+                        <td>% Crescimento total</td>
+                        <?php foreach($crescimento as $row) { ?>
+                            <td><?php echo number_format($row, 2, ",", '.'); ?>%</td>
+                        <?php } ?>
+                        <td><?php echo number_format($acumulado["crescimento"], 2, ',', '.'); ?>%</td>
+                    </tr>
+                </tbody>
+            </table>
+		</div>
+	</div>
+    
+</div>
+
+<script>
+   
+    $(document).ready(function() {
+        const labels = chart_months({count: 12});
+        const data1 = {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Plano <?php echo $anoAtual ?>',
+                    data: [<?php echo implode($planejado, ',') ?>],
+                    fill: false,
+                    borderColor: 'rgb(255, 128, 0)',
+                    tension: 0.1
+                },
+                {
+                    label: 'Realizado <?php echo $anoAtual ?>',
+                    data: [<?php echo implode($ano, ',') ?>],
+                    fill: false,
+                    borderColor: 'rgb(102, 204, 0)',
+                    tension: 0.1
+                },
+                {
+                    label: '<?php echo $anoCompara1 ?>',
+                    data: [<?php echo implode($compara1, ',') ?>],
+                    fill: false,
+                    borderColor: 'rgb(0, 0, 255)',
+                    tension: 0.1
+                },
+                {
+                    label: '<?php echo $anoCompara2 ?>',
+                    data: [<?php echo implode($compara2, ',') ?>],
+                    fill: false,
+                    borderColor: 'rgb(204, 204, 0)',
+                    tension: 0.1
+                },
+         ]
+        };
+    
+        const data2 = {
+            labels: labels,
+            datasets: [{
+                label: '% Plano',
+                data: [<?php echo implode($diferenca, ',') ?>],
+                fill: false,
+                borderColor: 'rgb(204, 204, 0)',
+                tension: 0.1
+            },
+            {
+                label: '% Crescimento total',
+                data: [<?php echo implode($crescimento, ',') ?>],
+                fill: false,
+                borderColor: 'rgb(0, 0, 255)',
+                tension: 0.1
+            },
+         ]
+        };
+
+        const config1 = {
+            type: 'line',
+            data: data1,
+        };
+        const myChart1 = new Chart($('#chart-vendas'), config1);
+        
+        const config2 = {
+            type: 'line',
+            data: data2,
+        };
+        const myChart2 = new Chart($('#chart-vendas-percent'), config2);
+    });
+</script>

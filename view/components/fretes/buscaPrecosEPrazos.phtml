@@ -1,0 +1,54 @@
+<div class="row-fluid">
+
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="icon-search"></i> Consultar</h2>
+			<div class="box-icon">
+				<a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+				<a href="#" class="btn btn-close btn-round"><i class="icon-remove"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content">
+			<div class="row-fluid">
+				<!-- <div class="span6">
+					<form class="form-horizontal Cupcake-form"  method="get" id="form-busca-compras" action="<?php echo Cupcake::url()."fretes/busca-por-CEP"; ?>">
+						<fieldset>
+							<input type="hidden" name="formId" value="busca-rapida-cep1">
+							<legend>Por localidade</legend>
+							<div class="control-group">
+								<label class="control-label" for="consultaLocalidades">Selecione: </label>
+								<div class="controls">
+<?php								$attr = array("values" => $consultaLocalidades, "name"=>"cep", "id"=>"consulta-localidades", "empty"=>" ", "required"=>"required");
+	 								echo $FormHelper->Select($attr); ?>
+	 								<button type="submit" class="btn btn-info">Consultar</button>
+								</div>
+							</div>
+						</fieldset>
+					</form>
+				</div> -->
+				<div class="span12">
+					<form class="form-horizontal Cupcake-form"  method="post" id="form-busca-compras" action="<?php echo Cupcake::url()."fretes/busca-por-CEP"; ?>">
+						<fieldset>
+							<input type="hidden" name="formId" value="busca-rapida-cep2">
+							<legend>Por CEP</legend>
+							<div class="control-group">
+								<label class="control-label" for="consultaLocalidades">Digite: </label>
+								<div class="controls">
+	 								<input type="text" class="input" required="required" name="cep" id="consulta-cep">
+	 								<script>
+	 									$(document).ready(function() {
+	 										$("#consulta-cep").mask("99999-999");
+		 								});
+
+	 								</script>
+	 								<button type="submit" class="btn btn-info">Consultar</button>
+								</div>
+							</div>
+						</fieldset>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

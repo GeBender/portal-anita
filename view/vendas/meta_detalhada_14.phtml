@@ -1,0 +1,63 @@
+<div class="row-fluid center">
+  <div class="span12">
+    <div class="box-header well no-print" data-original-title>
+      <h2 style="margin-right: 10px;">Detalhamento dos chargebacks em <small><?php echo $mes . ' / ' . $ano; ?></small> para a loja <small><?php echo $loja ?></small></h2>
+    </div>
+
+    <div class="box-content">
+      <table class="table table-bordered">
+        <thead style="font-size: 12px;background-color: #f5f5f5">
+          <tr>
+            <th>Data da venda</th>
+            <th>Data do cancelamento</th>
+            <th>CPF</th>
+            <th>Nome</th>
+            <th>CP</th>
+            <th>CJ</th>
+            <th>Parcelamento</th>
+            <th>Vendedor do CJ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php
+          $somaCP = 0;
+          $somaCJ = 0;
+          foreach ($dados as $dado) {
+            $somaCP += $dado["cp"];
+            $somaCJ += $dado["cj"];
+          ?>
+            <tr>
+              <td><?php echo $dado["dataVenda"] ?></td>
+              <td><?php echo $dado["dataCancelamento"] ?></td>
+              <td><?php echo $dado["cpf"] ?></td>
+              <td><?php echo $dado["cliente"] ?></td>
+              <td nowrap>R$ <?php echo number_format($dado["cp"], 2, ',', '.') ?></td>
+              <td nowrap>R$ <?php echo number_format($dado["cj"], 2, ',', '.') ?></td>
+              <td><?php echo $dado["parcelamento"]; ?></td>
+              <td><?php echo $dado["vendedor"]; ?></td>
+            </tr>
+          <?php } ?>
+        </tbody>
+        <tfoot style="background-color: #f5f5f5; font-weight: bold;">
+          <tr>
+            <td>Total: <?php echo count($dados); ?></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>R$ <?php echo number_format($somaCP, 2, ',', '.'); ?></td>
+            <td>R$ <?php echo number_format($somaCJ, 2, ',', '.'); ?></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function() {
+    $('body').css('padding-top', '20px');
+    $('body').css('padding-bottom', '20px');
+  })
+</script>

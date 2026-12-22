@@ -1,0 +1,430 @@
+<?php
+$migalhas = array(
+        'Compras' => 'compras/listar',
+        'Plano de vendas' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid sortable no-print">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="icon-cog"></i> Configuração do relatório</h2>
+			<div class="box-icon">
+				<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i
+					class="icon-chevron-<?php echo (isset($_GET['centroLucro']) === true) ? 'down' : 'up'; ?>"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content" style="display:<?php echo (isset($_GET['centroLucro']) === true) ? 'none' : 'block'; ?>;">
+			<form class="form-horizontal" method="get" id="form-busca-compra-grupos" action="<?php echo Cupcake::here(); ?>">
+				<fieldset>
+				    <input type="hidden" name="formId" value="busca-plano-de-vendas">
+
+					<div class="row-fluid">
+						<div class="span6">
+							<div class="control-group">
+								<label class="control-label" for="busca-data-entrega1">Semestre:</label>
+								<div class="controls">
+									<select name="semestre" required='required' id="busca-semestre"
+										style="min-width: 115px;">
+										<option value="1" <?php if($semestre == 1) echo "selected"; ?>>1º</option>
+										<option value="2" <?php if($semestre == 2) echo "selected"; ?>>2º</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="control-group">
+								<label class="control-label" required='required'
+									for="busca-grupos">Centro de lucro:</label>
+								<div class="controls">
+                                    <?php echo $FormHelper->Select(array("values"=>$centrosDeLucro, 'selecteds'=>array(@$_GET['centroLucro']), 'empty'=>'Selecione', "name"=>"centroLucro", "id"=>"busca-centro-lucro")); ?>
+								</div>
+							</div>
+						</div>
+
+						<div class="span6">
+							<div class="control-group">
+								<label class="control-label" required='required'
+									for="busca-data-entrega2">Ano:</label>
+								<div class="controls">
+									<input name="ano" value="<?php echo $ano; ?>" type="number"
+										class="input-small" id="busca-ano" style="width: 115px;">
+								</div>
+							</div>
+
+							<div class="control-group">
+								<label class="control-label" for="busca-grupos">Loja:</label>
+								<div class="controls">
+                                    <?php echo $FormHelper->Select(array("values"=>$lojas, 'selecteds'=>array(@$_GET['loja']), 'empty'=>'Selecione', "name"=>"loja", "id"=>"busca-loja")); ?>
+								</div>
+							</div>
+
+						</div>
+					</div>
+
+					<div class="form-actions">
+						<button type="submit" id="busca-compras" class="btn btn-info">
+							<i class="icon icon-white icon-search"></i>&nbsp;&nbsp;Buscar
+						</button>
+						<button type="reset" class="btn">
+							<i class="icon icon-darkgray icon-bullet-off"></i> Reiniciar
+							busca
+						</button>
+					</div>
+
+				</fieldset>
+			</form>
+		</div>
+	</div>
+</div>
+
+<div class="row-fluid">
+<?php if (isset($_GET['centroLucro']) === true) { ?>
+
+    <div class="span6">
+		<div class="box">
+			<div class="box-header well">
+				<h2>
+					<i class="icon-list-alt"></i> Evolução semestral
+				</h2>
+				<div class="box-icon">
+					<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i
+						class="icon-chevron-up"></i></a>
+				</div>
+			</div>
+
+			<div class="box-content">
+
+				<script type="text/javascript">
+
+	$(function() {
+		var data = [
+        <?php
+            $strDatas = array();
+            $i=1;
+            foreach($vendasSemestrais as $v) {
+                if ($v['evolucao'] !== false) {
+                    $color = (isset($v['projecao']) === false) ? '#eec241' : 'green';
+                    $strDatas[] = '{data: [['.$i.','.$v['evolucao'].']], color: "'.$color.'"}';
+                    $i++;
+                }
+            }
+            echo implode(',', $strDatas); ?>
+        ];
+
+		$.plot("#placeholder",data, {
+		    series: {
+		        bars: {
+		            show: true,
+		            barWidth: 0.8,
+		            align: "center",
+		            fill:.75
+		        }
+		    },
+		    xaxis: {
+		        // drop the categories plugin and label the ticks yourself
+		        // you'll thank me in the long run
+		        ticks: [
+				    <?php
+				    $labels = array();
+				    $i=1;
+				    $j = (count($semestres) - 1);
+				    foreach($vendasSemestrais as $k => $v) {
+                        if ($v['evolucao'] !== false) {
+                            $projecao = (isset($v['projecao'])) ? 'Projeção: ' : false;
+                            $labels[] = '[' . $i . ',"' . $semestres[($j + 2)] . ' - ' . $k . '<br/><b>' . $projecao . number_format($v['evolucao'], 2, ',', '.') . '%</b>"]';
+    				        $i++;
+    				    }
+    				    $j--;
+
+                    }
+                    echo implode(',', $labels); ?>
+				]
+		    }
+		});
+	});
+
+	</script>
+
+	           <?php foreach ($vendasSemestrais as $k => $v) {
+	               if (isset($v['projecao']) === true) { ?>
+                        <span class="label right label-success" style="margin-left: 5px;">Cenário <?php echo $k ?>: <?php echo number_format($v['projecao'], 1, ',', ''); ?>%</span>
+               <?php }
+                } ?>
+
+				<div class="chart-container">
+					<div id="placeholder" class="chart-placeholder" style="height: 200px"></div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+	<div class="span6">
+		<div class="box">
+			<div class="box-header well">
+				<h2>
+					<i class="icon-list-alt"></i> <?php echo $_GET['semestre']; ?>º semestre / <?php echo $ano; ?>
+				</h2>
+				<div class="box-icon">
+					<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i
+						class="icon-chevron-up"></i></a>
+				</div>
+			</div>
+			<div class="box-content">
+
+				<!-- Javascript -->
+				<script type="text/javascript">
+var plot;
+var data1 = [
+<?php
+$str = array();
+$valor = 0;
+foreach ($mesesBase as $mes) {
+        $valor = round((($comprado[$mes.'/'.$ano]['acumulado'] * 100) / $vendasSemestrais[$semestreAno]['cotaCompra']), 2);
+        $str[] = '[gd('.$ano.', '.$mes.'), '.$valor.']';
+}
+echo implode(',', $str); ?>
+];
+
+var data2 = [
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[0]; ?>), 16],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[1]; ?>), 14],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[2]; ?>), 22],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[3]; ?>), 30],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[4]; ?>), 28],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[5]; ?>), 39]
+];
+
+var data3 = [
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[0]; ?>), 17],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[1]; ?>), 19],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[2]; ?>), 20],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[3]; ?>), 32],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[4]; ?>), 25],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[5]; ?>), 38]
+];
+
+var data4 = [
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[0]; ?>), 13],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[1]; ?>), 19],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[2]; ?>), 21],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[3]; ?>), 30],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[4]; ?>), 13],
+        [gd(<?php echo $ano; ?>, <?php echo $mesesBase[5]; ?>), 7]
+];
+ 
+function gd(year, month) {
+        return new Date(year, month).getTime();
+}
+ 
+ 
+$(function () {
+        var sin = [],
+            cos = [];
+        for (var i = 0; i < 14; i += 0.1) {
+                sin.push([i, Math.sin(i)]);
+                cos.push([i, Math.cos(i)]);
+        }
+ 
+        plot = $.plot($("#chart-container2 #placeholder2"), [{
+                data: data1,
+                label: "% Comprado"
+        }, {
+                data: data2,
+                label: "% Recebido "
+        }, {
+	            data: data3,
+	            label: "% Vendido"
+	    },{
+	            data: data4,
+	            label: "% Aproveitado"
+	    }], {
+                series: {
+                        lines: {
+                                show: true
+                        }
+                },
+                crosshair: {
+                        mode: "xy"
+                },
+                grid: {
+                        hoverable: true,
+                        autoHighlight: false
+                },
+                xaxis: {
+                        mode: "time"
+                }
+        });
+        var legends = $("#placeholder .legendLabel");
+ 
+        var updateLegendTimeout = null;
+        var latestPosition = null;
+ 
+       
+});
+</script>
+
+				<div id="chart-container2">
+					<div id="placeholder2" class="chart-placeholder"
+						style="height: 200px"></div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row-fluid">
+	<div class="box span12">
+		<div class="box-header well no-print" data-original-title>
+			<h2>
+				<i class="icon-tasks"></i> Plano de vendas
+			</h2>
+			<div class="box-icon">
+				<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i
+					class="icon-chevron-up"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content">
+			<div class="left" style="margin-top: 17px; margin-left: 5px; margin-bottom: 7px; font-weight: normal;">
+				<span class="label label-info"><?php echo $semestre; ?>º semestre / <?php echo $ano; ?></span>
+                <?php if(isset($_GET['centroLucro']) === true) { ?><span class="label label-info"><?php echo $centrosDeLucro[$_GET['centroLucro']]; ?></span>
+					<span class="label label-info">Margem de compra: <?php echo $Vendas->margemCompra[$_GET['centroLucro']]; ?>%</span>
+		        <?php } ?>
+                <?php if(isset($_GET['loja']) === true) { ?><span
+					class="label label-info"><?php echo $lojas[$_GET['loja']]; ?></span><?php } ?>
+
+
+            </div>
+			<div class="right">
+				<b>Cota de compra: </b>R$ <?php echo number_format($vendasSemestrais[$semestreAno]['cotaCompra'], 2, ',', '.'); ?><br /> <b>Meta de venda: </b>R$ <?php echo number_format($vendasSemestrais[$semestreAno]['valor'], 2, ',', '.'); ?>
+			</div>
+			<table class="table table-bordered table-striped table-condensed">
+				<thead>
+					<tr style="height: 40px;" class="sdddd">
+						<th>Mês</th>
+						<th>Comprado</th>
+						<th>Recebido</th>
+						<th>Meta de venda</th>
+						<th>Vendido</th>
+						<th>Aproveitamento</th>
+					</tr>
+				</thead>
+				<tbody>
+                <?php
+                    $somaVendas = 0;
+                    $somaEntradas = 0;
+				    foreach($mesesBase as $mes) {
+                       $compradoProporcional = round((($comprado[$mes.'/'.$ano]['acumulado'] * 100) / $vendasSemestrais[$semestreAno]['cotaCompra']), 2); ?>
+					<tr style="height: 40px; vertical-align: bottom;">
+						<td style="padding-top: 17px;"><?php echo $meses[$mes] . ' ' . $ano; ?></td>
+						<td style="padding-top: 17px;">
+							<div style="float: left; width: 100%">
+							     R$ <?php echo number_format($comprado[$mes.'/'.$ano]['valor'], 2, ',', '.'); ?><br/>
+							     <!-- R$ <?php echo number_format($comprado[$mes.'/'.$ano]['acumulado'], 2, ',', '.'); ?> -->
+							 </div>
+							<?php
+							Cupcake::set('progressValue', $compradoProporcional);
+							Requirer::render('view.components.progressBar');
+							 ?>
+						</td>
+						<td style="padding-top: 17px;">
+							<div style="float: left;width: 100%">R$ <?php echo (isset($entradas[$mes.'/'.$ano]['valor']) === true) ? number_format($entradas[$mes.'/'.$ano]['valor'], 2, ',', '.') : '0,00'; ?></div><br />
+							<?php
+							if(isset($entradas[$mes.'/'.$ano]['valor']) === true ) {
+                                $somaEntradas+= $entradas[$mes.'/'.$ano]['valor'];
+                            }
+							$entradaProporcional = (isset($entradas[$mes.'/'.$ano]['valor']) === true) ? round((($entradas[$mes . '/' . $ano]['valor'] * 100) / $comprado[$mes.'/'.$ano]['valor']), 2) : 0;
+							Cupcake::set('progressValue', $entradaProporcional);
+							Requirer::render('view.components.progressBar');
+							 ?>
+						</td>
+ 						<td style="padding-top: 17px;">
+						<?php $metaMes = round((($vendasSemestrais[$semestreAno]['valor'] * $metaDeVendasPorMes[$mes]) / 100), 2); ?>
+						<div style="float: left;">R$ <?php echo number_format($metaMes, 2, ',', '.'); ?></div> <br />
+						<?php
+ 							Cupcake::set('progressValue', $metaDeVendasPorMes[$mes]);
+ 							Requirer::render('view.components.progressBar');
+						?>
+						</td>
+						<td style="padding-top: 17px;">
+							<div style="float: left; width: 100%">R$ <?php echo (isset($vendas[$mes.'/'.$ano]['valor']) === true) ? number_format($vendas[$mes.'/'.$ano]['valor'], 2, ',', '.') : 0,00; ?></div><br />
+							<?php
+							if(isset($vendas[$mes.'/'.$ano]['valor']) === true ) {
+                                $somaVendas+= $vendas[$mes.'/'.$ano]['valor'];
+                            }
+							$vendaProporcional = (isset($vendas[$mes.'/'.$ano]['valor']) === true) ? round((($vendas[$mes . '/' . $ano]['valor'] * 100) / $metaMes), 2) : 0;
+							Cupcake::set('progressValue', $vendaProporcional);
+							Requirer::render('view.components.progressBar');
+							 ?>
+						</td>
+						<td style="padding-top: 17px;">&nbsp;<br />
+					    <?php
+					    $vendasApr = (isset($vendas[$mes.'/'.$ano]['valor']) === true) ? number_format($vendas[$mes.'/'.$ano]['valor'], 2, ',', '.') : 0;
+					    $entradasApr = (isset($entradas[$mes.'/'.$ano]['valor']) === true) ? number_format($entradas[$mes.'/'.$ano]['valor'], 2, ',', '.') : 0;
+					    $aproveitamento = ($entradasApr > 0 ) ? ROUND((($vendasApr * 100) / $entradasApr), 2) : 0;
+					    Cupcake::set('progressValue', $aproveitamento);
+					    Requirer::render('view.components.progressBar');
+					    ?>
+					    </td>
+					</tr>
+<?php           } ?>
+				</tbody>
+
+				<tfoot>
+					<tr style="height: 40px; vertical-align: bottom;">
+						<th style="padding-top: 17px;">Totais</th>
+						<th style="padding-top: 17px;">
+							<div style="float: left;">R$ <?php echo number_format($comprado[$mes.'/'.$ano]['acumulado'], 2, ',', '.'); ?></div> <br />
+							<?php
+// 							Cupcake::set('progressValue', $compradoProporcional);
+// 							Requirer::render('view.components.progressBar');
+							 ?>
+						</th>
+						<th style="padding-top: 17px;">
+							<div style="float: left; width: 100%">R$ <?php echo number_format($somaEntradas, 2, ',', '.'); ?></div> <br />
+							<?php
+							$entradaProporcional = (isset($somaEntradas) === true) ? @round((($somaEntradas * 100) / $comprado[$mes.'/'.$ano]['acumulado']), 2) : 0;
+							Cupcake::set('progressValue', round($entradaProporcional, 2));
+							Requirer::render('view.components.progressBar');
+							?>
+						</th>
+						<th style="padding-top: 17px;"></th>
+						<th style="padding-top: 17px;">
+							<div style="float: left; width: 100%">R$ <?php echo number_format($somaVendas, 2, ',', '.'); ?></div> <br />
+							<?php
+							$vendaProporcional = (isset($somaVendas) === true) ? round((($somaVendas * 100) / $vendasSemestrais[$semestreAno]['valor']), 2) : 0;
+							Cupcake::set('progressValue', round($vendaProporcional, 2));
+							Requirer::render('view.components.progressBar');
+							?>
+						</th>
+						<th style="padding-top: 17px;">&nbsp;<br />
+						<?php
+						($somaEntradas > 0) ? $progressValue = ROUND((($somaVendas * 100) / $somaEntradas)) : $progressValue = 0;
+					    Cupcake::set('progressValue', $progressValue, 2);
+					    Requirer::render('view.components.progressBar');
+					    ?>
+						</th>
+					</tr>
+				</tfoot>
+
+			</table>
+
+		</div>
+	</div>
+	<!--/span-->
+<?php } else { ?>
+<div class="span12">
+		<div class="well center">
+			<span class="icon32 icon-blue icon-search"></span>
+			<h2 class="blue">
+				Selecione o semestre e um Centro de Lucro
+			</h2>
+
+		</div>
+	</div>
+<?php } ?>
+</div>
+<!--/row-->

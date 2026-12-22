@@ -1,0 +1,41 @@
+<?php
+$header = "loja;codigo_produto;descricao;departamento;grupo;subgrupo;grade;cor;numero;pedido_nerus;codig_portal;data_entrega;data_faturamento;quantidade;preco_venda;preco_custo;fornecedor;nome_fornecedor;abreviacao_fornecedor;remarks;marca;cnpj_marca;ref_fabrica;comprador;pagamento;data_cadastro";
+if($i == 1) {
+  echo $header . "\n";
+}
+// var_dump($compras[0], (string) $compras[0]["grupo_id"]);
+
+foreach ($compras as $compra) {
+  echo "{$compra["loja"]};";
+  echo "{$compra["grupo_id"]};";
+  echo utf8_encode("{$compra["descricao"]};");
+  echo utf8_encode(strtoupper($departments[preg_replace('/0+$/', '', (int) $compra["departamento"])]) . ";");
+  echo utf8_encode(strtoupper($departments[preg_replace('/0+$/', '', (int) $compra["grupo"])]) . ";");
+  echo utf8_encode(strtoupper($departments[preg_replace('/0+$/', '', $compra["subgrupo"])]) . ";");
+  echo str_replace(";", "", utf8_encode($compra["grade"])) . ";";
+  echo str_replace(";", "", utf8_encode($compra["cor"])) . ";";
+  echo str_replace(";", "", utf8_encode($compra["numero"])) . ";";
+  echo ";"; // pedido_nerus
+  echo (string) $compra["codigo_portal"] . ";";
+  echo "{$compra["data_entrega"]};";
+  echo "{$compra["data_faturamento"]};";
+  echo "{$compra["quantidade"]};";
+  echo number_format($compra["preco_venda"], 2, '.', '') . ";";
+  echo number_format($compra["preco_custo"], 2, '.', '') . ";";
+  echo "{$compra["marca_id"]};";
+  echo str_replace(";", "", utf8_encode($fornecedoresName[$compra["marca_id"]])) . ";";
+  echo str_replace(";", "", utf8_encode($fornecedores[$compra["marca_id"]])) . ";";
+
+  $remarks = str_replace(["\n", "\r", ";"], " - ", $compra["remarks"]);
+  echo utf8_encode($remarks) . ";";
+  echo ((bool) $compra['marca_id']) ? $fornecedoresName[$compra["marca_id"]] . ";" : ";";
+  echo ((bool) $compra['marca_id']) ? $fornecedoresDoc[$compra["marca_id"]] . ";" : ";";
+  echo $compra["grupo_referencia"] . ";";
+  echo $compra["cont_nome"] . ";";
+  echo $compra["ped_pagamento"] . ";";
+  echo $compra["ped_data_compra"];
+  echo "\n";
+  // die();
+}
+//43381
+?>

@@ -1,0 +1,120 @@
+<div class="no-print">
+	<ul class="breadcrumb no-print">
+		<li>
+			<a href="index.php">Início</a>
+		</li>
+		<li><a href="<?php echo Cupcake::url(); ?>compras">Compras</a></li>
+		<li class="active">Fluxo de caixa</li>
+	</ul>
+</div>
+
+<div class="row-fluid center no-print" style="margin-bottom: 15px;">
+    <div class="span4 no-print">
+        <a class="btn btn-small btn-info left no-print" href="?ano=<?php echo ($ano-1) ?>&grupo=<?php echo $grupo; ?>&regiao=<?php echo $regiao; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">
+            <i class="icon icon-white icon-arrowthick-w"></i> <?php echo ($ano-1); ?>
+        </a>
+    </div>
+    <div class="span4 no-print">
+        <h3 class="no-print" style="margin-bottom: 10px;"><?php echo $tituloFluxo; ?> | <?php echo $grupoNome; ?> | <?php echo $ano; ?></small></h3>
+        <div class="control-group no-print">
+            <div class="controls no-print">
+                <select id="marca" class="chosen-select no-print" data-rel="chosen" multiple="multiple" data-placeholder="Filtrar por marcas">
+                    <option value="">Marcas</option>
+                    <?php foreach ($marcas as $marca) { ?>
+                        <option <?php if(in_array($marca['marca_id'], $marcas_id)) echo "selected"; ?> value="<?php echo $marca['marca_id']; ?>"><?php echo $marca['marca_id'] . ' - ' . $marca['marca_nome']; ?></option>
+                    <?php } ?>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="span4 no-print">
+        <a class="btn btn-small btn-info right no-print" href="?ano=<?php echo ($ano+1) ?>&grupo=<?php echo $grupo; ?>&regiao=<?php echo $regiao; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">
+            <?php echo ($ano+1); ?> <i class="icon icon-white icon-arrowthick-e"></i>
+        </a>
+    </div>
+</div>
+
+<div class="row-fluid">
+	<div class="span12" style="display: table;">
+        <div class="box-content box-nav-tab no-print">
+            <ul class="nav nav-tabs no-print">
+                <li class="<?php if ($grupo === false && $regiao === false) echo "active"; ?>">
+                    <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Todas</a>
+                </li>
+                <li class="<?php if ($grupo === "1" && $regiao === false) echo "active"; ?>">
+                    <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=1&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Anita Shoes</a>
+                </li>
+                <!-- <li class="<?php if ($grupo === "1" && $regiao === "1") echo "active"; ?>">
+                    <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=1&regiao=1&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Anita MS</a>
+                </li>
+                <li class="<?php if ($grupo === "1" && $regiao === "2") echo "active"; ?>">
+                    <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=1&regiao=2&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Anita MT</a>
+                </li> -->
+                <li class="<?php if ($grupo === "2" && $regiao === false) echo "active"; ?>">
+                    <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=2&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Stilo A</a>
+                </li>
+                <!-- <li class="<?php if ($grupo === "2" && $regiao === "1") echo "active"; ?>">
+                <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=2&regiao=1&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Stilo A MS</a>
+                </li>
+                <li class="<?php if ($grupo === "2" && $regiao === "2") echo "active"; ?>">
+                <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=2&regiao=2&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Stilo A MT</a>
+                </li>
+                <li class="<?php if ($grupo === "7" && $regiao === false) echo "active"; ?>">
+                <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=7&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Schutz</a>
+                </li>
+                <li class="<?php if ($grupo === "7" && $regiao === "1") echo "active"; ?>">
+                <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=7&regiao=1&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Schutz MS</a>
+                </li>
+                <li class="<?php if ($grupo === "7" && $regiao === "2") echo "active"; ?>">
+                <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=7&regiao=2&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">Schutz MT</a>
+                </li>
+                <li class="<?php if ($grupo === "3" && $regiao === false) echo "active"; ?>">
+                    <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=3&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">E-commerce</a>
+                </li> -->
+                <li class="<?php if ($grupo === "4" && $regiao === false) echo "active"; ?>">
+                    <a href="<?php echo Cupcake::url(); ?>compras/fluxo-de-caixa?grupo=4&mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=<?php echo @$_GET['tipoFluxo']; ?>">CD</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+                <span style="text-align: right;" class="no-print">
+                    <a class="btn btn-small btn-info right" style="margin-bottom: 7px; margin-right: 5px;" href="?ano=<?php echo $ano; ?>&grupo=<?php echo $grupo; ?>&regiao=<?php echo $regiao; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=cotaxnotas">
+                        <input type="checkbox" <?php if($tipoFluxo === 'cotaxnotas') echo 'checked'; ?>>&nbsp;Limites de duplicatas
+                    </a>
+                    <a class="btn btn-small btn-info right" style="margin-bottom: 7px; margin-right: 5px;" href="?ano=<?php echo $ano; ?>&grupo=<?php echo $grupo; ?>&regiao=<?php echo $regiao; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=comprasxnotas">
+                        <input type="checkbox" <?php if($tipoFluxo === 'comprasxnotas') echo 'checked'; ?>>&nbsp;Duplicatas
+                    </a>
+                    <a class="btn btn-small btn-info right" style="margin-bottom: 7px; margin-right: 5px;" href="?ano=<?php echo $ano; ?>&grupo=<?php echo $grupo; ?>&regiao=<?php echo $regiao; ?>&marca_id=<?php echo @$_GET['marca_id']; ?>&tipoFluxo=cotaxcompras">
+                        <input type="checkbox" <?php if($tipoFluxo === 'cotaxcompras') echo 'checked'; ?>>&nbsp;Limites de compra
+                    </a>
+                </span>
+
+                <?php Cupcake::showComponent("fluxo-de-caixa.{$tipoFluxo}"); ?>
+                
+            </div>
+        </div>
+	</div>
+</div>
+
+<div class="modal fade" id="modal-detalha-compras" style="display: inline-table">
+    <div class="modal-header" style="padding-bottom: 30px;padding-top: 30px;">
+        <button type="button" class="close" data-dismiss="modal" style="margin-top: -28px;">x</button>
+        <span class="span-alert">
+        <h3 style="margin-left: 15px;" class="left" id="alertDefaultBody">Pagamentos detalhados: Anita Shoes, Masculino, Jan. 2020</h3>
+        </span>
+    </div>
+    <div class="modal-footer">
+        <a href="#" class="btn" id="dismiss-cupcake-alert" data-dismiss="modal">Fechar</a>
+    </div>
+</div>
+
+<script>
+    function detalhaCompras(grupo, centroDeLucro, mes, ano) {
+        $('#modal-detalha-compras').modal('show');
+    }
+    $('#marca').change(function() {
+        window.location.href = '/compras/fluxo-de-caixa?ano=2019&marca_id=' + $(this).val();
+    });  
+</script>

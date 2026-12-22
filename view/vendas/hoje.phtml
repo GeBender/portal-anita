@@ -1,0 +1,178 @@
+<?php
+$migalhas = array('Ranking' => '#');
+require_once 'view/components/migalhas.phtml';
+
+$ordenado = 'icon-black icon-arrowthick-s';
+$ordenar = 'icon-carat-1-s';
+?>
+
+<div class="row-fluid center" style="margin-bottom: 15px;">
+    <div class="span2">
+        <a class="btn btn-small btn-info left" href="?dia=<?php echo date('d', $ontem); ?>&mes=<?php echo date('m', $ontem); ?>&ano=<?php echo date('Y', $ontem); ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo date('d / m / Y', $ontem); ?></a>
+    </div>
+    <div class="span8 input-append">
+        <span class="center">
+            <h3 style="margin-bottom: 10px;">
+                Resultado do dia:
+                <small><input id="input-data" style="width:105px;font-size:11px;height:15px" class="input input-medium appendedInput" type="date" value="<?php echo date('Y-m-d', $udataBase); ?>"> <a href="#" style="height: 15px" class="add-on go-data"> <i class="icon-ok"></i> </a>
+                </small>
+            </h3>
+        </span>
+    </div>
+    <div class="span2">
+        <a class="btn btn-small btn-info right" href="?dia=<?php echo date('d', $amanha); ?>&mes=<?php echo date('m', $amanha); ?>&ano=<?php echo date('Y', $amanha); ?>"><?php echo date('d / m / Y', $amanha); ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+    </div>
+    <script>
+    $(document).ready(function() {
+    	$('#input-data').change(function() {
+            $('#input-data2').val(false);
+        });
+
+        $('.go-data').click(function() {
+        	data = $('#input-data').val().split('-');
+        	var saidaurl = '<?php echo Cupcake::$here; ?>?dia='+data[2]+'&mes='+data[1]+'&ano='+data[0];
+        	window.location.href = saidaurl;
+        });
+    });
+    </script>
+</div>
+
+<?php $ocultos = [3,16,17,18,20,21]; ?>
+
+<div class="row-fluid">
+    <div class="span12">
+        <div class="box-content box-nav-tab">
+            <ul class="nav nav-tabs">
+
+                <li class="<?php if ($grupo === '0') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/0/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Todas</a></li>
+                <li class="<?php if ($grupo === '1,5') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/1,5/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Anita</a></li>
+                <li class="<?php if ($grupo === '1') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/1/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Anita MS</a></li>
+                <li class="<?php if ($grupo === '5') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/5/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Anita MT</a></li>
+                <li class="<?php if ($grupo === '2,6') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/2,6/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Stilo A</a></li>
+                <li class="<?php if ($grupo === '2') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/2/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Stilo A MS</a></li>
+                <li class="<?php if ($grupo === '6') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/6/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Stilo A MT</a></li>
+                <li class="<?php if ($grupo === '3') { ?>active<?php } ?>"><a href="<?php echo Cupcake::url(); ?>vendas/hoje/3/?mes=<?php echo @$_GET['mes'] ?>&ano=<?php echo @$_GET['ano']; ?>&dia=<?php echo @$_GET['dia']; ?>">Site</a></li>
+                
+            </ul>
+        </div>
+         <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+                <table id="table-ranking" class="table table-bordered table-planejamento-anual">
+                <thead>
+                    <tr>
+                    <th colspan="2" nowrap="nowrap">Ranking</a></th>
+                    <?php foreach ($metasTipo as $k => $metaTipo) { ?>
+                        <th nowrap="nowrap"><?php echo $metaTipo['nome']; ?></th>
+                    <?php } ?>
+                </tr>
+            </thead>
+            <tbody>
+<?php       $soma = array();
+            $somaCompara = 0;
+            $i = 0;
+            $totais = [];
+            foreach($posicoes[0] as $saci_id => $v) {
+                $posicaoGeral = ($i+1);
+                $loja = $ranking[$saci_id];
+                if ($i < 3) { $color = 'blue'; } elseif ($i > (count($ranking) - 4)) { $color = 'red'; } else { $color = 'black'; }
+                if (in_array($saci_id, $lojasGerente) ===  true) { ?>
+                <tr>
+                    <th nowrap="nowrap" style="vertical-align: middle; text-align: center;background-color: #f5f5f5;width:50px;">
+                        <font class="clear" color="<?php echo $color; ?>"><span style="clear: both;">
+                            <?php if ($i < 3) echo '<span class="icon-distintivos trofeu'.$posicaoGeral.'"></span>'; ?>
+                            <?php echo $loja['loja']['emp_sigla']; ?>
+                        </span></font>
+                    </th>
+                    <th style="text-align: right;background-color: #f5f5f5;width: 125px; color: <?php echo $color; ?>;">
+                        <span style="display: flex;justify-content: space-between;">
+                            <span><?php echo utf8_decode($posicaoGeral. 'º'); ?></span>
+                            <span>Meta do dia<br>
+                            Realizado<br>
+                            Alcance</span>
+                        </span>
+                    </th>
+                <?php
+                    foreach ($loja['metas'] as $meta_id => $meta) {
+                    if (isset($totais[$meta_id]) === false) { 
+                        $totais[$meta_id] = ['meta' => 0, 'realizado' => 0];
+                    } 
+                    $totais[$meta_id]['meta'] += $meta['dados']->getProjecao();
+                    $totais[$meta_id]['realizado'] += $meta['dados']->getTotal('valor');
+                    $totais[$meta_id]['realizado_site'] += (float) $meta['dados']->getTotal('site');
+                     ?>
+                            <td class="t-right" nowrap="nowrap" style="vertical-align:middle;">
+                                <span style="display: flex;justify-content: space-between;">
+                                    <?php $posMetaLoja = $posicoes[$meta_id][$saci_id];
+                                     if ($posMetaLoja <= 3) { $colorMetaLoja = 'blue'; } elseif ($posMetaLoja > (count($ranking) - 3)) { $colorMetaLoja = 'red'; } else { $colorMetaLoja = 'black'; } ?>
+                                    <span style="color: <?php echo $colorMetaLoja; ?>">
+                                        <?php if ($posMetaLoja <= 3) echo '<span class="icon-distintivos medalha'.$posMetaLoja.' left"></span>'; ?>
+                                        <?php echo utf8_decode($posicoes[$meta_id][$saci_id] . 'º'); ?>
+                                    </span>
+                                    <span>
+                <?php       
+                        $cifrao = ($meta_id != '5' && $meta_id != '22' && $meta_id != '3') ? "R$ " : "";
+                        $percent = ($meta_id == '3') ? "% " : "";
+                        echo $cifrao . number_format($meta['dados']->getProjecao(), 2, ',', '.') . $percent . '<br>';
+                        echo $cifrao . number_format(((float) $meta['dados']->getTotal('valor') + (float) $meta['dados']->getTotal('site')), 2, ',', '.') . $percent . '<br>';//('. $meta['dados']->getTotal('site') . ')<br>';
+                        // echo $cifrao . $meta['dados']->getTotal('valor') . ' + ' . $meta['dados']->getTotal('site') . '<br>';
+
+                        $alcance = $meta['dados']->getAlcanceDaProjecao();
+                        if($alcance > 99.99) $alcanceColor = 'blue'; elseif($alcance > 75) $alcanceColor = 'green'; else $alcanceColor = 'red';
+                        echo ($meta_id != '3') ? '<span style="color: '.$alcanceColor.'">' . $meta['dados']->viewAlcanceDaProjecao() . '</span>' : ''; ?></span>
+                    </span>
+                    </td>
+            <?php   } ?>
+                </tr>
+<?php               $i++;
+                }
+            }
+            if (count($lojasGerente) > 1) { ?>
+                <tfoot>
+                <tr >
+                    <th colspan="2" nowrap="nowrap" style="text-align: center;"><b>Totais</b></th>
+        <?php   foreach ($metasTipo as $k => $metaTipo) { ?>
+                        <th nowrap="nowrap" style="text-align: center;"><b><?php echo $metaTipo['nome']; ?></b></th>
+        <?php   } ?>
+                </tr>
+                <tr style="">
+                    <th colspan="2" nowrap="nowrap" style="text-align: border-bottom: solid 3px #404040; text-align: right;">
+                        <b>Meta do dia:<br>
+                        Realizado:<br>
+                        Site:<br>
+                        Alcance:</b>
+                    </th>
+        <?php   foreach ($metasTipo as $metaTipo) {
+                    $meta_id = $metaTipo['id'];
+                    $cifrao = ($meta_id != '5' && $meta_id != '22') ? "R$ " : ""; ?>
+                    <th nowrap="nowrap" class="t-right" style="text-align: center;background-color: #f5f5f5;">
+                        <?php echo $cifrao . number_format($totais[$meta_id]['meta'], 2, ',', '.'); ?><br>
+                        <?php echo $cifrao . number_format($totais[$meta_id]['realizado'], 2, ',', '.'); ?><br>
+                        <?php echo $cifrao . number_format($totais[$meta_id]['realizado_site'], 2, ',', '.'); ?><br>
+                        <?php $alcance = @(($totais[$meta_id]['realizado']*100)/$totais[$meta_id]['meta']);
+                        if($alcance > 99.99) $alcanceColor = 'blue'; elseif($alcance > 75) $alcanceColor = 'green'; else $alcanceColor = 'red'; ?>
+                        <span style="color:<?php echo $alcanceColor; ?>"><?php echo ($meta_id != '3') ? number_format($alcance, 2, ',', '.') . '%' : ''; ?></span>
+                    </th>
+        <?php   } ?>
+                </tr>
+                <tfoot>
+    <?php   } ?>
+            </tbody>
+        </table>
+    </div>
+    </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('.link-detalha').mouseover(function() {
+        	$(this).css('cursor', 'pointer');
+        });
+        $('.link-detalha').mouseout(function() {
+        	$(this).css('cursor', 'default');
+        });
+        $('.link-detalha').click(function() {
+        	window.location.href = '<?php echo Cupcake::url(); ?>vendas/metas-detalhadas/'+$(this).attr('data-rel');
+        });
+    });
+</script>

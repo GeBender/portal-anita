@@ -1,0 +1,88 @@
+<?php
+$migalhas = array("Recuperação de pagamentos" => "#");
+require_once 'view/components/migalhas.phtml';
+if (isset($alert) === true) { ?>
+    <script>
+        $(document).ready(function() {
+            CupcakeAlert('<?php echo $alert; ?>');
+        });
+    </script>
+<?php } ?>
+<script>
+    $(document).ready(function() {
+        $('.form-horizontal').submit(function() {
+            closeModal();
+        })
+    });
+</script>
+
+<div class="row-fluid no-print">
+    <div class="box span12">
+        <div class="box-header well">
+            <h2><i class="icon-list"></i> Recuperação de pagamentos</h2>
+            <div class="box-icon">
+                <a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+                <a href="#" class="btn btn-close btn-round"><i class="icon-remove"></i></a>
+            </div>
+        </div>
+
+        <div class="box-content">
+            <div class="row-fluid">
+                <div class="span2">
+                    <form class="form-horizontal" enctype="multipart/form-data" action="<?php echo Cupcake::url(); ?>pessoal/relatorio-pagamentos" method="post">
+                    <input type="hidden" name="print" value="1">
+                    <fieldset>
+                        <legend>Informe o arquivo a ser recuperado</legend>
+                            <div class="control-group">
+                              <label class="control-label" for="typeahead">Arquivo de retorno</label>
+                              <div class="controls">
+                                <input class="input-large" required="required" name="retorno" type="file">
+                              </div>
+                            </div>
+                            <div class="control-group">
+                              <div class="controls">
+                                <button type="submit" class="btn btn-info load-modal"><i class="icon icon-white icon-sent"></i> Gerar relatório</button>
+                              </div>
+                            </div>
+                       </fieldset>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php
+if (isset($retorno) === true) {
+    if (count($retorno) > 0) { ?>
+    <script>
+        $(document).ready(function() {
+            //CupcakeAlert('<?php echo count($retorno); ?> envios de SMS registrados.');
+            window.print();
+        });
+    </script>
+<?php } ?>
+<div class="row-fluid printable">
+
+                    <div class="box-header well">
+                        <h2><i class="icon-comment"></i> Log do erros ao enviar cobrança por SMS</h2><br/>&nbsp;
+                    </div>
+
+                    <table style="width: 100%; margin-top: 15px;">
+                    <thead><tr>
+                       <th style="text-align: left;">Cliente</th>
+                       <th style="text-align: left;">CPF</th>
+                       <th style="text-align: left;">Telefone</th>
+                       <th style="text-align: left;">Erro</th>
+                    </tr></thead>
+                                <?php foreach ($retorno as $cliente) {
+                                    if ($cliente['retorno'] !== '1') { ?>
+                                    <tr>
+                                        <td style="padding: 10px;">(<?php echo $cliente['numero_cliente']?>) <?php echo $cliente['nome']; ?></td>
+                                        <td><?php echo $cliente['cpf'];?></td>
+                                        <td>(<?php echo $cliente['ddd']; ?>) <?php echo $cliente['celular']; ?></td>
+                                        <td><span class="label label-important"><?php echo $cliente['retornoMsg']; ?></span></td></tr>
+                                <?php }
+                                } ?>
+                                </table>
+                    </div>
+<?php } ?>

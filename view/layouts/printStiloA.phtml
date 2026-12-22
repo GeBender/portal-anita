@@ -1,0 +1,14 @@
+<?php
+require_once 'view/components/header.phtml';
+Requirer::render('view.'.$content);
+?>
+
+<p class="center" style="margin-top: 30px;">&copy Tobelli Comércio de Calçados Ltda<br>
+<?php echo date('d/m/Y - H:i:s'); ?></p>
+
+<script>
+$(document).ready(function(){
+	$('.no-print').hide();
+	imprime();
+})
+</script>

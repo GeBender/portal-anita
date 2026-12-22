@@ -1,0 +1,281 @@
+<?php
+$migalhas = array('Compras' => 'compras/listar', 'Compras por pares' => '#');
+require_once 'view/components/migalhas.phtml';
+?>
+<div class="row-fluid sortable no-print">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="icon-cog"></i> Configurar busca</h2>
+			<div class="box-icon">
+				<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i class="icon-chevron-<?php echo (count($_GET) > 0) ? 'down' : 'up' ?>"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content" style="display:<?php echo (count($_GET) > 0) ? 'none' : 'block'; ?>;">
+			<form class="form-horizontal" method="get" id="form-busca-compra-grupos" action="<?php echo Cupcake::here(); ?>">
+				<input type="hidden" name="formId" value="busca-compras-por-pares">
+				<fieldset>
+					<div class="row-fluid">
+						<div class="span6">
+							<div class="control-group">
+								<label class="control-label" for="busca-data-entrega1">Semestre:</label>
+								<div class="controls">
+									<select name="semestre" required='required' id="busca-semestre" class="input-small">
+										<option value="1" <?php if($semestre == 1) echo "selected"; ?>>1º</option>
+										<option value="2" <?php if($semestre == 2) echo "selected"; ?>>2º</option>
+									</select>
+								</div>
+							</div>
+							<div class="control-group">
+								<label class="control-label" for="busca-grupos">Loja:</label>
+								<div class="controls"><?php echo $FormHelper->Select(array("values"=>$lojas, 'required'=>'required', 'selecteds'=>array(@$_GET['emp_id']), 'empty'=>'Selecione', "name"=>"emp_id", "id"=>"busca-loja")); ?></div>
+							</div>
+						</div>
+						<div class="span6">
+							<div class="control-group">
+								<label class="control-label" for="busca-data-entrega2">Ano:</label>
+								<div class="controls">
+ 								    <input name="ano" required='required' value="<?php echo $ano; ?>" type="number" class="input-small" id="busca-ano" style="width: 115px;">
+								</div>
+							</div>
+							<div class="control-group">
+								<label class="control-label" for="busca-grupos">Centro de lucro:</label>
+								<div class="controls"><?php echo $FormHelper->Select(array("values"=>$centrosDeLucro, 'selecteds'=>array(@$_GET['centroLucro']), 'empty'=>'Selecione', "name"=>"centroLucro", "id"=>"busca-centro-lucro")); ?></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="row-fluid">
+					   <div class="span12">
+					       <div class="control-group">
+								<label class="control-label">Faixas de valor:</label>
+								<div class="controls">
+								  <label style="margin-left: 10px;" class="checkbox inline"><div class="checker" id="uniform-inlineCheckbox1"><span><input type="checkbox" <?php echo @in_array('29.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="29.99" style="opacity: 0;"></span></div> R$ 29,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('49.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="49.99" style="opacity: 0;"></span></div> R$ 49,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('59.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="59.99" style="opacity: 0;"></span></div> R$ 59,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('79.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="79.99" style="opacity: 0;"></span></div> R$ 79,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('99.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="99.99" style="opacity: 0;"></span></div> R$ 99,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('129.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="129.99" style="opacity: 0;"></span></div> R$ 129,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('149.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="149.99" style="opacity: 0;"></span></div> R$ 149,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('159.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="159.99" style="opacity: 0;"></span></div> R$ 159,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('179.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="179.99" style="opacity: 0;"></span></div> R$ 179,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('199.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="199.99" style="opacity: 0;"></span></div> R$ 199,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('299.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="299.99" style="opacity: 0;"></span></div> R$ 299,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('399.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="399.99" style="opacity: 0;"></span></div> R$ 399,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('499.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="499.99" style="opacity: 0;"></span></div> R$ 499,99</label>
+								  <label class="checkbox inline"><div class="checker"><span><input type="checkbox" <?php echo @in_array('599.99', $_GET['faixas']) ? 'checked' : false; ?> name="faixas[]" class="faixas" value="599.99" style="opacity: 0;"></span></div> R$ 599,99</label>
+								</div>
+							  </div>
+					   </div>
+					</div>
+
+					<div class="form-actions">
+						<button type="submit" id="busca-compras" class="btn btn-info"><i class="icon icon-white icon-search"></i>&nbsp;&nbsp;Buscar</button>
+						<button type="reset" class="btn"><i class="icon icon-darkgray icon-bullet-off"></i> Reiniciar busca</button>
+					</div>
+
+				</fieldset>
+			</form>
+		</div>
+	</div>
+</div>
+
+<div class="row-fluid">
+<?php if (count($_GET) > 0) { ?>
+
+    <div class="box span12">
+        <div class="box-header well no-print" data-original-title=""><h2 style="margin-right: 10px;">Compras por pares</h2></div>
+
+        <div class="box-content">
+            Definições:
+            <span class="label label-info"><?php echo $semestre; ?>º semestre de <?php echo $ano; ?></span>
+            <span class="label label-info"><?php echo $loja['emp_nome']; ?></span>
+            <?php if (isset($_GET['centroLucro']) === true) { ?>
+                <span class="label label-info"><?php echo ucfirst(strtolower($cl['nome'])); ?></span>
+            <?php } ?>
+            <span class="label label-success">Cresc. previsto: <?php echo number_format($meta, 2, ',', ''); ?>%</span>
+
+            <span class="right">
+                Legenda:
+                <span class="label" data-rel="tooltip" data-original-title="Vendas ano anterior + Crescimento">CT: Cota de compra</span>
+                <span class="label">CP: Comprado</span>
+                <span class="label">SD: Saldo</span>
+            </span>
+            <table style="border: solid 2px #666; margin-top: 10px;" class="table table-bordered table-condensed">
+				  <thead>
+					  <tr>
+						  <th rowspan="2" style="vertical-align:middle;text-align: center;">Centros de lucro / Departamentos</th>
+						  <?php foreach ($_GET['faixas'] as $k => $faixa) {
+						      $maior = ($k > 0) ? ">" : ''; ?>
+						      <th colspan="3" style="text-align: center;"><?php echo ($k < count($_GET['faixas'])) ? $maior.' <= ' . 'R$ ' . number_format($faixa, 2, ',', '.') : '> ' . 'R$ ' . number_format(($faixa + 0.01), 2, ',', '.'); ?></th>
+						  <?php } ?>
+						  <th colspan="3" style="vertical-align:middle;text-align: center;">> R$ <?php echo number_format(($faixa + 0.01), 2, ',', '.'); ?> </th>
+						  <th colspan="3" style="vertical-align:middle;text-align: center;">Totais</th>
+					  </tr>
+					  <tr>
+						  <?php foreach ($_GET['faixas'] as $faixa) { ?>
+						      <th>CT</th>
+						      <th>CP</th>
+						      <th>SD</th>
+						  <?php } ?>
+                              <th>CT</th>
+						      <th>CP</th>
+						      <th>SD</th>
+                              <th>CT</th>
+						      <th>CP</th>
+						      <th>SD</th>
+					  </tr>
+				  </thead>
+				  <tbody>
+				<!-- Centros de lucro -->
+                <?php   foreach ($cls as $cl) { ?>
+					<tr style="background-color: #E5E5E5;">
+						<td style="border-right: solid 2px #666; border-top: solid 2px #666;"><b><?php echo /*$cl['no'] . ' - ' .*/ $cl['nome']; ?></b></td>
+
+
+				      <!-- Faixas selecionadas - Centro de Lucro -->
+				      <?php foreach ($_GET['faixas'] as $faixa) {
+				          $SD = (float) number_format(((int) @$cl['faixas'][$faixa]['CT'] - (int) @$cl['faixas'][$faixa]['CP']), 0, '', '.'); ?>
+						  <td class="center" title="<?php echo isset($cl['faixas'][$faixa]['VD']) ? number_format($cl['faixas'][$faixa]['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip" style="border-top: solid 2px #666;">
+						      <b><?php echo isset($cl['faixas'][$faixa]['CT']) ? number_format($cl['faixas'][$faixa]['CT'], 0, '', '.') : '0'; ?></b>
+						  </td>
+						  <td class="center" style="border-top: solid 2px #666;"><b><?php echo isset($cl['faixas'][($faixa)]['CP']) ? number_format($cl['faixas'][$faixa]['CP'], 0, '', '.') : '0'; ?></b></td>
+						  <td class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>; border-right: solid 2px #666;border-top: solid 2px #666;"><b><?php echo $SD; ?></b></td>
+				      <?php } ?>
+				      <!-- // -->
+
+
+				      <!-- Faixa maior que  última - Centro de Lucro -->
+				      <?php $SD = number_format(((int) @$cl['faixas'][($faixa + 0.01)]['CT'] - (int) @$cl['faixas'][($faixa + 0.01)]['CP']), 0, '', '.'); ?>
+    				  <td class="center" title="<?php echo isset($cl['faixas'][(((float) $faixa + 0.01))]['VD']) ? number_format($cl['faixas'][(((float) $faixa + 0.01))]['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip" style="border-top: solid 2px #666;">
+    				      <b><?php echo isset($cl['faixas'][((float) $faixa + 0.01)]['CT']) ? number_format($cl['faixas'][((float) $faixa + 0.01)]['CT'], 0, '', '.') : '0'; ?></b>
+    				  </td>
+    				  <td class="center" style="border-top: solid 2px #666;"><b><?php echo isset($cl['faixas'][((float) $faixa + 0.01)]['CP']) ? number_format($cl['faixas'][((float) $faixa + 0.01)]['CP'], 0, '', '.') : '0'; ?></b></td>
+    				  <td class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>; border-right: solid 2px #666;border-top: solid 2px #666;"><b><?php echo $SD; ?></b></td>
+    				  <!-- // -->
+
+
+    				  <!-- Totais do Centro de lucro -->
+    				  <?php $SD = number_format(((int) @$cl['total']['CT'] - (int) @$cl['total']['CP']), 0, '', '.'); ?>
+    				  <td class="center" title="<?php echo isset($cl['total']['VD']) ? number_format($cl['total']['VD'], 0, '', '.') : 0; ?> + <?php echo $meta ?>%" data-rel="tooltip" style="border-top: solid 2px #666;">
+    				      <b><?php echo isset($cl['total']['CT']) ? number_format($cl['total']['CT'], 0, '', '.') : 0; ?></b>
+    				  </td>
+    				  <td class="center" style="border-top: solid 2px #666;"><b><?php echo isset($cl['total']['CP']) ? number_format($cl['total']['CP'], 0, '', '.') : 0; ?></b></td>
+    				  <td class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>;border-top: solid 2px #666;"><b><?php echo $SD; ?></b></td>
+    				  <!-- // -->
+
+
+					</tr>
+					<!-- // -->
+
+
+					<!-- Departamentos -->
+					<?php foreach ($cl['departamentos'] as $departamento) { ?>
+					<tr>
+						<td style="padding-left: 20px; border-right: solid 2px #666;">- <?php echo /*$departamento['codigo'] . ' - ' .*/ ucwords(strtolower($departamento['nome'])); ?></td>
+
+
+						<!-- Faixas dos departamentos -->
+						<?php foreach ($_GET['faixas'] as $faixa) {
+						$SD = number_format(((int) @$departamento['faixas'][$faixa]['CT'] - (int) @$departamento['faixas'][$faixa]['CP']), 0, '', '.'); ?>
+						<td class="center" title="<?php echo isset($departamento['faixas'][$faixa]['VD']) ? number_format($departamento['faixas'][$faixa]['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip">
+						    <?php echo isset($departamento['faixas'][$faixa]['CT']) ? number_format($departamento['faixas'][$faixa]['CT'], 0, '', '.') : '0'; ?>
+						</td>
+						<td class="center"><?php echo isset($departamento['faixas'][$faixa]['CP']) ? number_format($departamento['faixas'][$faixa]['CP'], 0, '', '.') : '0'; ?></td>
+						<td class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>; border-right: solid 2px #666;"><?php echo $SD; ?></td>
+						<?php } ?>
+						<!-- // -->
+
+
+				        <!-- Faixa maior que a última - Departamentos -->
+				        <?php $SD = number_format(((int) @$departamento['faixas'][((float) $faixa + 0.01)]['CT'] - (int) @$departamento['faixas'][((float) $faixa + 0.01)]['CP']), 0, '', '.'); ?>
+        				<td class="center" title="<?php echo isset($departamento['faixas'][((float) $faixa + 0.01)]['VD']) ? number_format($departamento['faixas'][((float) $faixa + 0.01)]['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip">
+        				    <?php echo isset($departamento['faixas'][((float) $faixa + 0.01)]['CT']) ? number_format($departamento['faixas'][((float) $faixa + 0.01)]['CT'], 0, '', '.') : '0'; ?>
+        				</td>
+        				<td class="center"><?php echo isset($departamento['faixas'][((float) $faixa + 0.01)]['CP']) ? number_format($departamento['faixas'][((float) $faixa + 0.01)]['CP'], 0, '', '.') : '0'; ?></td>
+        				<td class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>; border-right: solid 2px #666;"><?php echo $SD; ?></td>
+        				<!-- // -->
+
+
+        				<!-- Totais dos departamentos -->
+        				<?php $SD = number_format(((int) @$departamento['total']['CT'] - (int) @$departamento['total']['CP']), 0, '', '.'); ?>
+        				<td class="center" title="<?php echo isset($departamento['total']['VD']) ? number_format($departamento['total']['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip">
+        				    <?php echo isset($departamento['total']['CT']) ? number_format($departamento['total']['CT'], 0, '', '.') : 0; ?>
+        				</td>
+    				  <td class="center"><?php echo isset($departamento['total']['CP']) ? number_format($departamento['total']['CP'], 0, '', '.') : 0; ?></td>
+    				  <td class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>;"><?php echo $SD; ?></td>
+    				  <!-- // -->
+
+
+					</tr>
+					<?php } ?>
+					<!-- // Departamentos -->
+
+
+				<?php } ?>
+				<!-- // Centros de lucro -->
+
+
+				  </tbody>
+				  <tfoot>
+				  <tr style="background-color: #E5E5E5">
+						  <th style="vertical-align:middle;text-align: center; border-top: solid 2px #666; border-right: solid 2px #666">Totais</th>
+
+
+						  <!-- Faixas dos Totais -->
+						  <?php foreach ($_GET['faixas'] as $faixa) {
+						      $SD = number_format(((int) @$total['faixas'][$faixa]['CT'] - (int) @$total['faixas'][$faixa]['CP']), 0, '', '.'); ?>
+						  <th class="center" title="<?php echo isset($total['faixas'][$faixa]['VD']) ? number_format($total['faixas'][$faixa]['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip" style="border-top: solid 2px #666;">
+						      <?php echo number_format($total['faixas'][$faixa]['CT'], 0, '', '.'); ?>
+						  </th>
+						  <th class="center" style="border-top: solid 2px #666;"><?php echo @number_format($total['faixas'][$faixa]['CP'], 0, '', '.'); ?></th>
+						  <th class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>;border-right: solid 2px #666; border-top: solid 2px #666;"><?php echo $SD; ?></th>
+						  <?php } ?>
+						  <!-- // -->
+
+
+						  <!-- Faixa maior que a última - totais -->
+						  <?php $SD = number_format(((int) @$total['faixas'][((float) $faixa + 0.01)]['CT'] - (int) @$total['faixas'][((float) $faixa + 0.01)]['CP']), 0, '', '.'); ?>
+        				  <th class="center" title="<?php echo isset($total['faixas'][((float) $faixa + 0.01)]['VD']) ? number_format($total['faixas'][((float) $faixa + 0.01)]['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip" style="border-top: solid 2px #666;">
+        				    <?php echo number_format($total['faixas'][((float) $faixa + 0.01)]['CT'], 0, '', '.'); ?>
+        				  </th>
+        				  <th class="center" style="border-top: solid 2px #666;"><?php echo @number_format($total['faixas'][((float) $faixa + 0.01)]['CP'], 0, '', '.'); ?></th>
+        				  <th class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>;border-right: solid 2px #666; border-top: solid 2px #666;"><?php echo $SD; ?></th>
+        				  <!-- // -->
+
+
+        				  <!-- Total total -->
+        				  <?php $SD = number_format(((int) @$total['geral']['CT'] - (int) @$total['geral']['CP']), 0, '', '.'); ?>
+        				  <th class="center" title="<?php echo isset($total['geral']['VD']) ? number_format($total['geral']['VD'], 0, '', '.') : '0' ?> + <?php echo $meta ?>%" data-rel="tooltip" style="border-top: solid 2px #666;">
+        				    <?php echo number_format($total['geral']['CT'], 0, '', '.'); ?>
+        				  </th>
+        				  <th class="center" style="border-top: solid 2px #666;"><?php echo @number_format($total['geral']['CP'], 0, '', '.'); ?></th>
+        				  <th class="center" style="color: <?php if ($SD > 0) echo 'blue'; elseif ($SD < 0) echo 'red'; ?>;border-top: solid 2px #666;"><?php echo $SD; ?></th>
+        				  <!-- // -->
+
+
+					  </tr>
+				  </tfoot>
+			 </table>
+        </div>
+    </div>
+
+<?php } ?>
+</div>
+
+<script>
+   $(document).ready(function() {
+	   $('#form-busca-compra-grupos').submit(function() {
+		   faixas = $('.faixas');
+
+		   for (i=0; i<$('.faixas').length; i++) {
+			   if(faixas[i].checked === true) {
+				   return true;
+			   }
+		   }
+		   CupcakeAlert('Selecione ao menos uma faixa de valor');
+		   return false;
+
+	   });
+   });
+</script>

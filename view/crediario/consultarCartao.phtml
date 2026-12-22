@@ -1,0 +1,69 @@
+<?php
+$migalhas = array("Cart&atilde;o" => "crediario", 'Consultar cart&atilde;o' => '#');
+require_once 'view/components/migalhas.phtml';
+
+$escaparErCard = function ($valor) {
+    if (!is_scalar($valor)) {
+        return 'N&atilde;o informado';
+    }
+    return htmlspecialchars(mb_convert_encoding((string) $valor, 'ISO-8859-15', 'UTF-8'), ENT_QUOTES | ENT_SUBSTITUTE, 'ISO-8859-15');
+};
+?>
+
+<div class="row-fluid">
+    <div class="box span12">
+        <div class="box-header well">
+            <h2><i class="icon-search"></i> Consultar cart&atilde;o</h2>
+        </div>
+        <div class="box-content">
+            <form class="form-horizontal" method="post" action="<?php echo htmlspecialchars(Cupcake::url() . 'crediario/consultar-cartao', ENT_QUOTES, 'ISO-8859-15'); ?>">
+                <fieldset>
+                    <div class="control-group">
+                        <div class="controls center">
+                            <div class="input-prepend input-append">
+                                <span class="add-on">CPF</span><input name="cpf" required="required" placeholder="___.___.___-__" value="<?php echo isset($cpf) ? htmlspecialchars($cpf, ENT_QUOTES, 'ISO-8859-15') : ''; ?>" id="busca-cpf" type="text">
+                                <button type="submit" class="btn btn-info">Buscar</button>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
+
+            <?php if (isset($erroConsulta)) { ?>
+                <div class="alert alert-error"><?php echo htmlspecialchars($erroConsulta, ENT_QUOTES, 'ISO-8859-15'); ?></div>
+            <?php } elseif (isset($naoEncontrado)) { ?>
+                <div class="alert">Cliente n&atilde;o encontrado para o CPF informado.</div>
+            <?php } elseif (isset($cliente)) { ?>
+                <?php
+                $vencimento = isset($cliente->objUltimaFatura->datDataVencimento) ? $cliente->objUltimaFatura->datDataVencimento : null;
+                $dataVencimento = is_string($vencimento) && $vencimento !== '' ? strtotime($vencimento) : false;
+                $plasticoAtivo = null;
+                if (isset($cliente->lstPlasticos) && is_array($cliente->lstPlasticos)) {
+                    foreach ($cliente->lstPlasticos as $plastico) {
+                        if (is_object($plastico) && isset($plastico->strSituacao) && $plastico->strSituacao === 'A') {
+                            $plasticoAtivo = $plastico;
+                            break;
+                        }
+                    }
+                }
+                $validade = isset($plasticoAtivo->datValidade) ? $plasticoAtivo->datValidade : null;
+                $dataValidade = is_string($validade) && $validade !== '' ? date_create($validade) : false;
+                ?>
+                <h3>Dados do cart&atilde;o</h3>
+                <table class="table table-bordered table-striped table-condensed">
+                    <tbody>
+                        <tr><th>Nome</th><td><?php echo $escaparErCard(isset($cliente->strNome) ? $cliente->strNome : null); ?></td></tr>
+                        <tr><th>Limite</th><td><?php echo isset($cliente->dblLimite) && is_numeric($cliente->dblLimite) ? 'R$ ' . number_format((float) $cliente->dblLimite, 2, ',', '.') : 'N&atilde;o informado'; ?></td></tr>
+                        <tr><th>Limite dispon&iacute;vel</th><td><?php echo isset($cliente->dblLimite, $cliente->dblLimiteUtilizadoCompras) && is_numeric($cliente->dblLimite) && is_numeric($cliente->dblLimiteUtilizadoCompras) ? 'R$ ' . number_format((float) $cliente->dblLimite - (float) $cliente->dblLimiteUtilizadoCompras, 2, ',', '.') : 'N&atilde;o informado'; ?></td></tr>
+                        <tr><th>Vencimento da &uacute;ltima fatura</th><td><?php echo $dataVencimento !== false ? date('d/m/Y', $dataVencimento) : 'N&atilde;o informado'; ?></td></tr>
+                        <tr><th>N&uacute;mero do cart&atilde;o</th><td><?php echo $plasticoAtivo === null ? 'Nenhum cart&atilde;o ativo encontrado' : $escaparErCard(isset($plasticoAtivo->strPlastico) && $plasticoAtivo->strPlastico !== '' ? $plasticoAtivo->strPlastico : null); ?></td></tr>
+                        <tr><th>Validade do cart&atilde;o</th><td><?php echo $plasticoAtivo === null ? 'Nenhum cart&atilde;o ativo encontrado' : ($dataValidade !== false ? $dataValidade->format('m/Y') : 'N&atilde;o informado'); ?></td></tr>
+                        <tr><th>Situa&ccedil;&atilde;o do cliente</th><td><?php echo $escaparErCard(isset($cliente->strSituacao) ? $cliente->strSituacao : null); ?><?php if (isset($cliente->strMotivoSituacao) && is_scalar($cliente->strMotivoSituacao) && (string) $cliente->strMotivoSituacao !== '') { echo ' - ' . $escaparErCard($cliente->strMotivoSituacao); } ?></td></tr>
+                    </tbody>
+                </table>
+            <?php } else { ?>
+                <div class="well center">Informe um CPF para consultar o cart&atilde;o.</div>
+            <?php } ?>
+        </div>
+    </div>
+</div>

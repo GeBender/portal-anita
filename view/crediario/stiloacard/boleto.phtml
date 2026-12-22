@@ -1,0 +1,355 @@
+<?php
+function geraCodigoBarra($numero)
+{
+    $fino = 1.5;
+    $largo = 4;
+    $altura = 70;
+    $url = Cupcake::url();
+
+    $barcodes[0] = '00110';
+    $barcodes[1] = '10001';
+    $barcodes[2] = '01001';
+    $barcodes[3] = '11000';
+    $barcodes[4] = '00101';
+    $barcodes[5] = '10100';
+    $barcodes[6] = '01100';
+    $barcodes[7] = '00011';
+    $barcodes[8] = '10010';
+    $barcodes[9] = '01010';
+
+    for ($f1 = 9; $f1 >= 0; $f1--) {
+        for ($f2 = 9; $f2 >= 0; $f2--) {
+            $f = ($f1 * 10) + $f2;
+            $texto = '';
+            for ($i = 1; $i < 6; $i++) {
+                $texto .= substr($barcodes[$f1], ($i - 1), 1) . substr($barcodes[$f2], ($i - 1), 1);
+            }
+            $barcodes[$f] = $texto;
+        }
+    }
+
+    echo "<img src='{$url}assets/images/stiloacard/p.gif' width='{$fino}' height='{$altura}' border='0' />";
+    echo "<img src='{$url}assets/images/stiloacard/b.gif' width='{$fino}' height='{$altura}' border='0' />";
+    echo "<img src='{$url}assets/images/stiloacard/p.gif' width='{$fino}' height='{$altura}' border='0' />";
+    echo "<img src='{$url}assets/images/stiloacard/b.gif' width='{$fino}' height='{$altura}' border='0' />";
+
+    echo '<img ';
+
+    if ((strlen($texto) % 2) <> 0) {
+        $texto = '0' . $texto;
+    }
+
+    $texto = $numero;
+    while (strlen($texto) > 0) {
+        $i = round(substr($texto, 0, 2));
+        $texto = substr($texto, strlen($texto) - (strlen($texto) - 2), (strlen($texto) - 2));
+
+        if (isset($barcodes[$i])) {
+            $f = $barcodes[$i];
+        }
+
+        for ($i = 1; $i < 11; $i += 2) {
+            if (substr($f, ($i - 1), 1) == '0') {
+                $f1 = $fino;
+            } else {
+                $f1 = $largo;
+            }
+
+            echo "src='{$url}assets/images/stiloacard/p.gif' width='{$f1}' height='{$altura}' border='0'>";
+            echo "<img ";
+
+            if (substr($f, $i, 1) == '0') {
+                $f2 = $fino;
+            } else {
+                $f2 = $largo;
+            }
+
+            echo "src='{$url}assets/images/stiloacard/b.gif' width='{$f2}' height='{$altura}' border='0'>";
+            echo "<img ";
+        }
+    }
+    echo "src='{$url}assets/images/stiloacard/p.gif' width='{$largo}' height='{$altura}' border='0' />";
+    echo "<img src='{$url}assets/images/stiloacard/b.gif' width='{$fino}' height='{$altura}' border='0' />";
+    echo "<img src='{$url}assets/images/stiloacard/p.gif' width='1' height='{$altura}' border='0' />";
+} ?>
+<style>
+    /* Impede que as barras do c?digo de barras quebrem em duas linhas em telas pequenas */
+    .code-container {
+        width: 100%;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .code-container .number-code {
+        display: inline-block;
+        white-space: nowrap;
+        transform-origin: left top;
+    }
+
+    .code-container .code {
+        display: inline-block;
+        white-space: nowrap;
+        transform-origin: left top;
+    }
+
+    .code-container .code img {
+        display: inline-block;
+        vertical-align: top;
+    }
+
+    @media (max-width: 767px) {
+        /* zera paddings/margens/larguras herdadas do bootstrap para eliminar qualquer estouro lateral */
+        .pg-pagamento,
+        .pg-pagamento .container,
+        .pg-pagamento .row,
+        .pg-pagamento .col-12,
+        .pg-pagamento .wrapper {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        .pg-pagamento {
+            overflow-x: hidden !important;
+            /* padding-left: 14px !important;
+            padding-right: 14px !important; */
+        }
+    }
+
+    /* Faixa estilo toastr exibida ao copiar o código do boleto */
+    .boleto-toast {
+        position: fixed;
+        left: 50%;
+        top: 16px;
+        transform: translate(-50%, -20px);
+        background: linear-gradient(135deg, #e0a028, #c67d1c);
+        color: #fff;
+        padding: 14px 22px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        max-width: calc(100% - 32px);
+        text-align: center;
+        box-shadow: 0 4px 14px rgba(198, 125, 28, 0.4);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        z-index: 9999;
+    }
+
+    .boleto-toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+</style>
+<div class="pg-pagamento">
+    <div class="container">
+        <div class="row receipt-container">
+            <div class="col-12 col-md-9 col-lg7">
+                <div class="wrapper">
+                    <div class="logo">
+                        <img src="<?php echo Cupcake::url(); ?>assets/images/stiloacard/logo-card.png" alt="Logotipo" class="img-fluid">
+                    </div>
+
+                    <div class="client">
+                        <div class="meta no-print">Dados da fatura</div>
+                        <div class="meta print hide">BOLETO PARA PAGAMENTO DA FATURA</div>
+                        <div class="name"><?php echo $cliente->nome; ?></div>
+                    </div>
+
+                    <div class="client print-text print hide">
+                        <p>Neste documento consta apenas o valor, a data de vencimento e o código de barras para pagamento de sua fatura.</p>
+                        <p>Este documento é válido para pagamento nos caixas da rede bancária ou com o código de barras abaixo no autoatendimento ou internet banking do seu banco.</p>
+                        <p>Para visualizar e imprimir a fatura completa, acesse a área logada do nosso portal e selecione a opção 2ª via de fatura.</p>
+                    </div>
+
+                    <div class="values print-flex hide">
+                        <div class="cols">
+                            <div class="meta">Número do cartão</div>
+                            <div class="name" style="font-size: 1rem;"><?php echo $cliente->cartaoTruncado ?></div>
+                        </div>
+
+                        <div class="cols">
+                            <div class="meta">Vencimento</div>
+                            <div class="name" style="font-size: 1.5rem;"><?php $vencimento = explode("-", $cliente->faturaFechada->dataVencimento);
+                                                                            echo "{$vencimento[2]}/{$vencimento[1]}/{$vencimento[0]}"; ?></div>
+                        </div>
+
+                    </div>
+
+                    <?php if ($card->estanoCobranca === "S" || ($card->estanoCobranca === "N" && $card->statusCliente === "B" && $card->ultimoMotivoBloqueioCliente != "Atraso no Pagamento")) {  ?>
+                        <div class="values">
+                            <div class="meta2">
+                                Por gentileza, peço que entre em contato com nossa Central de Relacionamento do Cartão Stilo A Card no telefone (67) 3389-4212
+                            </div>
+                        </div>
+                    <?php } elseif ($pagamentoParcial === true) {  ?>
+                        <div class="values">
+                            <div class="meta2">
+                                Não é possível gerar o BOLETO da fatura atual, pois existe um pagamento parcial, para pagamento do saldo devedor restante vá até uma loja Anita Shoes e Stilo A Calçados mais próxima.
+                            </div>
+                        </div>
+                    <?php } elseif ($cliente->faturaFechada->valorTotal == 0) { ?>
+                        <div class="values">
+                            <div class="meta2">
+                                Para este mês você não possui fatura, dúvidas ligue (67) 3389-4212.
+                            </div>
+                        </div>
+                    <?php } elseif ($quitada === true) { ?>
+                        <div class="values">
+                            <div class="meta2">
+                                Sua fatura atual esta quitada, com isso não é possível gerar um boleto de pagamento, dúvidas ligue (67) 3389-4212.
+                            </div>
+                        </div>
+                    <?php } elseif ($pertoDoVencimento === true) { ?>
+                        <div class="meta2">
+                            Não é possível gerar o BOLETO da fatura atual, o pagamento poderá ser feitos apenas nas lojas Anita Shoes e Stilo A Calçados
+                        </div>
+                    <?php } else { ?>
+                        <div class="values">
+                            <div class="cols">
+                                <div class="meta">Pagamento mínimo</div>
+                                <div class="name"><span>R$</span> <?php echo number_format($cliente->faturaFechada->valorPagamentoMinimo, 2, ',', '.'); ?></div>
+                            </div>
+
+                            <div class="cols">
+                                <div class="meta">Total da fatura</div>
+                                <div class="name"><span>R$</span> <?php echo number_format($cliente->faturaFechada->valorTotal, 2, ',', '.'); ?></div>
+                            </div>
+                        </div>
+
+                        <div class="code-container">
+                            <div class="number-code" style="margin-left: 14px">
+                                <?php echo $fatura->linhaDigitavel ?>
+                            </div>
+
+                            <div class="code" style="margin-left: 14px">
+                                <?php geraCodigoBarra((string) $fatura->codigoBarras); ?>
+                                <!-- <img src="<?php echo Cupcake::url(); ?>assets/images/stiloacard/code.png"> -->
+                            </div>
+                        </div>
+
+                        <div class="actions js-copy-btn no-print">
+                            <div class="cols" style="cursor:pointer;">
+                                <img src="<?php echo Cupcake::url(); ?>assets/images/stiloacard/copy.png">
+                                <span>Copiar <br> código</span>
+                            </div>
+
+                            <div class="cols print-btn" style="cursor:pointer; padding-right: 20px;">
+                                <img class="" src="<?php echo Cupcake::url(); ?>assets/images/stiloacard/print.png">
+                                <span class="">Imprimir <br> Boleto</span>
+                            </div>
+                        </div>
+                    <?php } ?>
+                </div>
+                <div class="pg-retorno.container-fields no-print" style="text-align:center;margin-top: 3rem;">
+                    <a href="/boletostiloacard" class="research-cpf">
+                        <img src="<?php echo Cupcake::url(); ?>assets/images/stiloacard/arrow-left.png" alt=""> Buscar outro cpf
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="boleto-toast" class="boleto-toast" role="status" aria-live="polite"></div>
+
+<script>
+    $(document).ready(function() {
+        $('.print-btn').click(function() {
+            window.print();
+        });
+    });
+
+    var toastTimeout;
+    function mostrarToast(mensagem) {
+        var toast = document.getElementById('boleto-toast');
+        if (!toast) return;
+
+        toast.textContent = mensagem;
+        toast.classList.add('show');
+
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function() {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Reduz o c?digo de barras e a linha digit?vel na propor??o necess?ria para nunca ultrapassar a largura da .wrapper
+    function ajustarEscalaBoleto() {
+        var container = document.querySelector('.code-container');
+        if (!container) return;
+
+        ['.number-code', '.code'].forEach(function(seletor) {
+            var el = container.querySelector(seletor);
+            if (!el) return;
+
+            el.style.transform = 'none';
+            el.style.height = '';
+
+            var larguraDisponivel = container.clientWidth;
+            var larguraConteudo = el.scrollWidth;
+            var alturaOriginal = el.offsetHeight;
+
+            if (larguraConteudo > larguraDisponivel && larguraConteudo > 0) {
+                var escala = (larguraDisponivel / larguraConteudo) * 0.91; // Reduz um pouco mais para evitar estouro
+                el.style.transform = 'scale(' + escala + ')';
+                el.style.height = (alturaOriginal * escala) + 'px';
+            }
+        });
+    }
+
+    window.addEventListener('load', ajustarEscalaBoleto);
+    window.addEventListener('resize', ajustarEscalaBoleto);
+
+    function fallbackCopyTextToClipboard(text) {
+        var textArea = document.createElement("textarea");
+        textArea.value = text;
+
+        // Avoid scrolling to bottom
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.position = "fixed";
+
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        try {
+            var successful = document.execCommand('copy');
+            var msg = successful ? 'successful' : 'unsuccessful';
+            console.log('Fallback: Copying text command was ' + msg);
+            if (successful) {
+                mostrarToast('Código do boleto copiado para área de transferência');
+            }
+        } catch (err) {
+            console.error('Fallback: Oops, unable to copy', err);
+        }
+
+        document.body.removeChild(textArea);
+    }
+
+    function copyTextToClipboard(text) {
+        if (!navigator.clipboard) {
+            fallbackCopyTextToClipboard(text);
+            return;
+        }
+        navigator.clipboard.writeText(text).then(function() {
+            console.log('Async: Copying to clipboard was successful!');
+            mostrarToast('Código do boleto copiado para área de transferência');
+        }, function(err) {
+            console.error('Async: Could not copy text: ', err);
+        });
+    }
+
+    var copyBtn = document.querySelector('.js-copy-btn');
+
+    copyBtn.addEventListener('click', function(event) {
+        copyTextToClipboard('<?php echo $fatura->linhaDigitavel ?>');
+    });
+</script>

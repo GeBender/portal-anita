@@ -1,0 +1,71 @@
+<?php
+$migalhas = array("Estoque" => "#", 'Gerar Precos' => '#');
+require_once 'view/components/migalhas.phtml'; ?>
+
+<div class="row-fluid">
+	<div class="box span12">
+    	<div class="box-header well"><h2 style="min-width: 150px;"><i class="fa fa-flags"></i> Etiquetas</h2></div>
+
+        <div class="box-content">
+        	<form class="form-horizontal" method="post" id="form-busca-para-credito" action="<?php echo Cupcake::url(); ?>estoque/gera-etiquetas">
+        	<fieldset>
+        	<div class="control-group">
+				<label class="control-label" for="focusedInput">Loja</label>
+				<div class="controls">
+					<?php $lojas = explode(',', Cupcake::$vars["user"]['cont_lojas']);
+					sort($lojas); ?>
+					<select name="loja" required="required" id="loja">
+						<?php 
+						foreach ($lojas as $v) { ?>
+							<option value="<?php echo $v; ?>" <?php if (@$_GET['loja'] === $v) echo 'selected'; ?>><?php echo $v; ?></option>
+						<?php } ?>
+					</select> 
+				</div>
+			</div>
+			<?php //if (isset($_GET['loja'])) { ?>
+			<div class="control-group">
+				<label class="control-label" for="focusedInput">Tipo de etiqueta</label>
+				<div class="controls">
+					<select name="fila" required="required" id="fila">
+						<option value="">Selecione</option>
+						<option value="parcelado">Acrílico parcelado</option>
+						<option value="promocao">Acrílico promoção</option>
+						<option value="avista">Acrílico a vista</option>
+						<option value="saldoAvista">Outlet a vista</option>
+						<option value="saldoParcelado">Outlet promoção</option>
+						<option value="go_100_menos">StiloA Menor de R$ 100,00</option>
+						<option value="go_100_mais">StiloA Maior de R$ 100,00</option>
+					</select>
+				</div>
+			</div>
+			
+			<div class="alert alert-error">
+				<button type="button" class="close" data-dismiss="alert">×</button>
+				<strong>Atenção!</strong> Ao gerar um arquivo de impressão a respectiva fila será apagada.
+			</div>
+
+			<div class="form-actions">
+			  <button type="submit" value="gerar-arquivo" class="btn btn-info">Imprimir</button>
+			  <button type="button" id="btn-limpar" value="limpar" class="btn btn-mini btn-danger">Limpar fila</button>
+			</div>
+			<?php //} ?>
+			</fieldset>
+			</form>
+    	</div>
+    </div>
+</div>
+<script>
+	$(document).ready(function() {
+		$('#loja').change(function() {
+			document.location.href = '<?php echo Cupcake::here(); ?>?loja='+$(this).val();
+		});
+
+		$('#btn-limpar').click(function() {
+			if($('#fila').val() == '') {
+				CupcakeAlert('Selecione uma fila para limpar');
+			} else {
+				window.location.href = '<?php echo Cupcake::url(); ?>estoque/limpa-etiquetas?loja='+$('#loja').val()+'&fila='+$('#fila').val();
+			}
+		});
+	});
+</script>

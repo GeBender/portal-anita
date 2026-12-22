@@ -1,0 +1,306 @@
+<?php
+$migalhas = array('Metas Lotaciograma' => '#');
+require_once 'view/components/migalhas.phtml';
+
+$ordenado = 'icon-black icon-arrowthick-s';
+$ordenar = 'icon-carat-1-s';
+?>
+
+<div class="row-fluid center" style="margin-bottom: 15px;">
+    <div class="span4">
+        <a class="btn btn-small btn-info left" href="?mes=<?php echo date('m', $mesAnterior); ?>&ano=<?php echo date('Y', $mesAnterior); ?>"><i class="icon icon-white icon-arrowthick-w"></i> <?php echo date('m / Y', $mesAnterior); ?></a>
+    </div>
+    <div class="span4"><h3><small><?php echo $titulo; ?></small> <?php echo date('m / Y', $mesAtual); ?></h3></div>
+    <div class="span4">
+        <a class="btn btn-small btn-info right" href="?mes=<?php echo date('m', $proximoMes); ?>&ano=<?php echo date('Y', $proximoMes); ?>"><?php echo date('m / Y', $proximoMes); ?> <i class="icon icon-white icon-arrowthick-e"></i></a>
+    </div>
+</div>
+
+<div class="row-fluid">
+    <div class="box span12">
+        <div class="box-header well"><h2><i class="icon-cog"></i> <?php echo $subTitulo; ?>: <small> <?php echo $mes ?> / <?php echo $ano; ?></small></h2></div>
+
+        <form method="post" class="ajax-form" action="<?php echo Cupcake::url() ?>metas-cargos/salva-lotacao">
+        <fieldset>
+        <input type="hidden" name="mes" value="<?php echo $mes; ?>">
+        <input type="hidden" name="ano" value="<?php echo $ano; ?>">
+        <input type="hidden" name="campo" value="<?php echo $campo; ?>">
+
+        <div class="box-content">
+            <div class="row-fluid">
+                <div class="span12">
+
+            		<ul class="nav nav-tabs" id="myTab">
+            			<li class="active"><a href="#anita">Grupo Anita</a></li>
+            		</ul>
+
+            		<div id="myTabContent" class="tab-content">
+            			<div class="tab-pane active" id="anita">
+
+            				<table class="table table-bordered" style="margin-top: 15px;">
+            				<thead style="font-size: 12px;background-color: #f5f5f5">
+            				    <tr>
+            				    <th>Lotação ideal</th>
+            				    <?php foreach($lojasAnita as $loja) { ?>
+            				        <th style="text-align: center;"><?php echo $loja['saci_id']; ?></th>
+            				    <?php } ?>
+            				    </tr>
+            				</thead>
+                            <?php
+                            $total = array();
+
+                            if($metas ===  true) {
+                                foreach ($cargosAnita as $key => $value) {
+                                    if ($value['id'] == '41' || $value['id'] == '42') {
+                                        unset($cargosAnita[$key]);
+                                    }
+                                }
+                            }
+
+                            foreach ($cargosAnita as $cargo) { ?>
+                                <tr>
+                                    <td style="background-color: #f5f5f5"><?php echo $cargo['nome']; ?></td>
+                                <?php foreach($lojasAnita as $loja) {
+                                        @$total[$loja['saci_id']] += $lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>
+            				        <td style="padding: 0px;text-align: center;vertical-align: middle;">
+            				            <input data-rel="<?php echo $loja['saci_id']; ?>" type="text" value="<?php echo @$lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>" id="meta-lotacao-anita-<?php echo $cargo['id']; ?>-<?php echo $loja['saci_id']; ?>" name="lotacao_1[<?php echo $cargo['id']?>][<?php echo $loja['saci_id']; ?>]" class="input input-small meta-loja-anita" style="width: 25px;  height: 29px;margin: 0px;border: 0px;text-align: center;">
+            				        </td>
+            				    <?php } ?>
+                                </tr>
+                            <?php } ?>
+                            <tr style="background-color: #f5f5f5">
+                                <td style="font-weight: bold;">Total:</td>
+                                <?php foreach($lojasAnita as $loja) { ?>
+            				        <td style="padding: 0px;text-align: center;vertical-align: middle;font-weight: bold;"><span id="total-<?php echo $loja['saci_id']; ?>"><?php echo $total[$loja['saci_id']]; ?></span></td>
+            				    <?php } ?>
+                            </tr>
+            				</table>
+            			</div>
+            		</div>
+                </div>
+            </div>
+
+            <div class="row-fluid">
+                <div class="span4">
+                    <ul class="nav nav-tabs" id="myTab">
+            			<li class="active"><a href="#stiloa">Grupo Stilo A</a></li>
+            		</ul>
+
+                    <div id="myTabContent" class="tab-content">
+                        <div class="tab-pane active" id="stiloa">
+                            <table class="table table-bordered" style="width: inherit;margin-top: 15px">
+            				<thead style="font-size: 12px;background-color: #f5f5f5">
+            				    <tr>
+            				    <th>Lotação ideal</th>
+            				    <?php foreach($lojasStiloA as $loja) { ?>
+            				        <th><?php echo $loja['saci_id']; ?></th>
+            				    <?php } ?>
+            				    </tr>
+            				</thead>
+            				<tbody>
+                            <?php
+                            $total = array();
+                            foreach ($cargosStiloA as $cargo) { ?>
+                                <tr>
+                                    <td style="max-width: 250px;background-color:#f5f5f5"><?php echo $cargo['nome']; ?></td>
+                                    <?php foreach($lojasStiloA as $loja) {
+                                        @$total[$loja['saci_id']] += $lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>
+            				            <td style="padding: 0px;text-align: center;vertical-align: middle;">
+            				                <input data-rel="<?php echo $loja['saci_id']; ?>" type="text" value="<?php echo @$lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>" id="meta-lotacao-stiloa-<?php echo $cargo['id']; ?>-<?php echo $loja['saci_id']; ?>" name="lotacao_2[<?php echo $cargo['id']?>][<?php echo $loja['saci_id']; ?>]" class="input input-small meta-loja-stiloa" style="width: 25px;  height: 29px;margin: 0px;border: 0px;text-align: center;">
+            				            </td>
+            				    <?php } ?>
+                                </tr>
+                            <?php } ?>
+                            <tr style="background-color: #f5f5f5">
+                                <td style="font-weight: bold;">Total:</td>
+                                <?php foreach($lojasStiloA as $loja) { ?>
+            				        <td style="padding: 0px;text-align: center;vertical-align: middle;font-weight: bold;"><span id="total-<?php echo $loja['saci_id']; ?>"><?php echo $total[$loja['saci_id']];?></span></td>
+            				    <?php } ?>
+                            </tr>
+                            </tbody>
+    				        </table>
+    				    </div>
+    				</div>
+                </div>
+
+                <div class="span4">
+                    <ul class="nav nav-tabs" id="myTab">
+            			<li class="active"><a href="#stiloa">CD</a></li>
+            		</ul>
+
+                    <div id="myTabContent" class="tab-content">
+                        <div class="tab-pane active" id="stiloa">
+                            <table class="table table-bordered" style="width: inherit;margin-top: 15px">
+            				<thead style="font-size: 12px;background-color: #f5f5f5">
+            				    <tr>
+            				    <th>Lotação ideal</th>
+            				    <?php foreach($lojasCD as $loja) { ?>
+            				        <th><?php echo $loja['saci_id']; ?></th>
+            				    <?php } ?>
+            				    </tr>
+            				</thead>
+            				<tbody>
+                            <?php
+                            $total = array();
+                            foreach ($cargosCD as $cargo) { ?>
+                                <tr>
+                                    <td style="max-width: 250px;background-color:#f5f5f5"><?php echo $cargo['nome']; ?></td>
+                                    <?php foreach($lojasCD as $loja) {
+                                        @$total[$loja['saci_id']] += $lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>
+            				            <td style="padding: 0px;text-align: center;vertical-align: middle;">
+            				                <input data-rel="<?php echo $loja['saci_id']; ?>" type="text" value="<?php echo @$lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>" id="meta-lotacao-cd-<?php echo $cargo['id']; ?>-<?php echo $loja['saci_id']; ?>" name="lotacao_4[<?php echo $cargo['id']?>][<?php echo $loja['saci_id']; ?>]" class="input input-small meta-loja-cd" style="width: 25px;  height: 29px;margin: 0px;border: 0px;text-align: center;">
+            				            </td>
+            				    <?php } ?>
+                                </tr>
+                            <?php } ?>
+                            <tr style="background-color: #f5f5f5">
+                                <td style="font-weight: bold;">Total:</td>
+                                <?php foreach($lojasCD as $loja) { ?>
+            				        <td style="padding: 0px;text-align: center;vertical-align: middle;font-weight: bold;"><span id="total-<?php echo $loja['saci_id']; ?>"><?php echo $total[$loja['saci_id']];?></span></td>
+            				    <?php } ?>
+                            </tr>
+                            </tbody>
+    				        </table>
+    				    </div>
+    				</div>
+                </div>
+
+                <div class="span4">
+                    <ul class="nav nav-tabs" id="myTab">
+            			<li class="active"><a href="#stiloa">Site</a></li>
+            		</ul>
+                    <div id="myTabContent" class="tab-content">
+                        <div class="tab-pane active" id="stiloa">
+                            <table class="table table-bordered" style="width: inherit;margin-top: 15px">
+            				<thead style="font-size: 12px;background-color: #f5f5f5">
+            				    <tr>
+            				    <th>Lotação ideal</th>
+            				    <?php foreach($lojasSite as $loja) { ?>
+            				        <th><?php echo $loja['saci_id']; ?></th>
+            				    <?php } ?>
+            				    </tr>
+            				</thead>
+            				<tbody>
+                            <?php
+                            $total = array();
+                            foreach ($cargosSite as $cargo) { ?>
+                                <tr>
+                                    <td style="max-width: 250px;background-color:#f5f5f5"><?php echo $cargo['nome']; ?></td>
+                                    <?php foreach($lojasSite as $loja) {
+                                        @$total[$loja['saci_id']] += $lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>
+            				            <td style="padding: 0px;text-align: center;vertical-align: middle;">
+            				                <input data-rel="<?php echo $loja['saci_id']; ?>" type="text" value="<?php echo @$lotacao[$cargo['id']][$loja['saci_id']][$campo]; ?>" id="meta-lotacao-site-<?php echo $cargo['id']; ?>-<?php echo $loja['saci_id']; ?>" name="lotacao_3[<?php echo $cargo['id']?>][<?php echo $loja['saci_id']; ?>]" class="input input-small meta-loja-site" style="width: 25px;  height: 29px;margin: 0px;border: 0px;text-align: center;">
+            				            </td>
+            				    <?php } ?>
+                                </tr>
+                            <?php } ?>
+                            <tr style="background-color: #f5f5f5">
+                                <td style="font-weight: bold;">Total:</td>
+                                <?php foreach($lojasSite as $loja) { ?>
+            				        <td style="padding: 0px;text-align: center;vertical-align: middle;font-weight: bold;"><span id="total-<?php echo $loja['saci_id']; ?>"><?php echo $total[$loja['saci_id']];?></span></td>
+            				    <?php } ?>
+                            </tr>
+                            </tbody>
+    				        </table>
+    				    </div>
+    				</div>
+                </div>
+            </div>
+            <div class="row-fluid">
+            	<div class="span12">
+                    <button class="btn btn-info btn-large right" style="margin-right: 15px;"><i class="icon-check icon-white"></i> Salvar metas</button>
+                </div>
+            </div>
+        </div>
+        </fieldset>
+        </form>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+    $('.meta-loja-anita').focus(function() {
+        $(this).select();
+    });
+    $('.meta-loja-anita').change(function() {
+       i = 0;
+<?php   foreach ($cargosAnita as $cargo) { ?>
+            if ($('#meta-lotacao-anita-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val() === '') {
+            	soma = 0;
+            } else {
+                soma = parseInt($('#meta-lotacao-anita-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val());
+            }
+        i += soma;
+<?php   } ?>
+        $('#total-'+$(this).attr('data-rel')).html(i);
+    });
+
+    $('.meta-loja-stiloa').change(function() {
+       i = 0;
+<?php foreach ($cargosStiloA as $cargo) { ?>
+        if ($('#meta-lotacao-stiloa-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val() === '') {
+        	soma = 0;
+        } else {
+            soma = parseInt($('#meta-lotacao-stiloa-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val());
+        }
+        i += soma;
+<?php } ?>
+        $('#total-'+$(this).attr('data-rel')).html(i);
+    });
+
+    $('.meta-loja-site').change(function() {
+        i = 0;
+<?php foreach ($cargosSite as $cargo) { ?>
+         if ($('#meta-lotacao-site-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val() === '') {
+         	soma = 0;
+         } else {
+             soma = parseInt($('#meta-lotacao-site-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val());
+         }
+         i += soma;
+
+<?php } ?>
+         $('#total-'+$(this).attr('data-rel')).html(i);
+     });
+
+    $('.meta-loja-cd').change(function() {
+        i = 0;
+<?php foreach ($cargosCD as $cargo) { ?>
+         if ($('#meta-lotacao-cd-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val() === '') {
+         	soma = 0;
+         } else {
+             soma = parseInt($('#meta-lotacao-cd-<?php echo $cargo['id']; ?>-'+$(this).attr('data-rel')).val());
+         }
+         i += soma;
+
+<?php } ?>
+         $('#total-'+$(this).attr('data-rel')).html(i);
+     });
+
+<?php
+    foreach ($cargosAnita as $cargo) {
+        foreach($lojasAnita as $loja) { ?>
+        $('#meta-lotacao-anita-<?php echo $cargo['id'] . '-' . $loja['saci_id']; ?>').mask("9?99");
+<?php
+        }
+    }
+    foreach ($cargosStiloA as $cargo) {
+        foreach($lojasStiloA as $loja) { ?>
+        $('#meta-lotacao-stiloa-<?php echo $cargo['id'] . '-' . $loja['saci_id']; ?>').mask("9?99");
+<?php
+        }
+    }
+    foreach ($cargosSite as $cargo) {
+        foreach($lojasSite as $loja) { ?>
+        $('#meta-lotacao-site-<?php echo $cargo['id'] . '-' . $loja['saci_id']; ?>').mask("9?99");
+<?php
+        }
+    }
+    foreach ($cargosCD as $cargo) {
+        foreach($lojasCD as $loja) { ?>
+        $('#meta-lotacao-CD-<?php echo $cargo['id'] . '-' . $loja['saci_id']; ?>').mask("9?99");
+<?php
+        }
+    }
+    ?>
+	});
+</script>

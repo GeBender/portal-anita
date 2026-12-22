@@ -1,0 +1,194 @@
+<div class="box span12">
+
+		<div class="box-header well">
+		<h2><i class="icon-eye-open"></i> Captura de documentos: <small><?php echo ucwords(strtolower($cliente["nome"])); ?></small></h2>
+	</div>
+
+	<div class="box-content">
+
+								<div class="row-fluid">
+									<div class="span6">
+
+									<h4>Documentos do cliente</h4>
+									<table class="table table-bordered table-striped table-condensed">
+										<tr>
+											<th>Documento</th>
+											<th>Imagem</th>
+											<th>Data</th>
+											<th>Observações</th>
+											<?php if (Cupcake::$userSession['tp_usr_nome'] === 'Mesa de crédito') { ?><th>Ações</th><?php } ?>
+										</tr>
+										<?php if(count($docs)) {
+											foreach ($docs as $doc) {
+										?>
+										<tr>
+											<td><?php echo $tipoDocs[$doc["tipo"]]; ?></td>
+											<td><a class="fancybox" href="<?php echo Cupcake::url(); ?>server/php/cli_docs/<?php echo $doc["imagem"]; ?>" title="<?php echo $tipoDocs[$doc["tipo"]]; ?>"><img src="<?php echo Cupcake::url(); ?>server/php/cli_docs/<?php echo $doc["imagem"]; ?>" width="100" class="thumbnail"></a></td>
+											<td>
+												<?php echo $View->dateToData($doc["data"], "d/m/y"); ?>
+<!-- 												<br/><span class="label label-success"> Ok </span> -->
+											</td>
+											<td><?php echo nl2br($doc["observacoes"]); ?></td>
+											<?php if (Cupcake::$userSession['tp_usr_nome'] === 'Mesa de crédito') { ?><td>
+<!-- 												<div class="btn btn-small btn-info" style="margin-bottom: 5px; width:53px;"> <i class="icon icon-white icon-edit"></i> Editar </div><br> -->
+												<a href="<?php echo Cupcake::url(); ?>documentos-do-cliente/deletar/<?php echo $doc["numero_cliente"]; ?>/<?php echo $doc["id"] ?>" class="btn btn-small btn-danger ajax-link load-modal"> <i class="icon icon-white icon-trash"></i><br/>Deletar</a>
+											</td><?php } ?>
+										</tr>
+										<?php }
+										} ?>
+									</table>
+
+									</div>
+									<div class="span6">
+									<script src="<?php echo Cupcake::url()?>assets/js/jquery.photobooth.js?v=<?php echo time(); ?>"></script>
+									<script type="text/javascript" charset="utf-8">
+									      $(function() {
+									        $('#booth').photobooth({
+									          width: 800,
+									          height: 600,
+									          background: '#FFFFFF',
+									          imgPlaceholder: '<?php echo Cupcake::url()?>assets/images/user-default.jpg'
+									        },
+									        function(control) {
+									          var capturing = false;
+									          $('#btn-go').click(function() {
+									            $('#booth').show();
+										        control.start();
+									            capturing = !capturing;
+									          });
+
+									          $('#btn-go2').click(function(e) {
+												e.preventDefault();
+									            control.snapshot();
+									          });
+
+									          $('#btn-go3').click(function() {
+									        	  $('#photoboot-thumb').attr('src', $('#photoboot-img').attr('src'));
+									        	  $('#thumb-new').html($('#both').html());
+									        	  $('#booth').hide();
+
+									          });
+
+									          $('#btn-go4').click(function() {
+										            $('#booth').show();
+											        control.start();
+										            capturing = !capturing;
+										      });
+									          $('#btn-go5').click(function() {
+									        	  $('#booth').hide();
+										      });
+
+									          $('#btn-stop').click(function() {
+									            control.stop();
+									          });
+									        },
+									        function() {
+									          alert('This browser does not support image capture.');
+									        });
+									      });
+
+									      $(document).ready(function() {
+										      $('#doc-cliente').submit(function(e) {
+											      e.preventDefault(0);
+											      if($('#photoboot-img').attr('src') == '<?php echo Cupcake::url()?>assets/images/user-default.jpg') {
+														CupcakeAlert('Capture uma imagem com a webcam antes de salvar');
+														return false;
+												  }
+												  loadModal();
+											      $('#base64Doc').val($('#photoboot-img').attr('src'));
+
+											      return true;
+											  });
+	                                            $('#btn-go-scaner').click(function() {
+	                                                $('#imgInp').click();
+	                                            });
+
+	                                            $("#imgInp").change(function(){
+	                                            	if (this.files && this.files[0]) {
+	                                                    var reader = new FileReader();
+
+	                                                    reader.onload = function (e) {
+	                                                    	$('#photoboot-img').attr('src', e.target.result);
+	                                                    	$('#btn-go3').click();
+	                                                    }
+	                                                    reader.readAsDataURL(this.files[0]);
+	                                                }
+	                                            });
+										  });
+									    </script>
+
+									<h4>Novo documento</h4>
+									<form class="form-horizontal ajax-form" method="post" action="<?php echo Cupcake::url()?>documentos-do-cliente/salvar" id="doc-cliente">
+									<fieldset>
+									<input type="hidden" name="base64Doc" id="base64Doc">
+									<input type="hidden" name="numeroCliente" id="numeroCliente" value="<?php echo $cliente["numero_cliente"]?>">
+									<table class="table table-bordered table-condensed">
+									<tr><td>
+										<div class="control-group">
+										  <label class="control-label" for="tipoDoc"><b>Tipo:</b></label>
+										  <div class="controls">
+											<select name="tipoDoc" required="required" id="tipoDoc">
+												<option value="">Selecione</option>
+												<option value="rg_frente">Documento de identificação (RG, CNH, etc)</option>
+												<!-- <option value="rg_verso">RG ou similares - verso</option> -->
+												<option value="cpf">CPF</option>
+												<option value="conprovante_residencia">Comprovante de residência</option>
+												<option value="comprovante_renda">Comprovante de renda</option>
+<!-- 												<option value="foto">Foto do cliente</option> -->
+												<option value="certidao_casamento">Certidão de casamento</option>
+												<option value="otros">Outros</option>
+											</select>
+										  </div>
+										</div>
+										</td></tr>
+										<tr><td align="center" style="text-align: center;">
+										<div style="display:none; position: absolute;left: 0px;top: 0px;z-index: 10000;width:100%;height:100%;background: white;" id="booth">
+											<div style="z-index:1; margin: 5px" class="btn btn-small btn-success" id="btn-go2"> <i class="icon icon-white icon-image"></i> Capturar imagem</div>
+											<div style="-index:2; margin: 5px;" class="btn btn-small btn-inverse" id="btn-go3"> <i class="icon icon-white icon-check"></i> Usar esta</div>
+											<div style="-index:2; margin: 5px;" class="btn btn-small" id="btn-go4"> <i class="icon icon-arrowrefresh-s"></i> Tentar novamente</div>
+											<div style="-index:2; margin: 5px;" class="btn btn-small" id="btn-go5"> <i class="icon icon-close"></i> Fechar</div>
+										</div>
+										<div class="control-group">
+										  <label class="control-label" for="observacoesDoc"><b>Imagem:</b></label>
+										  <div class="controls">
+											<div style="float:left;"><img id="photoboot-thumb" style="width: 200px;" src="<?php echo Cupcake::url()?>assets/images/user-default.jpg"></div>
+											<input style="display: none;" id="imgInp" type="file" name="imgInp">
+											<div style="margin: 5px;" class="left btn btn-small btn-success" id="btn-go-scaner"> <i class="icon icon-white icon-folder-open"></i> Buscar arquivo</div>
+                                            <!-- <div style="margin: 5px;" class="left btn btn-small btn-success" id="btn-go"> <i class="icon icon-white icon-image"></i> Ligar webcam </div> -->
+										  </div>
+										</div>
+
+<!--       								<button class="btn btn-small" id="btn-stop">Stop!</button> -->
+										</td></tr>
+										<tr><td>
+
+										<div class="control-group">
+										  <label class="control-label" for="observacoesDoc">Observações</label>
+										  <div class="controls">
+											<textarea name="observacoesDoc" id="observacoesDoc"></textarea>
+										  </div>
+										</div>
+
+										<div class="form-actions">
+										  <button type="submit" class="btn btn-info">Salvar documento</button>
+										  <button type="reset" class="btn">Cancelar</button>
+										</div>
+									</td></tr>
+									</table>
+									</fieldset>
+									</form>
+
+									</div>
+		</div>
+
+
+
+	</div>
+</div>
+
+<script>
+$(document).ready(function() {
+	$('#primeiro-campo').select();
+	$('#primeiro-campo').focus();
+});
+</script>

@@ -1,0 +1,272 @@
+<?php
+$migalhas = array(
+        'Compras' => 'compras/listar',
+        'Metas de venda' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+?>
+
+<!-- <span style="float: right;" class="right"> <a class="btn btn-small btn-info btn-print no-print" href="#"><i class="icon icon-white icon-print"></i> <span class="hidden-phone">Imprimir</span></a></span> -->
+
+<div class="row-fluid no-print">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2>
+				<i class="icon-calendar"></i> Semestre
+			</h2>
+			<div class="box-icon">
+				<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i
+					class="icon-chevron-up"></i></a>
+			</div>
+		</div>
+
+		<div class="box-content" style="display:block;">
+			<form class="form-horizontal" method="get" id="form-busca-compra-grupos" action="<?php echo Cupcake::here(); ?>">
+				<fieldset>
+    				<input type="hidden" name="formId" value="busca-plano-de-vendas">
+					<div class="row-fluid">
+						<div class="span3">
+							<div class="control-group">
+								<label class="control-label" for="busca-data-entrega1">Semestre:</label>
+								<div class="controls">
+									<select name="semestre" required='required' id="busca-semestre" class="input-small">
+										<option value="1" <?php if($semestre == 1) echo "selected"; ?>>1º</option>
+										<option value="2" <?php if($semestre == 2) echo "selected"; ?>>2º</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+						<div class="span3">
+							<div class="control-group">
+								<label class="control-label" required='required' for="busca-data-entrega2">Ano:</label>
+								<div class="controls">
+<!--     								<div class="input-append"> -->
+	   								    <input name="ano" value="<?php echo $ano; ?>" type="number" class="input-small" id="busca-ano" style="width: 115px;"><!-- <button type="submit" id="busca-compras" class="btn btn-info"><i class="icon icon-white icon-gear"></i>&nbsp;&nbsp;Definir</button> -->
+<!-- 	   								</div> -->
+								</div>
+							</div>
+						</div>
+						<div class="span6">
+							<div class="control-group">
+								<label class="control-label" for="busca-data-entrega1">Loja:</label>
+								<div class="controls">
+								    <div class="input-append">
+     									<?php echo $FormHelper->Select(array("values"=>$selectLojas, 'selecteds' => (isset($_GET['emp_id']) === true) ? array($_GET['emp_id']) : array(), 'empty'=>'Selecione', "name"=>"emp_id", "data-placeholder"=>"Selecione", "id"=>"busca-lojas")); ?><button type="submit" id="busca-compras" class="btn btn-info"><i class="icon icon-white icon-gear"></i>&nbsp;&nbsp;Definir</button>
+    							     </div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</fieldset>
+			</form>
+		</div>
+	</div>
+</div>
+
+<?php if(isset($_GET['emp_id']) === true ) { ?>
+<div class="row-fluid no-print">
+    <div class="box span12">
+        <div class="box-header well">
+            <h2><i class="icon-calendar"></i> <?php echo $_GET['semestre']; ?>º semestre <?php echo $_GET['ano']; ?><small> - <?php echo $selectLojas[$_GET['emp_id']]; ?></small></h2>
+            <div class="box-icon"><a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a></div>
+        </div>
+        <div class="box-content">
+            <div class="row-fluid">
+                <div class="span4">
+                <script type="text/javascript">
+                        $(function() {
+                            var data = [
+                                <?php
+                                $chartData = array();
+                                $i = 1;
+                                foreach($variacoes as $k => $variacao) {
+                                    $color = ($variacao['variacao'] >= 0) ? '#eec241' : 'red';
+                                    $chartData[] = '{data: [[' . $i . ',' . $variacao['variacao'] . ']], color: "' . $color . '"}';
+                                    $i++;
+                                } ?>
+                                <?php echo implode(',', $chartData); ?>
+                            ];
+                            $.plot("#placeholder",data, {
+                                series: {
+                                    bars: {
+                                        show: true,
+                                        barWidth: 0.8,
+                                        align: "center",
+                                        fill:.75
+                                    }
+                                },
+                                xaxis: {
+                                    ticks: [
+                                    <?php
+                                    $chartData = array();
+                                    $i = 1;
+                                    foreach($variacoes as $k => $variacao) {
+                                        $chartData[] = '[' . $i . ',"' . $variacao['base'] . ' - ' . $variacao['comparacao'] . '<br/><b>' . number_format($variacao['variacao'], 1, ',', '') . '%</b>"]';
+                                        $i++;
+                                    }
+                                    echo implode(',', $chartData); ?>
+                                    ]
+                                }
+                            });
+                        });
+                    </script>
+                    <div class="chart-container">
+                        <span><b>Evolução semestral</b></span>
+                        <div id="placeholder" class="chart-placeholder" style="height: 200px"></div>
+                    </div>
+                </div>
+
+                <div class="span5">
+                    <script type="text/javascript">
+                        $(function() {
+                            var data = [
+                                <?php
+                                $chartData = array();
+                                $i = 1;
+                                foreach($vendas as $k => $venda) {
+                                    (isset($venda['projecao']) === true) ? $color = 'green' : $color = '#eec241';
+                                    $chartData[] = '{data: [[' . $i . ',' . $venda['vendas'] . ']], color: "' . $color . '"}';
+                                    $i++;
+                                } ?>
+                                <?php echo implode(',', $chartData); ?>
+                            ];
+                            $.plot("#placeholder2",data, {
+                                series: {
+                                    bars: {
+                                        show: true,
+                                        barWidth: 0.8,
+                                        align: "center",
+                                        fill:.75
+                                    }
+                                },
+                                xaxis: {
+                                    ticks: [
+                                    <?php
+                                    $chartData = array();
+                                    $i = 1;
+                                    foreach($vendas as $venda) {
+                                        $chartData[] = '[' . $i . ',"' . $venda['semestre'] . '<br/><b>' . number_format($venda['vendas'], 2, ',', '.') . '</b>"]';
+                                        $i++;
+                                    }
+                                    echo implode(',', $chartData); ?>
+                                    ]
+                                }
+                            });
+                        });
+                    </script>
+                    <div class="chart-container">
+                        <span><b>Vendas por semestre</b></span>
+                        <div id="placeholder2" class="chart-placeholder" style="height: 200px"></div>
+                    </div>
+                </div>
+
+                <div class="span3">
+                    <form method="post" action="<?php echo Cupcake::url(); ?>MetasDeVenda/salvar" class="ajax-form">
+                    <input type="hidden" name="semestre" value="<?php echo NoInjection::xss($_GET['semestre']); ?>">
+                    <input type="hidden" name="ano" value="<?php echo NoInjection::xss($_GET['ano']); ?>">
+                    <input type="hidden" name="loja" value="<?php echo NoInjection::xss($_GET['emp_id']); ?>">
+
+                    <div class="control-group">
+                        <input type="hidden" id="calc_ref" name="referencia" value="<?php echo $referencia['valorBase']; ?>">
+                        <label class="control-label" for="busca-data-entrega1"><b>Referência: <?php echo $referencia['base']?> - R$ <?php echo number_format($referencia['valorBase'], 2, ',', '.'); ?></label>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="busca-data-entrega1"><b>Projeção de crescimento:</b></label>
+                        <div class="controls">
+                            <input type="text" id='calc_crescimento' class="input-small" name="crescimento" value="<?php echo number_format($meta, 2, ',', '.'); ?>" maxlength="5">%
+                            <script>
+                                function calc_crescimento(referencia, projecao) {
+                                	crescimento = ((parseFloat(projecao.replace(',', '.')) * parseFloat(referencia)) / 100).toFixed(2)
+                                	$('#calc_meta').val( (parseFloat(crescimento) + parseFloat($('#calc_ref').val())).toFixed(2) );
+                                }
+
+                                $('#calc_crescimento').blur(function() {
+                                    calc_crescimento($('#calc_ref').val(), $(this).val());
+                                });
+                                $(document).ready(function() {
+                                	$('#calc_crescimento').priceFormat({
+                                    	prefix: '',
+                                        centsSeparator: ','
+                                    });
+                                	calc_crescimento($('#calc_ref').val(), $('#calc_crescimento').val());
+                                });
+                            </script>
+                        </div>
+                    </div>
+                    <div class="control-group" style="margin-top: 30px;">
+                        <label class="control-label" for="busca-data-entrega1"><b>Meta de venda:</b></label>
+                        <div class="controls">
+                            <input type="text" id='calc_meta' readonly="readonly" class="input" name="meta" value="0">
+                            <script>
+                                $(document).ready(function() {
+                                    $('#calc_meta').priceFormat({
+                                    	prefix: 'R$ ',
+                                        centsSeparator: ',',
+                                        thousandsSeparator: '.'
+                                    });
+                                });
+                            </script>
+
+                        </div>
+                    </div>
+                    <button type="submit" id="busca-compras" class="btn btn-info Cupcake-nav"><i class="icon icon-white icon-check"></i> Salvar meta</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
+<!--
+<div class="row-fluid">
+    <div class="span12">
+		<div class="box">
+			<div class="box-header well">
+				<h2>
+					<i class="icon-home"></i> Lojas
+				</h2>
+				<div class="box-icon">
+					<a href="#" id="box-busca-link" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+				</div>
+			</div>
+
+			<div class="box-content">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Loja</th>
+                            <th>Meta de venda</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach($lojas as $k => $loja) { ?>
+                        <tr>
+                            <td>
+                                <b><?php echo $loja['emp_nome']; ?></b><br/>
+                                <?php echo $loja['cid_nome']; ?>
+                            </td>
+                            <td class="center">
+                                <div class="input-append">
+                                    <input type="text" id='metas_<?php echo $loja['saci_id']; ?>' class="input" name="metas[<?php echo $loja['saci_id']; ?>]" value="0"><button type="submit" id="busca-compras" class="btn btn-info"><i class="icon icon-white icon-check"></i></button>
+                                    <script>
+                                        $(document).ready(function() {
+                                        	$('#metas_<?php echo $loja['saci_id']; ?>').priceFormat({
+                                        	    prefix: 'R$ ',
+                                        	    centsSeparator: ',',
+                                        	    thousandsSeparator: '.',
+                                        	    limit:10
+                                        	});
+                                        });
+                                    </script>
+                                </div>
+                            </td>
+						<td class="center"><a class="btn btn-info" href="#"><i class="icon-edit icon-white"></i> Definir</a></td>
+				        </tr>
+					<?php } ?>
+					</tbody>
+			    </table>
+			</div>
+		</div>
+	</div>
+ -->

@@ -1,0 +1,167 @@
+<?php
+$migalhas = array("Cartão" => "crediario", (isset($cliente) === true) ? ucwords(strtolower($cliente['nome'])) : 'Consultar Cliente' => '#');
+require_once 'view/components/migalhas.phtml'; ?>
+
+<a href="http://192.168.100.2/portal/server/php/files/manual-mesa-samsung.pdf" target="help-intranet" class="btn btn-info right" style="text-align: center; margin-left: 5px;"><i class='icon icon-white icon32 icon-pdf'></i><br>Passo a passo<br>Campo Grande</a>
+<a href="http://192.168.100.2/portal/server/php/files/manual-mesa-hp.pdf" target="help-intranet" class="btn btn-info right" style="text-align: center; margin-left: 5px;"><i class='icon icon-white icon32 icon-pdf'></i><br>Passo a passo<br/>Dourados e Cuiabá</a>
+<a href="http://192.168.100.2/portal/server/php/files/manual-mesa-operacao-loja.pdf" target="help-intranet" class="btn btn-info right" style="text-align: center; margin-left: 5px;"><i class='icon icon-white icon32 icon-pdf'></i><br>Manual<br/>Mesa de crédito</a>
+
+<div class="row-fluid">
+    <div class="box span12">
+    	<div class="box-header well">
+    		<h2 style="min-width: 150px;"><i class="icon-search"></i> Consultar cliente</h2>
+    	</div>
+
+        <div class="box-content">
+    	   <form class="form-horizontal" method="get" id="form-busca-para-credito" action="<?php echo Cupcake::here(); ?>">
+           <fieldset>
+           <div class="control-group" id="group-cpf">
+				<div class="controls center">
+				    <div class="input-prepend input-append">
+					   <span style="padding: 8px; padding-top: 9px;" class="add-on">CPF</span><input name="cpf" required="required" style="height:27px;font-size: 17px;" placeholder="___.___.___-__" value="<?php echo isset($cpf) ? NoInjection::xss($cpf) : false; ?>" class="input focused" id="busca-cpf" type="text"><span style="padding: 8px; padding-top: 9px;" class="add-on"> R$ </span><input class="input focused" style="height:31px;font-size: 15px; width: 150px;" name="valor" value="<?php echo @$_GET['valor']; ?>" id="valor"><span id="btn-busca-para-credito" class="btn btn-large btn-info">Buscar</span>
+				    </div>
+				    <script>
+				    $(document).ready(function() {
+						$('#valor').maskMoney({symbol:"",decimal:",",thousands:"."});
+				    });
+				    </script>
+				</div>
+			</div>
+			</fieldset>
+			</form>
+    	</div>
+    </div>
+</div>
+
+<script>
+$('#form-busca-contas-scpc').submit(function(e) {
+	if(
+		($('#busca-codigo-contrato').val() && !$('#busca-emp-ids').val()) || (!$('#busca-codigo-contrato').val() && $('#busca-emp-ids').val())
+	) {
+		e.preventDefault();
+		CupcakeAlert('Use "Loja" e "Nº de Contrato" para esta busca.');
+	} else if(!$('#busca-codigo-contrato').val() && !$('#busca-emp-ids').val() && !$('#busca-codigo-cliente').val() && !$('#busca-cpf').val()) {
+		e.preventDefault();
+		CupcakeAlert('Preencha um ou mais campos.');
+	} else {
+		loadModal();
+	}
+});
+
+$(document).ready(function() {
+	$('#busca-cpf').focus();
+	$('#busca-cpf').select();
+
+	$('#btn-busca-para-credito').click(function() {
+		$('#form-busca-para-credito').submit();
+	});
+});
+
+</script>
+
+<?php
+if (isset($cliente) === true) { ?>
+<div class="row-fluid">
+	<div class="box span12">
+	   <div class="box-header well">
+    		<h2 style="width: 100%"><i class="icon-user"></i> <?php echo ucwords(strtolower($cliente['nome'])); ?></h2>
+    	</div>
+
+    	<div class="box-content">
+
+		    <table class="table table-bordered table-striped table-condensed">
+		        <?php if (count($pendencias) > 0) { ?>
+		        <thead>
+		            <tr>
+		                <th>Pendência</th>
+		                <th>Detalhes</th>
+		                <th>Ação</th>
+		            </tr>
+		        </thead>
+		        <tbody>
+		            <?php foreach ($pendencias as $pendencia) { ?>
+                    <tr>
+		                <td><span class="label label-<?php echo $pendencia['label']; ?>"><?php echo $pendencia['pendencia']; ?></span></td>
+		                <td><?php echo $pendencia['detalhes']; ?></td>
+		                <td><?php echo $pendencia['acao']; ?></td>
+		            </tr>
+		            <?php } ?>
+		        </tbody>
+		        <?php } else { ?>
+		            <tbody>
+		            <tr><td colspan="3">
+			            <div class="row-fluid">
+                        	<div class="span12">
+                        		<div class="well center">
+                        			<span class="icon32 icon-blue icon-check"></span>
+                        			<h2 class="blue">Nenhuma pendência para este cliente</h2><h3 class="blue">Boas vendas :)</h3>
+                        		</div>
+                        	</div>
+                        </div>
+		            </td></tr>
+		            </tbody>
+		        <?php } ?>
+		    </table>
+        		<h4>Documentos do cliente:</h4>
+        				<?php if (count($docs) > 0) { ?>
+									<table class="table table-bordered table-striped table-condensed">
+										<tr>
+											<th>Documento</th>
+											<th>Imagem</th>
+											<th>Data</th>
+											<th>Observações</th>
+											<?php if (Cupcake::$userSession['tp_usr_nome'] === 'Mesa de crédito') { ?><th>Ações</th><?php } ?>
+										</tr>
+										<?php if(count($docs)) {
+											foreach ($docs as $doc) {
+										?>
+										<tr>
+											<td><?php echo $tipoDocs[$doc["tipo"]]; ?></td>
+											<td><a class="fancybox" href="<?php echo $doc["imagem"]; ?>" title="<?php echo $tipoDocs[$doc["tipo"]]; ?>"><img src="<?php echo $doc["imagem"]; ?>" width="100" class="thumbnail"></a></td>
+											<td>
+												<?php echo $View->dateToData($doc["data"], "d/m/y"); ?>
+<!-- 												<br/><span class="label label-success"> Ok </span> -->
+											</td>
+											<td><?php echo nl2br($doc["observacoes"]); ?></td>
+											<?php if (Cupcake::$userSession['tp_usr_nome'] === 'Mesa de crédito') { ?><td>
+<!-- 												<div class="btn btn-small btn-info" style="margin-bottom: 5px; width:53px;"> <i class="icon icon-white icon-edit"></i> Editar </div><br> -->
+												<a href="http://192.168.100.2/portal/documentos-do-cliente/deletar/<?php echo $doc["numero_cliente"]; ?>/<?php echo $doc["id"] ?>" class="btn btn-small btn-danger ajax-link load-modal"> <i class="icon icon-white icon-trash"></i><br/>Deletar</a>
+											</td><?php } ?>
+										</tr>
+										<?php }
+										} ?>
+									</table>
+
+				<?php } else { ?>
+                    <div class="alert alert-error center">
+						<button type="button" class="close" data-dismiss="alert">×</button>
+						<h1>:(</h1>
+						<strong>Não existem</strong> fotos dos documentos pessois deste cliente. Clique em "Enviar documentos"
+					</div>
+				<?php } ?>
+				<a href="<?php echo Cupcake::url(); ?>clientes/captura-documento/<?php echo $cliente['numero_cliente']; ?>/" class="pop-nav btn btn-small btn-success"><i class="icon icon-white icon-contacts"></i> Enviar documentos</a>
+		</div>
+
+	</div><!--/span-->
+</div><!--/row-->
+<?php } elseif (isset($naoEncontrado) === true) { ?>
+<div class="row-fluid">
+	<div class="span12">
+		<div class="well center">
+			<span class="icon32 icon-red icon-search"></span>
+			<h2 class="red">Cliente não encontrado,</h2><h3 class="red">Proceda a venda para cliente novo.</h3>
+		</div>
+	</div>
+</div>
+<?php } else {?>
+
+<div class="row-fluid">
+	<div class="span12">
+		<div class="well center">
+			<span class="icon32 icon-blue icon-search"></span>
+			<h2 class="blue">Faça uma busca no formulário acima,</h2><h3 class="blue">digitando um CPF.</h3>
+		</div>
+	</div>
+</div>
+
+<?php } ?>

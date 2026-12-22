@@ -1,0 +1,8 @@
+.project
+.buildpath
+.settings
+.server
+config/CupcakeConfig.php
+# /server
+/app
+/vendor

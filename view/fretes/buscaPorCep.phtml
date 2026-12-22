@@ -1,0 +1,152 @@
+<?php
+$migalhas = array("Fretes, preços e prazos" => "fretes", "Consulta por CEP" => "#");
+require_once 'view/components/migalhas.phtml';
+
+Cupcake::showComponent("fretes.buscaPrecosEPrazos"); ?>
+
+<div class="row-fluid">
+	<div class="box span12">
+		<div class="box-header well">
+			<h2><i class="icon-ok"></i> Resultado</h2>
+			<div class="box-icon">
+				<a href="#" class="btn btn-minimize btn-round"><i class="icon-chevron-up"></i></a>
+<!-- 				<a href="#" class="btn btn-close btn-round"><i class="icon-remove"></i></a> -->
+			</div>
+		</div>
+
+		<div class="box-content">
+			<h3>CEP: <small><?php echo $View->cep($cep); ?></small></h3>
+			<h4>Macro região: <small><?php echo $localidade["regiao"]; echo ($localidade["estado"]) ? " - ".$localidade["estado"] : false; ?> - <?php echo $localidade["localidade"]; ?></small></h4>
+			<h4>Endereço: <small><?php
+			if(isset($endereco->end)) {
+				echo $endereco->end;
+				echo ($endereco->complemento) ? ", ".$endereco->complemento : false;
+				echo ($endereco->complemento2) ? ", ".$endereco->complemento2 : false;
+				echo ", bairro " . $endereco->bairro;
+			 ?></small></h4>
+			<h4><small><?php echo $endereco->cidade . " / ".$endereco->uf;
+			} else {
+				echo "Indefinido";
+			} ?></small></h4>
+			<br/>
+			
+			<?php
+			$i=0;
+			foreach($correios as $k => $tipo) {
+				$i++; ?>
+				<ul class="nav nav-tabs" id="myTab">
+			<?php
+			$i=0;
+			// foreach($correios as $k => $tipo) {
+				$i++; ?>
+				<li class="active"><a class="active" href="<?php echo "#".str_replace(" ", "", $k); ?>"><?php echo $k; ?></a></li>
+			<?php //} ?>
+			</ul>
+
+				<div id="myTabContent" class="tab-content">
+				<div class="tab-pane active" id="<?php echo str_replace(" ", "", $k); ?>">
+					<div class="row-fluid">
+								<div class="span12">
+								&nbsp;
+								<table class="table table-bordered table-striped">
+								  
+								  <tbody>
+									<tr>
+										<td style="text-align: right; width: 130px;">Valor:</td>
+										<td><b>R$ <?php echo $tipo->Valor; ?></b></td>
+									</tr>
+									<tr>
+										<td style="text-align: right;">Prazo de entrega:</td>
+										<td><b><?php echo $tipo->PrazoEntrega; ?> dia(s)</b></td>
+									</tr>
+									<tr>
+										<td style="text-align: right;">Entrega domiciliar:</td>
+										<td><b><?php echo ($tipo->EntregaDomiciliar == "S") ? "Sim" : "Não"; ?></b></td>
+									</tr>
+									<tr>
+										<td style="text-align: right;">Entrega as sábados:</td>
+										<td><b><?php echo ($tipo->EntregaSabado == "S") ? "Sim" : "Não"; ?></b></td>
+									</tr>
+									<?php if($tipo->Erro != 0) { ?>
+									<tr>
+										<td style="text-align: right;"><b>Erro:</b></td>
+										<td><div class="alert alert-error"><b><?php echo utf8_decode($tipo->MsgErro); ?></b></div></td>
+									</tr>
+									<?php } ?>
+									<?php if($tipo->obsFim) { ?>
+									<tr>
+										<td style="text-align: right;"><b>Observações:</b></td>
+										<td><div class="alert alert-block"><b><?php echo $tipo->obsFim; ?></b></div></td>
+									</tr>
+									<?php } ?>
+								  </tbody>
+						 		</table>
+								</div>
+
+								<!-- <div class="span6">
+									<table class="table table-bordered table-striped">
+								  <thead>
+									  <tr>
+										  <th colspan="2">Base própria</th>
+									  </tr>
+								  </thead>
+								  <tbody>
+									<tr>
+										<td style="text-align: right; width: 130px;">Valor:</td>
+										<td><b><?php echo $View->monetario($interno[$k]["valor"]); ?></b> <?php if($interno[$k]["status"] || !$tipo->Erro) { ?><span class="icon icon-<?php echo ($interno[$k]["validaValor"]) ? "green" : "red"; ?> icon-<?php echo ($interno[$k]["validaValor"]) ? "check" : "alert"; ?>"></span>
+										<?php if(!$interno[$k]["validaValor"]) { ?><font color="red">Valor corrigido: <?php echo $View->monetario($interno[$k]["testaValor"]); ?></font><?php } ?><?php } ?></td>
+									</tr>
+									<tr>
+										<td style="text-align: right;">Prazo de entrega:</td>
+										<td><b><?php echo $interno[$k]["prazo"]; ?> dia(s)</b> <?php if($interno[$k]["status"] || !$tipo->Erro) { ?><span class="icon icon-<?php echo ($interno[$k]["validaPrazo"]) ? "green" : "red"; ?> icon-<?php echo ($interno[$k]["validaPrazo"]) ? "check" : "alert"; ?>"></span>
+										<?php if(!$interno[$k]["validaPrazo"]) { ?><font color="red">Prazo corrigido: <?php echo $interno[$k]["testaPrazo"]; ?> dia(s)</font><?php } ?><?php } ?></td>
+									</tr>
+									<tr>
+										<td style="text-align: right;">Situação:</td>
+										<td>
+										<?php if(!$interno[$k]["status"] && $tipo->Erro) { ?>
+											<span class="label"><i class="icon icon-white icon-close"></i> Inativo</span>
+										<?php } elseif($interno[$k]["atualizado"] === true) { ?>
+											<span class="label label-success"><i class="icon icon-white icon-check"></i> Atualizado</span>
+										<?php } else { ?>
+											<span class="label label-important"><i class="icon icon-white icon-alert"></i>&nbsp;&nbsp;Desatualizado</span>
+										<?php } ?>
+										</td>
+									</tr>
+									<tr>
+										<td style="text-align: right;">Data de atualização:</td>
+										<td><b><?php echo $View->dateTimeToDataHora($interno[$k]["data_atualizacao"], "d/m/y à\s H:i"); ?></b></td>
+									</tr>
+									<tr>
+										<td style="text-align: right;">Regras aplicáveis:</td>
+										<td>
+											<ul>
+											<?php
+												if(!$interno[$k]["status"] && $tipo->Erro) { ?>
+													<li><b>Serviço inativo</b> para o CEP/região</li>
+											<?php
+												} elseif(!$interno[$k]["precoMedio"]) {
+													foreach ($interno[$k]["regras"] as $regra) { ?>
+														<li><b><?php echo $regra["regra"]; ?></b> o <?php echo $regra["tipo"]; ?> <?php echo ($regra["servico"] != RegrasDeFreteController::TODOS) ? "do" : "de" ?> <b><?php echo $regra["servico"]; ?></b> em <b><?php echo $regra["valor"]; ?> <?php echo $regra["unidade"]; ?></b> para <b><?php echo $regra["localidade"]; ?></b></li>
+											<?php 	}
+												} else { ?>
+													<li><b>Valor médio do estado</b> para CEPs com erro na consulta.</li>
+													<li><b>Prazo médio do estado</b> para CEPs com erro na consulta.</li>
+											<?php } ?>
+											</ul>
+										</td>
+									</tr>
+								  </tbody>
+						 		</table>
+						 		<?php if(!$interno[$k]["atualizado"]) { ?>
+						 			<a class="btn btn-success load-modal" data-rel="popover" data-content="Isto pode demorar de um a alguns instantes, podendo chegar a muitos :)" title="Atenção" href="<?php echo Cupcake::url() ?>fretes/atualizar/<?php echo $cep; ?>"><i class="icon-refresh icon-white"></i> Atualizar</a>
+						 		<?php } ?>
+								</div> -->
+							</div>
+						</div>
+						</div>
+					<?php } ?>
+						
+		</div>
+	</div>
+</div>

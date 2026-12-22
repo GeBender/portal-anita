@@ -1,0 +1,165 @@
+<?php
+$migalhas = array(
+        'Ranking' => 'vendas',
+        'CP por vendedor' => '#'
+);
+require_once 'view/components/migalhas.phtml';
+?>
+
+<div class="row-fluid center">
+    <div class="span12">
+        <div class="box-content box-nav-tab">
+            <ul class="nav nav-tabs">
+                <li ><a href="?mes=<?php echo $rankingMes->getMesAnterior(); ?>&ano=<?php echo $rankingMes->getAnoDoMesAnterior(); ?>">
+                    <i class="icon icon-arrowthick-w"></i> <?php echo $rankingMes->getMesAnteriorAbreviado() . ' / ' . $rankingMes->getAnoDoMesAnterior(); ?>
+                </a></li>
+                <li class="active"><a href="#"><?php echo $rankingMes->getMesAbreviado() . ' / ' . $rankingMes->getAno(); ?></a></li>
+                <li><a href="?mes=<?php echo $rankingMes->getProximoMes(); ?>&ano=<?php echo $rankingMes->getAnoDoProximoMes(); ?>">
+                    <?php echo $rankingMes->getProximoMesAbreviado() . ' / ' . $rankingMes->getAnoDoProximoMes(); ?> <i class="icon icon-arrowthick-e"></i>
+                </a></li>
+            </ul>
+        </div>
+        <div class="tab-content">
+            <div class="tab-pane active nav-tabs-bordered">
+                <table class="table table-bordered table-planejamento-anual">
+                    <thead>
+                        <tr><td colspan="9" class="center">
+                            <h4 style="margin-top: 13px;">CP por vendedor - <span style="color: #4183c4;">
+                                <?php if($rankingMes->getLojaId() !== '00') { ?>Loja <?php echo $rankingMes->getLojaId(); } else { ?>Todas as lojas<?php } ?>
+                            </span></h4>
+                        </td></tr>
+                        <tr>
+                            <th colspan="2">Metas</th>
+                            <th colspan="2">CP Do dia: <span style="font-weight: normal;"> (<?php echo $rankingDia->getDataDia('d/m/y'); ?>)</span></th>
+                            <th colspan="2">Acumulada <span style="font-weight: normal;"> (<?php echo $rankingAcumulado->getDataInicial('d/m/y'); ?> até <?php echo $rankingAcumulado->getDataDia('d/m/y'); ?>)</span></th>
+                            <th colspan="2">Do mês <span style="font-weight: normal;">(<?php echo $rankingDia->getDataDia('m/y'); ?>)</span></th>
+                            
+                            <th>CP sobre venda</th>
+                        </tr>
+                        <tr>
+                            <th colspan="2" class="center"><strong>Por vendedores</th>
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingDia->getProjecaoPorVendedor(), 2, ',', '.'); ?></strong></td> 
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingAcumulado->getProjecaoPorVendedor(), 2, ',', '.'); ?></strong></td>
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingMes->getMetaPorVendedor(), 2, ',', '.'); ?> </strong></td>
+                            <td class="t-right"><strong><?php echo number_format($metaProporcionalCP, 1, ',', '.'); ?>%</strong></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th colspan="9" style="background-color: white">&nbsp;</th>
+                        </tr>
+                        <tr>
+                            <th colspan="2" class="center">Vendedores (<?php echo $vendedores; ?>)</th>
+                            <th class="center">Transações</th>
+                            <th class="center">CP do dia (R$)</th>
+                            <th class="center">Alcance da<br>meta diária</th>
+                            <th class="center">Acumulado<br>no mês (R$)</th>
+                            <th class="center">Alcance da<br>meta acumulada</th>
+                            <th class="center">Alcance da<br>meta mensal</th>
+                            <th class="center">Tendência (R$)</th>
+                        </tr>
+                    <tbody>
+                <?php $pos = 1;
+                    $somaValor = $somaTransacoes = 0;
+                    foreach ($rankingMes->dados as $venda) {
+                        $somaValor += $venda['valor'];
+                        $somaTransacoes += $venda['transacoes'];
+                        ($pos < 4) ? $medalha = '<span class="icon-distintivos medalha'.$pos.' right"></span>': $medalha = false; ?>
+                        <tr>
+                            <th><?php echo $pos; ?>º <?php echo $medalha; ?></th>
+                            <th><?php if($rankingMes->getLojaId() === '00') { ?>L<?php echo $venda['loja']; ?> - <?php } ?><?php echo ucwords(strtolower($venda['vendedor'])); ?></th>
+                            <td class="t-right"><?php echo number_format($venda['transacoes'], 0, '', '.'); ?></td>
+                            <td class="t-right"><?php echo number_format($rankingDia->getValorDoVendedor('valor', $venda['cod_vendedor']), 2, ',', '.'); ?></td>
+                            <td class="t-right <?php echo ($rankingDia->getAlcanceDaProjecaoDoVendedor($venda['cod_vendedor']) < 100) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingDia->viewAlcanceDaProjecaoDoVendedor($venda['cod_vendedor']); ?>
+                            </td>
+                            <td class="t-right"><?php echo number_format($rankingAcumulado->getValorDoVendedor('valor', $venda['cod_vendedor']), 2, ',', '.'); ?></td>
+                            <td class="t-right <?php echo ($rankingAcumulado->getAlcanceDaProjecaoDoVendedor($venda['cod_vendedor']) < 100) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingAcumulado->viewAlcanceDaProjecaoDoVendedor($venda['cod_vendedor']); ?>
+                            </td>
+                            <td class="t-right <?php echo ($rankingMes->getAlcanceDaProjecaoDoVendedor($venda['cod_vendedor']) < 100) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingMes->viewAlcanceDaProjecaoDoVendedor($venda['cod_vendedor']); ?>
+                            </td>
+                            <td class="t-right <?php echo ($rankingAcumulado->getTendenciaDaMetaDoVendedor($venda['cod_vendedor'], $rankingMes->getMetaPorVendedor()) < $rankingMes->getMetaPorVendedor()) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingAcumulado->viewTendenciaDaMetaDoVendedor($venda['cod_vendedor'], $rankingMes->getMetaPorVendedor()); ?>
+                            </td>
+                        </tr>
+                <?php   $pos++;
+                    } ?>
+                    </tbody>
+                    <thead>
+                        <tr>
+                            <td colspan="9" class="center">
+                                <h4 style="margin-top: 13px;color: #4183c4;">Totais</span></h4>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2">Metas</th>
+                            <th colspan="2">Do dia <span style="font-weight: normal;"> (<?php echo $rankingDia->getDataDia('d/m/y'); ?>)</span></th>
+                            <th colspan="2">Acumulada <span style="font-weight: normal;"> (<?php echo $rankingAcumulado->getDataInicial('d/m/y'); ?> até <?php echo $rankingAcumulado->getDataDia('d/m/y'); ?>)</span></th>
+                            <th colspan="2">Do mês <span style="font-weight: normal;">(<?php echo $rankingDia->getDataDia('m/y'); ?>)</span></th>
+                            <th>CP sobre venda</th>
+                        </tr>
+                        <tr>
+                            <th colspan="2" class="center"><strong>Da loja</th>
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingDia->getProjecao(), 2, ',', '.'); ?></strong></td> 
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingAcumulado->getProjecao(), 2, ',', '.'); ?></strong></td>
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingMes->getMeta(), 2, ',', '.'); ?></strong></td>
+                            <td class="t-right"><strong><?php echo number_format($metaProporcionalCP, 1, ',', '.'); ?>%</strong></td>
+                        </tr>
+                        <tr>
+                            <th colspan="9" style="background-color: white">&nbsp;</th>
+                        </tr>
+
+                        <tr>
+                            <th rowspan="2" colspan="2" class="center">
+                                <?php if($rankingMes->getLojaId() !== '00') { ?>Loja <?php echo $rankingMes->getLojaId(); } else { ?>Todas as lojas<?php } ?>
+                            </th>
+                            <th class="center">Transações</th>
+                            <th class="center">CP do dia (R$)</th>
+                            <th class="center">Alcance da<br>meta diária</th>
+                            <th class="center">Acumulado<br>no mês (R$)</th>
+                            <th class="center">Alcance da<br>meta acumulada</th>
+                            <th class="center">Alcance da<br>meta mensal</th>
+                            <th class="center">Tendência (R$)</th>
+                        </tr>
+                        <tr>
+                            <td class="t-right"><?php echo number_format($somaTransacoes, 0, '', '.'); ?></td>
+                            <td class="t-right"><?php echo number_format($rankingDia->getTotal('valor'), 2, ',', '.'); ?></td>
+                            <td class="t-right <?php echo ($rankingDia->getAlcanceDaProjecao() < 100) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingDia->viewAlcanceDaProjecao(); ?>
+                            </td>
+                            <td class="t-right"><?php echo number_format($rankingAcumulado->getTotal('valor'), 2, ',', '.'); ?></td>
+                            <td class="t-right <?php echo ($rankingAcumulado->getAlcanceDaProjecao() < 100) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingAcumulado->viewAlcanceDaProjecao(); ?>
+                            </td>
+                            <td class="t-right <?php echo ($rankingMes->getAlcanceDaProjecao() < 100) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingMes->viewAlcanceDaProjecao(); ?>
+                            </td>
+                            <td class="t-right <?php echo ($rankingAcumulado->getTendenciaDaMeta($rankingMes->getMeta()) < $rankingMes->getMeta()) ? 'red' : 'blue'; ?>">
+                                <?php echo $rankingAcumulado->viewTendenciaDaMeta($rankingMes->getMeta()); ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="9" class="center">
+                                <h4 style="margin-top: 13px;color: #4183c4;">Dados de comparação</span></h4>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th colspan="2">Datas</th>
+                            <td colspan="3" class="t-right">Do dia: <strong> <?php echo $rankingDia->getDataDiaCompara('d/m/y'); ?></strong></td>
+                            <td colspan="2" class="t-right">Acumulada: <strong>de <?php echo $rankingAcumulado->getDataComparaInicial('d/m/y'); ?> a <?php echo $rankingAcumulado->getDataDiaCompara('d/m/y'); ?></strong></td>
+                            <td colspan="2" class="t-right">Do mês: <strong><?php echo $rankingDia->getDataDia('m/y'); ?></strong></td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" class="center"><strong>Valores</th>
+                            <td class="t-right" colspan="3"><strong>R$ <?php echo number_format($rankingDia->getTotalCompara(), 2, ',', '.'); ?></strong></td> 
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingAcumulado->getTotalCompara(), 2, ',', '.'); ?></strong></td>
+                            <td class="t-right" colspan="2"><strong>R$ <?php echo number_format($rankingMes->getTotalCompara(), 2, ',', '.'); ?></strong></td>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

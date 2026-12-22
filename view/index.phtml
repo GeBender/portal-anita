@@ -1,0 +1,33 @@
+<div class="alert alert-info">
+	<button type="button" class="close" data-dismiss="alert">?/button>
+	<strong>Bem-vindo </strong> ànova intranet corporativa da rede Anita shoes! Tenha um bom trabalho :)
+</div>
+
+<?php
+$CompradoresController = Cupcake::usesController("compradores");
+$compradores = $CompradoresController->getListaSimples();
+$rowCount = 0;
+foreach($compradores as $k => $comprador) {
+	if(!$rowCount) { ?>
+	<div class="sortable row-fluid">
+<?php
+	}
+	$rowCount++;
+	$ComprasController = Cupcake::usesController("Compras");
+	$resumoPorStatus = $ComprasController->getTotaisDoCompradorPorStatus($k, array("Em aberto", "Pedido feito")); ?>
+
+	<div class="well span3 top-block">
+		<span class="icon32 icon-red icon-cart"></span>
+		<div><a href="<?php echo Cupcake::url(); ?>compras/listar/<?php echo $k; ?>"><?php echo $comprador; ?></a></div>
+		<a href="<?php echo Cupcake::url(); ?>compras/listar/<?php echo $k; ?>/<?php echo urlencode("Pedido feito"); ?>" class="label label-default"><?php echo isset($resumoPorStatus["Pedido feito"]) ? $resumoPorStatus["Pedido feito"] : "0"; ?> feitos</a>
+		<a href="<?php echo Cupcake::url(); ?>compras/listar/<?php echo $k; ?>/<?php echo urlencode("Em aberto"); ?>" class="label label-warning"><?php echo (isset($resumoPorStatus["Em aberto"])) ? $resumoPorStatus["Em aberto"] : "0" ; ?> abertos</a>
+	</div>
+<?php
+if($rowCount == 4) {
+	$rowCount = 0; ?>
+</div>
+<?php
+	}
+}
+require_once 'view/components/meusAtalhos.php';
+Cupcake::showComponent("compras.BuscaCompras");
